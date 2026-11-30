@@ -76,7 +76,7 @@
               ปีงบประมาณ 2570
             </span>
           </div>
-          <p class="text-xs sm:text-sm text-sky-100/90 font-body">โรงพยาบาลสบปราบ และเครือข่าย รพ.สต. (โครงสร้าง 75 คอลัมน์ A–BW)</p>
+          <p class="text-xs sm:text-sm text-sky-100/90 font-body">โรงพยาบาลสบปราบ และเครือข่าย รพ.สต.</p>
         </div>
       </div>
 
@@ -141,12 +141,12 @@
       <form id="stroke-form" onsubmit="handleFormSubmit(event)" class="space-y-6">
         <input type="hidden" id="record-id" value="" />
 
-        <!-- ส่วนที่ 1: ข้อมูลทั่วไปและพื้นที่ (Cols A-Y) -->
+        <!-- ส่วนที่ 1: ข้อมูลทั่วไปและพื้นที่ -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
           <div class="bg-medical-50 border-b border-medical-100 px-5 py-3.5 flex items-center justify-between">
             <div class="flex items-center gap-2.5">
               <span class="w-7 h-7 rounded-lg bg-medical-600 text-white flex items-center justify-center text-sm font-bold">1</span>
-              <h2 class="font-semibold text-medical-900 text-base">ข้อมูลทั่วไปและพื้นที่รับบริการ (Cols A–Y)</h2>
+              <h2 class="font-semibold text-medical-900 text-base">ข้อมูลทั่วไปและพื้นที่รับบริการ</h2>
             </div>
             <span class="text-xs text-medical-700 font-medium bg-white px-2.5 py-1 rounded-lg border border-medical-200">ข้อมูลพื้นฐาน</span>
           </div>
@@ -241,12 +241,12 @@
           </div>
         </div>
 
-        <!-- ส่วนที่ 2: ปัจจัยเสี่ยงและโรคประจำตัว (Cols Z-AN) -->
+        <!-- ส่วนที่ 2: ปัจจัยเสี่ยงและโรคประจำตัว -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
           <div class="bg-teal-50 border-b border-teal-100 px-5 py-3.5 flex items-center justify-between">
             <div class="flex items-center gap-2.5">
               <span class="w-7 h-7 rounded-lg bg-teal-600 text-white flex items-center justify-center text-sm font-bold">2</span>
-              <h2 class="font-semibold text-teal-950 text-base">ปัจจัยเสี่ยงและโรคประจำตัว (Cols Z–AN)</h2>
+              <h2 class="font-semibold text-teal-950 text-base">ปัจจัยเสี่ยงและโรคประจำตัว</h2>
             </div>
             <span class="text-xs text-teal-700 font-medium bg-white px-2.5 py-1 rounded-lg border border-teal-200">เลือกได้หลายข้อ</span>
           </div>
@@ -255,7 +255,12 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">CVD Risk (ระดับความเสี่ยง / %)</label>
-                <input type="text" id="f-cvdRisk" placeholder="เช่น สูงมาก (≥30%), ปานกลาง, 20%" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500 outline-none" />
+                <input type="text" id="f-cvdRisk" list="cvd-risk-options" placeholder="เลือกหรือระบุ เช่น เสี่ยงสูงมาก (≥30%), 25%" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500 outline-none" />
+                <datalist id="cvd-risk-options">
+                  <option value="เสี่ยงปานกลาง (<20%)"></option>
+                  <option value="เสี่ยงสูง (20%–30%)"></option>
+                  <option value="เสี่ยงสูงมาก (≥30%)"></option>
+                </datalist>
               </div>
               <div class="md:col-span-2 flex items-end">
                 <label class="flex items-center gap-3 p-2.5 rounded-xl border border-amber-300 bg-amber-50/60 cursor-pointer hover:bg-amber-50 w-full">
@@ -348,12 +353,12 @@
           </div>
         </div>
 
-        <!-- ส่วนที่ 3: การนำส่งและระยะเวลาวิกฤต Fast Track (Cols AO-AZ) -->
+        <!-- ส่วนที่ 3: การนำส่งและระยะเวลาวิกฤต Fast Track -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
           <div class="bg-sky-50 border-b border-sky-100 px-5 py-3.5 flex items-center justify-between">
             <div class="flex items-center gap-2.5">
               <span class="w-7 h-7 rounded-lg bg-sky-600 text-white flex items-center justify-center text-sm font-bold">3</span>
-              <h2 class="font-semibold text-sky-950 text-base">การนำส่งและระยะเวลาวิกฤต Fast Track (Cols AO–AZ)</h2>
+              <h2 class="font-semibold text-sky-950 text-base">การนำส่งและระยะเวลาวิกฤต Fast Track</h2>
             </div>
             <span class="text-xs text-sky-700 font-medium bg-white px-2.5 py-1 rounded-lg border border-sky-200">Time-Critical KPI</span>
           </div>
@@ -364,11 +369,12 @@
               <div class="md:col-span-5">
                 <label class="block text-xs font-semibold text-slate-600 mb-1.5">การนำส่งผู้ป่วย <span class="text-rose-500">*</span></label>
                 <div class="grid grid-cols-3 gap-2">
-                  <label class="flex items-center justify-center p-2 rounded-xl border border-slate-300 cursor-pointer hover:bg-slate-50 has-[:checked]:bg-sky-600 has-[:checked]:text-white has-[:checked]:border-sky-600 text-sm font-semibold transition">
+                  <label class="flex flex-col items-center justify-center p-1.5 rounded-xl border border-emerald-300 bg-emerald-50/40 text-emerald-700 cursor-pointer hover:bg-emerald-50 has-[:checked]:bg-emerald-600 has-[:checked]:text-white has-[:checked]:border-emerald-600 transition group">
                     <input type="radio" name="transport" value="EMS" class="hidden" />
-                    <span>EMS</span>
+                    <span class="text-sm font-semibold leading-tight">EMS</span>
+                    <span class="text-[10px] font-normal text-emerald-600 group-has-[:checked]:text-emerald-100 leading-tight">(ตัวหนังสือสีเขียว)</span>
                   </label>
-                  <label class="flex items-center justify-center p-2 rounded-xl border border-slate-300 cursor-pointer hover:bg-slate-50 has-[:checked]:bg-sky-600 has-[:checked]:text-white has-[:checked]:border-sky-600 text-sm font-semibold transition">
+                  <label class="flex items-center justify-center p-2 rounded-xl border border-slate-300 text-slate-800 cursor-pointer hover:bg-slate-50 has-[:checked]:bg-slate-800 has-[:checked]:text-white has-[:checked]:border-slate-800 text-sm font-semibold transition">
                     <input type="radio" name="transport" value="WI" class="hidden" />
                     <span>WI</span>
                   </label>
@@ -452,12 +458,12 @@
           </div>
         </div>
 
-        <!-- ส่วนที่ 4: การวินิจฉัยและการรักษา (Cols BA-BK) -->
+        <!-- ส่วนที่ 4: การวินิจฉัยและการรักษา -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
           <div class="bg-indigo-50 border-b border-indigo-100 px-5 py-3.5 flex items-center justify-between">
             <div class="flex items-center gap-2.5">
               <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">4</span>
-              <h2 class="font-semibold text-indigo-950 text-base">การวินิจฉัยและการรักษา (Cols BA–BK)</h2>
+              <h2 class="font-semibold text-indigo-950 text-base">การวินิจฉัยและการรักษา</h2>
             </div>
             <span class="text-xs text-indigo-700 font-medium bg-white px-2.5 py-1 rounded-lg border border-indigo-200">Diagnosis & Treatment</span>
           </div>
@@ -517,12 +523,12 @@
           </div>
         </div>
 
-        <!-- ส่วนที่ 5: ผลลัพธ์ ภาวะแทรกซ้อน และการดูแลต่อเนื่อง (Cols BL-BW) -->
+        <!-- ส่วนที่ 5: ผลลัพธ์ ภาวะแทรกซ้อน และการดูแลต่อเนื่อง -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
           <div class="bg-emerald-50 border-b border-emerald-100 px-5 py-3.5 flex items-center justify-between">
             <div class="flex items-center gap-2.5">
               <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-sm font-bold">5</span>
-              <h2 class="font-semibold text-emerald-950 text-base">ผลลัพธ์ ภาวะแทรกซ้อน และการดูแลต่อเนื่อง (Cols BL–BW)</h2>
+              <h2 class="font-semibold text-emerald-950 text-base">ผลลัพธ์ ภาวะแทรกซ้อน และการดูแลต่อเนื่อง</h2>
             </div>
             <span class="text-xs text-emerald-700 font-medium bg-white px-2.5 py-1 rounded-lg border border-emerald-200">Outcome & Continuity Care</span>
           </div>
@@ -666,8 +672,9 @@
           <div class="lg:col-span-3">
             <select id="filter-caseFlag" onchange="renderTable()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-medical-500 outline-none bg-white">
               <option value="">ทุกการนำส่ง / สีตัวอักษร</option>
-              <option value="normal">EMS / WI (ตัวหนังสือสีดำปกติ)</option>
-              <option value="blue">Refer (ตัวหนังสือสีน้ำเงิน)</option>
+              <option value="EMS">EMS (ตัวหนังสือสีเขียว)</option>
+              <option value="WI">WI (ตัวหนังสือสีดำปกติ)</option>
+              <option value="Refer">Refer (ตัวหนังสือสีน้ำเงิน)</option>
             </select>
           </div>
           <div class="lg:col-span-2">
@@ -682,8 +689,11 @@
         <!-- Color Legend -->
         <div class="flex flex-wrap items-center gap-4 pt-2 border-t border-slate-100 text-xs font-body">
           <span class="font-semibold text-slate-600">หมายเหตุสีตัวอักษรตามการนำส่ง:</span>
+          <span class="inline-flex items-center gap-1.5 text-emerald-700 font-medium">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> ตัวหนังสือสีเขียว = การนำส่ง EMS
+          </span>
           <span class="inline-flex items-center gap-1.5 text-slate-800">
-            <span class="w-2.5 h-2.5 rounded-full bg-slate-800"></span> สีดำ = การนำส่ง EMS / WI
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-800"></span> สีดำ = การนำส่ง WI
           </span>
           <span class="inline-flex items-center gap-1.5 text-blue-700 font-medium">
             <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> ตัวหนังสือสีน้ำเงิน = การนำส่ง Refer (ไม่ได้ผ่านระบบจาก รพ.สบปราบ)
@@ -724,17 +734,56 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 3: KPI DASHBOARD (แดชบอร์ดสรุปตัวชี้วัด Real-time)               -->
+    <!-- TAB 3: KPI DASHBOARD (แดชบอร์ดสรุปตัวชี้วัดและอัตราส่วนร้อยละ)      -->
     <!-- =================================================================== -->
-    <section id="tab-dashboard" class="tab-panel hidden space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900">แดชบอร์ดสรุปตัวชี้วัดทะเบียน Stroke (Real-time KPI)</h2>
-          <p class="text-xs text-slate-500 font-body">คำนวณอัตโนมัติตามสูตรสรุปท้ายตาราง Excel ต้นฉบับ</p>
+    <section id="tab-dashboard" class="tab-panel hidden space-y-5">
+      <!-- Month Filter Box (แบบพับซ่อนได้ + ตัวเลือกปีงบประมาณ) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div onclick="toggleMonthFilterPanel()" class="p-4 flex flex-wrap items-center justify-between gap-3 cursor-pointer hover:bg-slate-50/80 transition select-none">
+          <div class="flex items-center gap-2.5">
+            <div class="p-2 bg-medical-50 text-medical-700 rounded-xl">
+              <i data-lucide="calendar-days" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm font-bold text-slate-800">ตัวกรองปีงบประมาณและช่วงเดือน</h3>
+                <span id="kpi-filter-summary-pill" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-50 text-medical-800 border border-sky-200">
+                  ทั้งหมด
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 font-body">คลิกเพื่อเลือกปีงบประมาณ หรือติ๊กเลือกเฉพาะเดือนที่ต้องการดู</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2" onclick="event.stopPropagation()">
+            <select id="kpi-fy-filter" onchange="renderDashboard()" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-medical-500 outline-none">
+              <option value="ALL">ทุกปีงบประมาณ</option>
+            </select>
+            <button type="button" onclick="toggleMonthFilterPanel()" id="kpi-filter-toggle-btn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition cursor-pointer">
+              <span id="kpi-filter-toggle-text">เลือกเดือน</span>
+              <i id="kpi-filter-chevron" data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-200"></i>
+            </button>
+          </div>
         </div>
-        <span class="text-xs bg-medical-50 text-medical-800 border border-medical-200 px-3 py-1.5 rounded-xl font-medium self-start">
-          อัปเดตข้อมูลล่าสุดอัตโนมัติ
-        </span>
+
+        <!-- Collapsible Month Chips Panel (ซ่อนไว้เป็นค่าเริ่มต้น) -->
+        <div id="kpi-month-panel" class="hidden border-t border-slate-100 px-4 py-3.5 bg-slate-50/60 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-medium text-slate-600">คลิกเลือกเดือน (เลือกได้ 1 เดือน หรือหลายเดือนพร้อมกัน):</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="selectAllDashboardMonths()" class="px-2.5 py-1 rounded-lg bg-medical-600 hover:bg-medical-700 text-white text-xs font-medium transition cursor-pointer">
+                เลือกทั้งหมด
+              </button>
+              <button type="button" onclick="clearDashboardMonths()" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium transition cursor-pointer">
+                ล้างการเลือก
+              </button>
+            </div>
+          </div>
+
+          <div id="kpi-month-selector" class="flex flex-wrap gap-2">
+            <!-- Month chips injected by JS -->
+          </div>
+        </div>
       </div>
 
       <!-- Top Summary Cards -->
@@ -826,6 +875,13 @@
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-5">
           <div>
             <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+              <i data-lucide="truck" class="w-4 h-4 text-emerald-600"></i>
+              <span>ช่องทางการนำส่งผู้ป่วย (EMS / WI / Refer)</span>
+            </h3>
+            <div id="kpi-transport-list" class="grid grid-cols-3 gap-2.5 text-sm"></div>
+          </div>
+          <div class="border-t border-slate-100 pt-4">
+            <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
               <i data-lucide="timer" class="w-4 h-4 text-sky-600"></i>
               <span>Onset &lt; 3 hr &amp; เหตุผลที่ไม่เข้า Fast Track</span>
             </h3>
@@ -885,6 +941,43 @@
               <span>ภาวะแทรกซ้อน</span>
             </h3>
             <div id="kpi-complication-list" class="space-y-2 text-sm font-body"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed Breakdown Grids (Row 3: ปัจจัยเสี่ยงและโรคประจำตัว) -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+            <i data-lucide="activity-square" class="w-4 h-4 text-teal-600"></i>
+            <span>สรุปปัจจัยเสี่ยงและโรคประจำตัว</span>
+          </h3>
+          <div id="kpi-ncd-loss-badge" class="text-xs font-medium"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- CVD Risk -->
+          <div>
+            <h4 class="text-xs font-bold text-sky-800 uppercase tracking-wider mb-3">CVD Risk (ระดับความเสี่ยง)</h4>
+            <div id="kpi-cvdrisk-list" class="space-y-2.5 text-sm font-body"></div>
+          </div>
+
+          <!-- 1. โรคประจำตัวกลุ่ม NCDs -->
+          <div>
+            <h4 class="text-xs font-bold text-teal-800 uppercase tracking-wider mb-3">1. โรคประจำตัวกลุ่ม NCDs</h4>
+            <div id="kpi-ncd-list" class="space-y-2.5 text-sm font-body"></div>
+          </div>
+
+          <!-- 2. โรคประจำตัวกลุ่ม CVDs -->
+          <div>
+            <h4 class="text-xs font-bold text-rose-800 uppercase tracking-wider mb-3">2. โรคประจำตัวกลุ่ม CVDs</h4>
+            <div id="kpi-cvd-list" class="space-y-2.5 text-sm font-body"></div>
+          </div>
+
+          <!-- 3. กลุ่มเสี่ยง / ไม่มีประวัติโรค & อื่นๆ -->
+          <div>
+            <h4 class="text-xs font-bold text-amber-800 uppercase tracking-wider mb-3">3. กลุ่มเสี่ยง / ไม่มีประวัติโรค &amp; อื่นๆ</h4>
+            <div id="kpi-riskgroup-list" class="space-y-2.5 text-sm font-body"></div>
           </div>
         </div>
       </div>
@@ -1021,7 +1114,7 @@ function parseRowFrom75Cols_(row) {
   return {
     id: 'gs-' + (row[2] || '') + '-' + Math.random().toString(36).slice(2, 7),
     isSample: false,
-    caseFlag: transport === 'Refer' ? 'blue' : 'normal',
+    caseFlag: transport === 'Refer' ? 'blue' : (transport === 'EMS' ? 'green' : 'normal'),
     no: Number(row[0]) || '',
     date: fmtDate(row[1]),
     hn: String(row[2] || '').trim(),
@@ -1116,6 +1209,8 @@ function doPost(e) {
         const range = sheet.getRange(rowNum, 1, 1, 75);
         if (item.raw.transport === 'Refer' || item.raw.caseFlag === 'blue') {
           range.setFontColor('#1d4ed8');
+        } else if (item.raw.transport === 'EMS' || item.raw.caseFlag === 'green') {
+          range.setFontColor('#15803d');
         } else {
           range.setFontColor('#000000');
         }
@@ -1192,7 +1287,7 @@ function doPost(e) {
 
     const STORAGE_KEY = 'stroke_registry_records_v70';
     const GAS_URL_KEY = 'stroke_registry_gas_url';
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwKIWD6ybEBFv1p3FL4ATGMPqUcjbmAMTxTO49DL-2A0GUs6cuoW4vB85ImEaS4Q0QT5Q/exec';
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbx9Dm4H0LD6Rb-SiVIPQilHA644rvM75LM1WRN9YPZgAWbbbahrKYi7XYtDxMrLvx_lVA/exec';
 
     let records = [];
     let pendingConfirmCallback = null;
@@ -1205,7 +1300,7 @@ function doPost(e) {
         {
           id: 'sample-1',
           isSample: true,
-          caseFlag: 'normal',
+          caseFlag: 'green',
           no: 1,
           date: '2026-10-15',
           hn: '6701024',
@@ -1241,7 +1336,7 @@ function doPost(e) {
           latestStatus: 'alive',
           imc: 'ลงทะเบียน IMC แล้ว',
           hhc: 'รพ.สต.สบปราบ เยี่ยมติดตาม',
-          remark: 'เคสตัวอย่างในระบบ'
+          remark: 'เคสตัวอย่างในระบบ (EMS ตัวหนังสือสีเขียว)'
         },
         {
           id: 'sample-2',
@@ -1296,10 +1391,11 @@ function doPost(e) {
     function normalizeRecord(rec) {
       const transport = rec.transport || '';
       const area = normalizeAreaName(rec.area);
+      const caseFlag = transport === 'Refer' ? 'blue' : (transport === 'EMS' ? 'green' : 'normal');
       return {
         ...rec,
         area,
-        caseFlag: transport === 'Refer' ? 'blue' : 'normal',
+        caseFlag,
         ncds: Array.isArray(rec.ncds) ? rec.ncds : [],
         cvds: Array.isArray(rec.cvds) ? rec.cvds : [],
         riskGroup: Array.isArray(rec.riskGroup) ? rec.riskGroup : [],
@@ -1520,7 +1616,7 @@ function doPost(e) {
         const recordData = {
           id: existingId || ('rec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
           isSample: false,
-          caseFlag: transport === 'Refer' ? 'blue' : 'normal',
+          caseFlag: transport === 'Refer' ? 'blue' : (transport === 'EMS' ? 'green' : 'normal'),
           no: Number(document.getElementById('f-no').value) || getNextNo(),
           date: document.getElementById('f-date').value,
           hn: document.getElementById('f-hn').value.trim(),
@@ -1690,9 +1786,10 @@ function doPost(e) {
       const statusFilter = document.getElementById('filter-status')?.value || '';
 
       const filtered = records.filter(rec => {
-        const isBlue = rec.transport === 'Refer' || rec.caseFlag === 'blue';
-        if (flagFilter === 'blue' && !isBlue) return false;
-        if (flagFilter === 'normal' && isBlue) return false;
+        const transportVal = rec.transport || (rec.caseFlag === 'blue' ? 'Refer' : (rec.caseFlag === 'green' ? 'EMS' : ''));
+        if (flagFilter === 'EMS' && transportVal !== 'EMS') return false;
+        if (flagFilter === 'WI' && transportVal !== 'WI') return false;
+        if (flagFilter === 'Refer' && transportVal !== 'Refer') return false;
         if (areaFilter && normalizeAreaName(rec.area) !== areaFilter) return false;
         if (statusFilter && (rec.latestStatus || 'alive') !== statusFilter) return false;
         if (searchTerm) {
@@ -1711,7 +1808,8 @@ function doPost(e) {
 
       filtered.forEach((rec, index) => {
         const isBlue = rec.transport === 'Refer' || rec.caseFlag === 'blue';
-        const rowTextClass = isBlue ? 'text-blue-700' : 'text-slate-800';
+        const isGreen = !isBlue && (rec.transport === 'EMS' || rec.caseFlag === 'green');
+        const rowTextClass = isBlue ? 'text-blue-700' : (isGreen ? 'text-emerald-700' : 'text-slate-800');
         const tr = document.createElement('tr');
         tr.className = `hover:bg-slate-50/90 transition ${rowTextClass}`;
 
@@ -1726,17 +1824,28 @@ function doPost(e) {
             : `<span class="text-xs text-slate-400">-</span>`;
 
         const rxSummary = (rec.treatments && rec.treatments.length) ? rec.treatments.join(', ') : '-';
+        const transportTag = isBlue
+          ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 font-semibold">Refer</span>'
+          : isGreen
+            ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">EMS</span>'
+            : rec.transport === 'WI'
+              ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">WI</span>'
+              : '';
 
         tr.innerHTML = `
           <td class="py-3.5 px-4 font-semibold">${escapeHtml(rec.no ?? (index + 1))}</td>
           <td class="py-3.5 px-4 whitespace-nowrap">${escapeHtml(rec.date || '-')}</td>
           <td class="py-3.5 px-4">
             <div class="font-semibold">${escapeHtml(rec.name || '-')}</div>
-            <div class="text-xs opacity-75">HN: ${escapeHtml(rec.hn || '-')} ${isBlue ? '<span class="ml-1 px-1.5 py-0.2 rounded bg-blue-100 text-blue-700 font-semibold">Refer</span>' : ''}</div>
+            <div class="text-xs opacity-80">HN: ${escapeHtml(rec.hn || '-')} ${transportTag}</div>
           </td>
           <td class="py-3.5 px-4 whitespace-nowrap">
             <div>${rec.age !== '' && rec.age !== undefined ? escapeHtml(rec.age) + ' ปี' : '-'} (${escapeHtml(rec.gender || '-')})</div>
             <div class="text-xs opacity-75">${escapeHtml(rec.ageGroup || '')}</div>
+          </td>
+          <td class="py-3.5 px-4">
+            <div>${escapeHtml(normalizeAreaName(rec.area) || '-')}</div>
+            <div class="text-xs opacity-80">สิทธิ: ${escapeHtml(rec.scheme || '-')} • การนำส่ง: <span class="font-semibold">${escapeHtml(rec.transport || '-')}</span></div>
           </td>
           <td class="py-3.5 px-4">
             <div>${escapeHtml(normalizeAreaName(rec.area) || '-')}</div>
@@ -1783,6 +1892,167 @@ function doPost(e) {
     // =========================================================================
     // 6. Dashboard KPI Calculations & Rendering
     // =========================================================================
+    const THAI_MONTHS_FY = [
+      { num: 10, short: 'ต.ค.', full: 'ตุลาคม' },
+      { num: 11, short: 'พ.ย.', full: 'พฤศจิกายน' },
+      { num: 12, short: 'ธ.ค.', full: 'ธันวาคม' },
+      { num: 1,  short: 'ม.ค.', full: 'มกราคม' },
+      { num: 2,  short: 'ก.พ.', full: 'กุมภาพันธ์' },
+      { num: 3,  short: 'มี.ค.', full: 'มีนาคม' },
+      { num: 4,  short: 'เม.ย.', full: 'เมษายน' },
+      { num: 5,  short: 'พ.ค.', full: 'พฤษภาคม' },
+      { num: 6,  short: 'มิ.ย.', full: 'มิถุนายน' },
+      { num: 7,  short: 'ก.ค.', full: 'กรกฎาคม' },
+      { num: 8,  short: 'ส.ค.', full: 'สิงหาคม' },
+      { num: 9,  short: 'ก.ย.', full: 'กันยายน' }
+    ];
+
+    let selectedDashboardMonths = new Set(THAI_MONTHS_FY.map(m => m.num));
+    let dashboardMonthInitialized = false;
+    let isMonthFilterOpen = false;
+
+    function toggleMonthFilterPanel() {
+      isMonthFilterOpen = !isMonthFilterOpen;
+      const panel = document.getElementById('kpi-month-panel');
+      const chevron = document.getElementById('kpi-filter-chevron');
+      const toggleText = document.getElementById('kpi-filter-toggle-text');
+      if (panel) {
+        panel.classList.toggle('hidden', !isMonthFilterOpen);
+      }
+      if (chevron) {
+        chevron.style.transform = isMonthFilterOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      }
+      if (toggleText) {
+        toggleText.textContent = isMonthFilterOpen ? 'ซ่อนตัวเลือก' : 'เลือกเดือน';
+      }
+    }
+
+    function parseRecordYearMonth(dateStr) {
+      if (!dateStr) return null;
+      const s = String(dateStr).trim();
+      let yearBE = null;
+      let month = null;
+
+      const isoMatch = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (isoMatch) {
+        yearBE = parseInt(isoMatch[1], 10);
+        month = parseInt(isoMatch[2], 10);
+        if (yearBE < 2400) yearBE += 543;
+      } else {
+        const slashMatch = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+        if (slashMatch) {
+          month = parseInt(slashMatch[2], 10);
+          yearBE = parseInt(slashMatch[3], 10);
+          if (yearBE < 2400) yearBE += 543;
+        } else {
+          const d = new Date(s);
+          if (!isNaN(d.getTime())) {
+            yearBE = d.getFullYear();
+            if (yearBE < 2400) yearBE += 543;
+            month = d.getMonth() + 1;
+          }
+        }
+      }
+
+      if (!yearBE || !month) return null;
+      // ปีงบประมาณ: เดือน ต.ค. (10) - ธ.ค. (12) นับเป็นปีงบประมาณถัดไป (เช่น ต.ค. 2569 = ปีงบ 2570)
+      const fiscalYearBE = month >= 10 ? yearBE + 1 : yearBE;
+      return { yearBE, fiscalYearBE, month };
+    }
+
+    function toggleDashboardMonth(monthNum) {
+      if (selectedDashboardMonths.has(monthNum)) {
+        selectedDashboardMonths.delete(monthNum);
+      } else {
+        selectedDashboardMonths.add(monthNum);
+      }
+      renderDashboard();
+    }
+
+    function selectAllDashboardMonths() {
+      selectedDashboardMonths = new Set(THAI_MONTHS_FY.map(m => m.num));
+      const fySelect = document.getElementById('kpi-fy-filter');
+      if (fySelect) fySelect.value = 'ALL';
+      renderDashboard();
+    }
+
+    function clearDashboardMonths() {
+      selectedDashboardMonths.clear();
+      renderDashboard();
+    }
+
+    function renderDashboardMonthControls() {
+      const container = document.getElementById('kpi-month-selector');
+      const fySelect = document.getElementById('kpi-fy-filter');
+      if (!container) return;
+
+      if (!dashboardMonthInitialized) {
+        selectedDashboardMonths = new Set(THAI_MONTHS_FY.map(m => m.num));
+        dashboardMonthInitialized = true;
+      }
+
+      // อัปเดตตัวเลือกปีงบประมาณ (เช่น ปีงบ 2570) จากข้อมูลที่มีในทะเบียน
+      if (fySelect) {
+        const prevFy = fySelect.value || 'ALL';
+        const fySet = new Set();
+        records.forEach(r => {
+          const ym = parseRecordYearMonth(r.date);
+          if (ym && ym.fiscalYearBE) fySet.add(ym.fiscalYearBE);
+        });
+        // เพิ่มปีงบ 2570 เป็นตัวเลือกพื้นฐานเสมอหากยังไม่มีข้อมูลปีอื่น
+        if (fySet.size === 0) fySet.add(2570);
+        const sortedFys = Array.from(fySet).sort((a, b) => b - a);
+        fySelect.innerHTML = `<option value="ALL">ทุกปีงบประมาณ</option>` +
+          sortedFys.map(fy => `<option value="${fy}">ปีงบประมาณ ${fy}</option>`).join('');
+        if (prevFy === 'ALL' || sortedFys.includes(Number(prevFy))) {
+          fySelect.value = prevFy;
+        }
+      }
+
+      const selectedFy = fySelect ? fySelect.value : 'ALL';
+
+      container.innerHTML = THAI_MONTHS_FY.map(m => {
+        const isChecked = selectedDashboardMonths.has(m.num);
+        const countInMonth = records.filter(r => {
+          const ym = parseRecordYearMonth(r.date);
+          if (!ym) return false;
+          if (selectedFy !== 'ALL' && String(ym.fiscalYearBE) !== String(selectedFy)) return false;
+          return ym.month === m.num;
+        }).length;
+
+        return `
+          <button type="button" onclick="toggleDashboardMonth(${m.num})"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition cursor-pointer ${
+                    isChecked
+                      ? 'bg-medical-600 border-medical-600 text-white shadow-xs'
+                      : 'bg-white border-slate-300 text-slate-600 hover:border-medical-400 hover:text-medical-700'
+                  }">
+            <span>${m.short}</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[10px] ${isChecked ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">
+              ${countInMonth}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getFilteredDashboardRecords() {
+      const fySelect = document.getElementById('kpi-fy-filter');
+      const selectedFy = fySelect ? fySelect.value : 'ALL';
+      const isAllMonths = selectedDashboardMonths.size === THAI_MONTHS_FY.length;
+
+      return records.filter(r => {
+        const ym = parseRecordYearMonth(r.date);
+        if (!ym) {
+          return isAllMonths && selectedFy === 'ALL';
+        }
+        if (selectedFy !== 'ALL' && String(ym.fiscalYearBE) !== String(selectedFy)) {
+          return false;
+        }
+        return selectedDashboardMonths.has(ym.month);
+      });
+    }
+
     function calcMedian(values) {
       const nums = values
         .map(v => Number(v))
@@ -1815,35 +2085,88 @@ function doPost(e) {
     }
 
     function renderDashboard() {
-      const total = records.length;
-      const blueCount = records.filter(r => r.transport === 'Refer' || r.caseFlag === 'blue').length;
-      const normalCount = total - blueCount;
+      renderDashboardMonthControls();
+      const filteredRecords = getFilteredDashboardRecords();
 
-      const ftYes = records.filter(r => r.fastTrack === 'Yes').length;
-      const ftNon = records.filter(r => r.fastTrack === 'non').length;
-      const onsetUnder3 = records.filter(r => r.onsetUnder3Hr).length;
+      // อัปเดตป้ายแสดงช่วงปีงบประมาณและเดือนที่กำลังดู
+      const periodBadge = document.getElementById('kpi-period-badge');
+      const summaryPill = document.getElementById('kpi-filter-summary-pill');
+      const fySelect = document.getElementById('kpi-fy-filter');
+      const selectedFy = fySelect ? fySelect.value : 'ALL';
+      const fyLabel = selectedFy === 'ALL' ? '' : `ปีงบ ${selectedFy}`;
+
+      let monthSummaryText = '';
+      if (selectedDashboardMonths.size === 0) {
+        monthSummaryText = 'ยังไม่เลือกเดือน';
+      } else if (selectedDashboardMonths.size === THAI_MONTHS_FY.length) {
+        monthSummaryText = 'ทุกเดือน (12 เดือน)';
+      } else {
+        monthSummaryText = THAI_MONTHS_FY
+          .filter(m => selectedDashboardMonths.has(m.num))
+          .map(m => m.short)
+          .join(', ');
+      }
+
+      const fullSummary = [fyLabel, monthSummaryText].filter(Boolean).join(' • ');
+      if (periodBadge) {
+        periodBadge.textContent = `แสดงข้อมูล: ${fullSummary}`;
+      }
+      if (summaryPill) {
+        summaryPill.textContent = fullSummary;
+      }
+
+      const total = filteredRecords.length;
+      const emsCount = filteredRecords.filter(r => r.transport === 'EMS' || r.caseFlag === 'green').length;
+      const wiCount = filteredRecords.filter(r => r.transport === 'WI').length;
+      const referCount = filteredRecords.filter(r => r.transport === 'Refer' || r.caseFlag === 'blue').length;
+
+      const ftYes = filteredRecords.filter(r => r.fastTrack === 'Yes').length;
+      const ftNon = filteredRecords.filter(r => r.fastTrack === 'non').length;
+      const onsetUnder3 = filteredRecords.filter(r => r.onsetUnder3Hr).length;
 
       document.getElementById('kpi-total').textContent = total;
       document.getElementById('kpi-case-breakdown').innerHTML =
-        `<span>EMS/WI: ${normalCount} (${formatPct(normalCount, total)})</span> • <span class="text-blue-600 font-medium">Refer: ${blueCount} (${formatPct(blueCount, total)})</span>`;
+        `<span class="text-emerald-700 font-medium">EMS: ${emsCount} (${formatPct(emsCount, total)})</span> • <span class="text-slate-700 font-medium">WI: ${wiCount} (${formatPct(wiCount, total)})</span> • <span class="text-blue-600 font-medium">Refer: ${referCount} (${formatPct(referCount, total)})</span>`;
 
       document.getElementById('kpi-ft-yes').textContent = ftYes;
       document.getElementById('kpi-ft-pct').textContent = `(${formatPct(ftYes, total)})`;
       document.getElementById('kpi-ft-non').textContent =
         `non Fast Track: ${ftNon} ราย (${formatPct(ftNon, total)}) • Onset <3hr: ${onsetUnder3} ราย (${formatPct(onsetUnder3, total)})`;
 
-      document.getElementById('kpi-median-onset').textContent = calcMedian(records.map(r => r.onsetToDoor));
-      document.getElementById('kpi-median-refer').textContent = calcMedian(records.map(r => r.doorToRefer));
+      document.getElementById('kpi-median-onset').textContent = calcMedian(filteredRecords.map(r => r.onsetToDoor));
+      document.getElementById('kpi-median-refer').textContent = calcMedian(filteredRecords.map(r => r.doorToRefer));
+
+      // ช่องทางการนำส่งผู้ป่วย (EMS / WI / Refer)
+      const transportListEl = document.getElementById('kpi-transport-list');
+      if (transportListEl) {
+        transportListEl.innerHTML = `
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+            <div class="text-xs font-semibold text-emerald-700">EMS</div>
+            <div class="text-xl font-bold text-emerald-900 mt-0.5">${emsCount}</div>
+            <div class="text-xs text-emerald-700 font-medium">${formatPct(emsCount, total)}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
+            <div class="text-xs font-semibold text-slate-700">WI</div>
+            <div class="text-xl font-bold text-slate-900 mt-0.5">${wiCount}</div>
+            <div class="text-xs text-slate-600 font-medium">${formatPct(wiCount, total)}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-center">
+            <div class="text-xs font-semibold text-blue-700">Refer</div>
+            <div class="text-xl font-bold text-blue-900 mt-0.5">${referCount}</div>
+            <div class="text-xs text-blue-700 font-medium">${formatPct(referCount, total)}</div>
+          </div>
+        `;
+      }
 
       // พื้นที่สถานบริการ
       const areas = ['สบปราบ', 'จัวเหนือ', 'ปงกา', 'นายาง(หมู่ 4 5 6 7 9 10)', 'บ้านไร่(หมู่ 1 2 3 8)', 'นอกเขต'];
       document.getElementById('kpi-area-list').innerHTML = areas
-        .map(a => renderBarRow(a, records.filter(r => normalizeAreaName(r.area) === a).length, total, 'bg-medical-600'))
+        .map(a => renderBarRow(a, filteredRecords.filter(r => normalizeAreaName(r.area) === a).length, total, 'bg-medical-600'))
         .join('');
 
       // เพศ
-      const maleCount = records.filter(r => r.gender === 'ชาย').length;
-      const femaleCount = records.filter(r => r.gender === 'หญิง').length;
+      const maleCount = filteredRecords.filter(r => r.gender === 'ชาย').length;
+      const femaleCount = filteredRecords.filter(r => r.gender === 'หญิง').length;
       document.getElementById('kpi-gender-list').innerHTML = `
         <div class="p-3 rounded-xl bg-sky-50 border border-sky-100 text-center">
           <div class="text-xs font-semibold text-sky-700">ชาย</div>
@@ -1861,7 +2184,7 @@ function doPost(e) {
       const ageGroups = ['<50', '50-59', '60-69', '70-79', '≥80'];
       document.getElementById('kpi-age-list').innerHTML = ageGroups
         .map(ag => {
-          const c = records.filter(r => r.ageGroup === ag).length;
+          const c = filteredRecords.filter(r => r.ageGroup === ag).length;
           return `
             <div class="flex items-center justify-between py-1 border-b border-slate-50 last:border-0">
               <span class="text-slate-700">ช่วงอายุ ${escapeHtml(ag)} ปี</span>
@@ -1882,7 +2205,7 @@ function doPost(e) {
           <span class="text-xs font-semibold text-emerald-800">${onsetUnder3} ราย (${formatPct(onsetUnder3, total)})</span>
         </div>
         ${reasons.map(item => {
-          const c = records.filter(r => r.fastTrack === 'non' && r.nonReason === item.key).length;
+          const c = filteredRecords.filter(r => r.fastTrack === 'non' && r.nonReason === item.key).length;
           const pctOfNon = ftNon > 0 ? ` • ${formatPct(c, ftNon)} ของ non-FT` : '';
           return `
             <div class="flex items-center justify-between py-1 border-b border-slate-50 last:border-0">
@@ -1894,8 +2217,8 @@ function doPost(e) {
       `;
 
       // ETT
-      const ettYes = records.filter(r => r.ett === 'ใส่').length;
-      const ettNo = records.filter(r => r.ett === 'ไม่ใส่').length;
+      const ettYes = filteredRecords.filter(r => r.ett === 'ใส่').length;
+      const ettNo = filteredRecords.filter(r => r.ett === 'ไม่ใส่').length;
       document.getElementById('kpi-ett-list').innerHTML = `
         <div class="p-3 rounded-xl bg-rose-50 border border-rose-100 text-center">
           <div class="text-xs font-semibold text-rose-700">ใส่ ETT</div>
@@ -1916,28 +2239,28 @@ function doPost(e) {
         { val: 'ผิด', label: 'วินิจฉัยผิด (Mimic)', color: 'bg-slate-600' }
       ];
       document.getElementById('kpi-diag-list').innerHTML = diags
-        .map(d => renderBarRow(d.label, records.filter(r => r.typeDiagnosis === d.val).length, total, d.color))
+        .map(d => renderBarRow(d.label, filteredRecords.filter(r => r.typeDiagnosis === d.val).length, total, d.color))
         .join('');
 
       // สิทธิการรักษา
       const schemes = ['UC', 'ขรก', 'อสม', 'ปกส', 'อื่นๆ'];
       document.getElementById('kpi-scheme-list').innerHTML = schemes
         .map(sc => {
-          const c = records.filter(r => r.scheme === sc).length;
+          const c = filteredRecords.filter(r => r.scheme === sc).length;
           return `<span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 font-medium">${escapeHtml(sc)}: <strong>${c}</strong> (${formatPct(c, total)})</span>`;
         }).join('');
 
       // แนวทางและการติดตามการรักษา
       const rxs = ['rt-PA', 'MT', 'ischemic guideline', 'Craniotomy', 'conservative'];
       document.getElementById('kpi-treatment-list').innerHTML = rxs
-        .map(rx => renderBarRow(rx, records.filter(r => (r.treatments || []).includes(rx)).length, total, 'bg-emerald-600'))
+        .map(rx => renderBarRow(rx, filteredRecords.filter(r => (r.treatments || []).includes(rx)).length, total, 'bg-emerald-600'))
         .join('');
 
       // ผลลัพธ์ (Dead, Palliative, ติดเตียง)
-      const deadCount = records.filter(r => r.latestStatus === 'Dead').length;
-      const aliveCount = records.filter(r => (r.latestStatus || 'alive') === 'alive').length;
-      const pallCount = records.filter(r => !!r.palliative).length;
-      const bedCount = records.filter(r => !!r.bedridden).length;
+      const deadCount = filteredRecords.filter(r => r.latestStatus === 'Dead').length;
+      const aliveCount = filteredRecords.filter(r => (r.latestStatus || 'alive') === 'alive').length;
+      const pallCount = filteredRecords.filter(r => !!r.palliative).length;
+      const bedCount = filteredRecords.filter(r => !!r.bedridden).length;
       document.getElementById('kpi-outcome-list').innerHTML = [
         renderBarRow('alive (มีชีวิต)', aliveCount, total, 'bg-emerald-500'),
         renderBarRow('Dead (เสียชีวิต)', deadCount, total, 'bg-rose-600'),
@@ -1953,8 +2276,84 @@ function doPost(e) {
         { val: 'พลัดตกหกล้ม', label: 'พลัดตกหกล้ม' }
       ];
       document.getElementById('kpi-complication-list').innerHTML = comps
-        .map(cp => renderBarRow(cp.label, records.filter(r => (r.complications || []).includes(cp.val)).length, total, 'bg-rose-500'))
+        .map(cp => renderBarRow(cp.label, filteredRecords.filter(r => (r.complications || []).includes(cp.val)).length, total, 'bg-rose-500'))
         .join('');
+
+      // ปัจจัยเสี่ยงและโรคประจำตัว
+      const ncdLossCount = filteredRecords.filter(r => !!r.ncdLossFu).length;
+      const lossBadgeEl = document.getElementById('kpi-ncd-loss-badge');
+      if (lossBadgeEl) {
+        lossBadgeEl.innerHTML = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold">กลุ่ม NCD loss F/U: ${ncdLossCount} ราย (${formatPct(ncdLossCount, total)})</span>`;
+      }
+
+      // จำแนกกลุ่ม CVD Risk: เสี่ยงปานกลาง (<20%), เสี่ยงสูง (20%–30%), เสี่ยงสูงมาก (≥30%)
+      const classifyCvdRisk = (val) => {
+        const s = String(val || '').trim();
+        if (!s) return '';
+        if (s.includes('สูงมาก') || s.includes('≥30') || s.includes('>=30')) return 'very_high';
+        if (s.includes('ปานกลาง') || s.includes('<20')) return 'moderate';
+        if (s.includes('สูง') || s.includes('20%–30%') || s.includes('20%-30%') || s.includes('20-30')) return 'high';
+        const numMatch = s.match(/(\d+(?:\.\d+)?)/);
+        if (numMatch) {
+          const pct = parseFloat(numMatch[1]);
+          if (pct >= 30) return 'very_high';
+          if (pct >= 20) return 'high';
+          return 'moderate';
+        }
+        return '';
+      };
+
+      const cvdRiskLevels = [
+        { key: 'moderate', label: 'เสี่ยงปานกลาง (<20%)', color: 'bg-sky-500' },
+        { key: 'high', label: 'เสี่ยงสูง (20%–30%)', color: 'bg-amber-500' },
+        { key: 'very_high', label: 'เสี่ยงสูงมาก (≥30%)', color: 'bg-rose-600' }
+      ];
+      const cvdRiskListEl = document.getElementById('kpi-cvdrisk-list');
+      if (cvdRiskListEl) {
+        cvdRiskListEl.innerHTML = cvdRiskLevels
+          .map(lvl => renderBarRow(lvl.label, filteredRecords.filter(r => classifyCvdRisk(r.cvdRisk) === lvl.key).length, total, lvl.color))
+          .join('');
+      }
+
+      const ncdItems = [
+        { val: 'HT', label: 'HT (ความดันโลหิตสูง)' },
+        { val: 'DM', label: 'DM (เบาหวาน)' },
+        { val: 'DLP', label: 'DLP (ไขมันในเลือดสูง)' },
+        { val: 'CKD', label: 'CKD (โรคไตเรื้อรัง)' },
+        { val: 'WC เกิน', label: 'ภาวะโภชนาการเกิน (WC/BMI เกิน)' }
+      ];
+      const ncdListEl = document.getElementById('kpi-ncd-list');
+      if (ncdListEl) {
+        ncdListEl.innerHTML = ncdItems
+          .map(item => renderBarRow(item.label, filteredRecords.filter(r => (r.ncds || []).includes(item.val)).length, total, 'bg-teal-600'))
+          .join('');
+      }
+
+      const cvdItems = [
+        { val: 'CVA/TIA', label: 'CVA/TIA (ประวัติหลอดเลือดสมองเดิม)' },
+        { val: 'AF', label: 'AF (หัวใจเต้นผิดจังหวะ)' },
+        { val: 'CAD', label: 'CAD (โรคหลอดเลือดหัวใจ)' }
+      ];
+      const cvdListEl = document.getElementById('kpi-cvd-list');
+      if (cvdListEl) {
+        cvdListEl.innerHTML = cvdItems
+          .map(item => renderBarRow(item.label, filteredRecords.filter(r => (r.cvds || []).includes(item.val)).length, total, 'bg-rose-600'))
+          .join('');
+      }
+
+      const riskItems = [
+        { val: 'High BP', label: 'High BP (กลุ่มเสี่ยงความดันฯ)', color: 'bg-amber-500' },
+        { val: 'IFG', label: 'IFG (กลุ่มเสี่ยงเบาหวาน)', color: 'bg-amber-500' },
+        { val: 'ปกติ/no Hx', label: 'ปกติ / no Hx (ไม่มีประวัติโรค)', color: 'bg-emerald-600' }
+      ];
+      const otherDiseaseCount = filteredRecords.filter(r => !!r.otherDiseaseCheck || (r.otherDiseaseText && r.otherDiseaseText.trim() !== '')).length;
+      const riskListEl = document.getElementById('kpi-riskgroup-list');
+      if (riskListEl) {
+        riskListEl.innerHTML = [
+          ...riskItems.map(item => renderBarRow(item.label, filteredRecords.filter(r => (r.riskGroup || []).includes(item.val)).length, total, item.color)),
+          renderBarRow('โรคประจำตัวอื่นๆ', otherDiseaseCount, total, 'bg-slate-600')
+        ].join('');
+      }
     }
 
     // =========================================================================
@@ -2107,8 +2506,7 @@ function doPost(e) {
       const saved = localStorage.getItem(GAS_URL_KEY);
       const oldDefaults = [
         'https://script.google.com/macros/s/AKfycbym1ZqPTaOzwlck5mFBhu5ibtS8ecZL0FGyITIwWfBavekkGjCis71mSF_K4VYBMDLJ/exec',
-        'https://script.google.com/macros/s/AKfycbxUpzshm9dFeQrwiirIAduBpp60X4wDGrUQO_0mhRe9SpM5MRdhQkeSJtSJvaEpSw8q5w/exec',
-        'https://script.google.com/macros/s/AKfycbx9Dm4H0LD6Rb-SiVIPQilHA644rvM75LM1WRN9YPZgAWbbbahrKYi7XYtDxMrLvx_lVA/exec'
+        'https://script.google.com/macros/s/AKfycbxUpzshm9dFeQrwiirIAduBpp60X4wDGrUQO_0mhRe9SpM5MRdhQkeSJtSJvaEpSw8q5w/exec'
       ];
       if (!saved || saved.trim() === '' || oldDefaults.includes(saved.trim())) {
         return DEFAULT_GAS_URL;
