@@ -42,12 +42,11 @@
     };
   </script>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[70] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <!-- Toast Notification Container (แทน alert) -->
-  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
-
-  <!-- Confirmation Modal (แทน confirm) -->
+  <!-- Confirmation Modal (แทน confirm พร้อมตัวเลือกล็อกรหัสผ่าน) -->
   <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200">
       <div class="flex items-center gap-3 text-amber-600 mb-3">
@@ -56,11 +55,41 @@
         </div>
         <h3 id="confirm-title" class="text-lg font-semibold text-slate-900">ยืนยันการดำเนินการ</h3>
       </div>
-      <p id="confirm-message" class="text-slate-600 text-sm mb-6 font-body leading-relaxed"></p>
-      <div class="flex justify-end gap-2">
-        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium transition">ยกเลิก</button>
-        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 text-white hover:bg-rose-700 text-sm font-medium transition">ยืนยัน</button>
+      <p id="confirm-message" class="text-slate-600 text-sm mb-4 font-body leading-relaxed"></p>
+      <div id="confirm-passcode-box" class="hidden mb-5">
+        <label for="confirm-passcode-input" class="block text-xs font-semibold text-slate-700 mb-1.5">กรอกรหัสผ่านเพื่อยืนยันการลบข้อมูล</label>
+        <input type="password" id="confirm-passcode-input" inputmode="numeric" maxlength="10" placeholder="กรอกรหัสผ่าน..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-center text-base tracking-widest font-mono focus:ring-2 focus:ring-rose-500 focus:border-rose-500 outline-none" />
+        <p id="confirm-passcode-error" class="hidden text-xs text-rose-600 mt-1.5 font-medium">รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง</p>
       </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="confirm-cancel-btn" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium transition cursor-pointer">ยกเลิก</button>
+        <button type="button" id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 text-white hover:bg-rose-700 text-sm font-medium transition cursor-pointer">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Passcode Modal (รหัสผ่าน 11155 ก่อนเข้าหน้าตั้งค่า) -->
+  <div id="passcode-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 border border-slate-200">
+      <div class="flex items-center gap-3 text-medical-700 mb-3">
+        <div class="p-2 bg-sky-50 rounded-xl">
+          <i data-lucide="lock" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 class="text-lg font-semibold text-slate-900">ยืนยันรหัสผ่าน</h3>
+          <p class="text-xs text-slate-500 font-body">กรุณากรอกรหัสผ่านเพื่อเข้าสู่การตั้งค่า</p>
+        </div>
+      </div>
+      <form onsubmit="submitPasscodeModal(event)" class="space-y-4 mt-4">
+        <div>
+          <input type="password" id="passcode-input" inputmode="numeric" maxlength="10" placeholder="กรอกรหัสผ่าน..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-center text-lg tracking-widest font-mono focus:ring-2 focus:ring-medical-500 focus:border-medical-500 outline-none" />
+          <p id="passcode-error" class="hidden text-xs text-rose-600 mt-1.5 font-medium text-center">รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง</p>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closePasscodeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium transition cursor-pointer">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-medical-600 text-white hover:bg-medical-700 text-sm font-semibold transition cursor-pointer">ตกลง</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -82,7 +111,7 @@
         </div>
       </div>
 
-      <!-- Sync Status & Quick Export -->
+      <!-- Sync Status, Quick Export & Settings Icon -->
       <div class="flex flex-wrap items-center gap-2">
         <div id="gas-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-white/10 border border-white/15 text-sky-100">
           <span id="gas-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -91,6 +120,9 @@
         <button onclick="exportToExcel()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-medium shadow-sm transition cursor-pointer">
           <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
           <span>Export Excel (.xlsx)</span>
+        </button>
+        <button type="button" onclick="openSettingsWithPasscode()" id="header-settings-btn" title="ตั้งค่า Google Sheets & Export" aria-label="ตั้งค่า Google Sheets" class="inline-flex items-center justify-center p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white transition cursor-pointer">
+          <i data-lucide="settings" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
@@ -110,10 +142,6 @@
         <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition text-sky-100 hover:bg-white/10">
           <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
           <span>แดชบอร์ดสรุปตัวชี้วัด (KPI)</span>
-        </button>
-        <button onclick="switchTab('settings')" id="tab-btn-settings" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition text-sky-100 hover:bg-white/10">
-          <i data-lucide="cloud-cog" class="w-4 h-4"></i>
-          <span>ตั้งค่า Google Sheets & Export</span>
         </button>
       </div>
     </nav>
@@ -1530,11 +1558,12 @@ function doPost(e) {
     const STORAGE_KEY = 'stroke_registry_records_v70';
     const GAS_URL_KEY = 'stroke_registry_gas_url';
     const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwKIWD6ybEBFv1p3FL4ATGMPqUcjbmAMTxTO49DL-2A0GUs6cuoW4vB85ImEaS4Q0QT5Q/exec';
+    const ADMIN_PASSCODE = '11155';
 
     let records = [];
     let pendingConfirmCallback = null;
-
-    // =========================================================================
+    let pendingConfirmRequirePasscode = false;
+    let pendingPasscodeCallback = null;
     // 2. ข้อมูลตัวอย่างเริ่มต้น (Sample Data)
     // =========================================================================
     function createSampleRecords() {
@@ -1656,45 +1685,66 @@ function doPost(e) {
       };
     }
 
-    // =========================================================================
-    // 3. UI Helpers: Toast, Confirm Modal, Tab Navigation
-    // =========================================================================
     function showToast(message, type = 'info') {
-      try {
-        const container = document.getElementById('toast-container');
-        if (!container) return;
+      const container = document.getElementById('toast-container');
+      if (!container) return;
 
-        const palette = {
-          success: { bg: 'bg-emerald-600 text-white', icon: 'check-circle-2' },
-          error: { bg: 'bg-rose-600 text-white', icon: 'x-circle' },
-          warning: { bg: 'bg-amber-500 text-white', icon: 'alert-triangle' },
-          info: { bg: 'bg-slate-800 text-white', icon: 'info' }
-        };
-        const style = palette[type] || palette.info;
+      const styles = {
+        success: 'bg-emerald-600 text-white border-emerald-700',
+        error: 'bg-rose-600 text-white border-rose-700',
+        warning: 'bg-amber-600 text-white border-amber-700',
+        info: 'bg-slate-800 text-white border-slate-900'
+      };
+      const icons = {
+        success: 'check-circle-2',
+        error: 'x-circle',
+        warning: 'alert-triangle',
+        info: 'info'
+      };
 
-        const toast = document.createElement('div');
-        toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium transition-all duration-300 ${style.bg}`;
-        toast.innerHTML = `<i data-lucide="${style.icon}" class="w-4 h-4 shrink-0"></i><span class="font-body">${escapeHtml(message)}</span>`;
-        container.appendChild(toast);
-        if (window.lucide) lucide.createIcons();
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.innerHTML = `
+        <i data-lucide="${icons[type] || icons.info}" class="w-4 h-4 shrink-0"></i>
+        <span class="flex-1 leading-snug">${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+      if (window.lucide) lucide.createIcons();
 
-        setTimeout(() => {
-          toast.classList.add('opacity-0', 'translate-x-4');
-          setTimeout(() => toast.remove(), 300);
-        }, 3500);
-      } catch (err) {
-        console.error('Toast error:', err);
-      }
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
     }
 
-    function openConfirmModal(title, message, onConfirm) {
+    function openConfirmModal(title, message, onConfirm, requirePasscode = false) {
       const modal = document.getElementById('confirm-modal');
+      const passBox = document.getElementById('confirm-passcode-box');
+      const passInput = document.getElementById('confirm-passcode-input');
+      const passErr = document.getElementById('confirm-passcode-error');
+
       document.getElementById('confirm-title').textContent = title;
       document.getElementById('confirm-message').textContent = message;
       pendingConfirmCallback = onConfirm;
+      pendingConfirmRequirePasscode = !!requirePasscode;
+
+      if (passBox && passInput && passErr) {
+        passInput.value = '';
+        passErr.classList.add('hidden');
+        if (pendingConfirmRequirePasscode) {
+          passBox.classList.remove('hidden');
+        } else {
+          passBox.classList.add('hidden');
+        }
+      }
+
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       if (window.lucide) lucide.createIcons();
+      if (pendingConfirmRequirePasscode && passInput) {
+        setTimeout(() => passInput.focus(), 50);
+      }
     }
 
     function closeConfirmModal() {
@@ -1702,6 +1752,74 @@ function doPost(e) {
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       pendingConfirmCallback = null;
+      pendingConfirmRequirePasscode = false;
+    }
+
+    function handleConfirmOk() {
+      if (pendingConfirmRequirePasscode) {
+        const passInput = document.getElementById('confirm-passcode-input');
+        const passErr = document.getElementById('confirm-passcode-error');
+        const entered = (passInput ? passInput.value : '').trim();
+        if (entered !== ADMIN_PASSCODE) {
+          if (passErr) passErr.classList.remove('hidden');
+          if (passInput) {
+            passInput.value = '';
+            passInput.focus();
+          }
+          return;
+        }
+      }
+      const cb = pendingConfirmCallback;
+      closeConfirmModal();
+      if (typeof cb === 'function') cb();
+    }
+
+    function openPasscodeModal(onSuccess) {
+      const modal = document.getElementById('passcode-modal');
+      const inputEl = document.getElementById('passcode-input');
+      const errEl = document.getElementById('passcode-error');
+      if (!modal || !inputEl) return;
+
+      pendingPasscodeCallback = onSuccess;
+      inputEl.value = '';
+      if (errEl) errEl.classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => inputEl.focus(), 50);
+    }
+
+    function closePasscodeModal() {
+      const modal = document.getElementById('passcode-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingPasscodeCallback = null;
+    }
+
+    function submitPasscodeModal(event) {
+      if (event) event.preventDefault();
+      const inputEl = document.getElementById('passcode-input');
+      const errEl = document.getElementById('passcode-error');
+      const val = (inputEl ? inputEl.value : '').trim();
+
+      if (val === ADMIN_PASSCODE) {
+        const cb = pendingPasscodeCallback;
+        closePasscodeModal();
+        if (typeof cb === 'function') cb();
+      } else {
+        if (errEl) errEl.classList.remove('hidden');
+        if (inputEl) {
+          inputEl.value = '';
+          inputEl.focus();
+        }
+      }
+    }
+
+    function openSettingsWithPasscode() {
+      openPasscodeModal(() => {
+        switchTab('settings');
+      });
     }
 
     function switchTab(tabName) {
@@ -1723,6 +1841,17 @@ function doPost(e) {
       if (activeBtn) {
         activeBtn.classList.remove('text-sky-100', 'hover:bg-white/10');
         activeBtn.classList.add('active', 'bg-white', 'text-medical-900', 'shadow-sm');
+      }
+
+      const headerSettingsBtn = document.getElementById('header-settings-btn');
+      if (headerSettingsBtn) {
+        if (tabName === 'settings') {
+          headerSettingsBtn.classList.remove('bg-white/10', 'text-white', 'border-white/20');
+          headerSettingsBtn.classList.add('bg-white', 'text-medical-900', 'border-white', 'shadow-sm');
+        } else {
+          headerSettingsBtn.classList.remove('bg-white', 'text-medical-900', 'border-white', 'shadow-sm');
+          headerSettingsBtn.classList.add('bg-white/10', 'text-white', 'border-white/20');
+        }
       }
 
       if (tabName === 'table') {
@@ -2383,6 +2512,14 @@ function doPost(e) {
       setCheckedValues('cvds', rec.cvds || []);
       setCheckedValues('riskGroup', rec.riskGroup || []);
       document.getElementById('f-otherDiseaseCheck').checked = !!rec.otherDiseaseCheck;
+      document.getElementById('f-otherDiseaseText').value = rec.otherDiseaseText || '';
+
+      const transportVal = rec.transport || (rec.caseFlag === 'blue' ? 'Refer' : (rec.caseFlag === 'green' ? 'EMS' : ''));
+      setRadioValue('transport', transportVal);
+      handleTransportChange();
+      setRadioValue('referHospital', rec.referHospital || '');
+      document.getElementById('f-referHospitalOther').value = rec.referHospitalOther || '';
+
       document.getElementById('f-onsetToDoor').value = rec.onsetToDoor !== '' && rec.onsetToDoor !== undefined ? rec.onsetToDoor : '';
       document.getElementById('f-doorToRefer').value = rec.doorToRefer !== '' && rec.doorToRefer !== undefined ? rec.doorToRefer : '';
       if (rec.onsetUnder3Hr === true) {
@@ -2439,7 +2576,8 @@ function doPost(e) {
           if (getGasUrl()) {
             syncPushToSheets(true);
           }
-        }
+        },
+        true
       );
     }
 
@@ -2457,7 +2595,8 @@ function doPost(e) {
           saveRecordsToStorage();
           renderTable();
           showToast('ล้างข้อมูลตัวอย่างเรียบร้อยแล้ว', 'success');
-        }
+        },
+        true
       );
     }
 
@@ -3912,10 +4051,12 @@ function doPost(e) {
       });
 
       document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmModal);
-      document.getElementById('confirm-ok-btn').addEventListener('click', () => {
-        const cb = pendingConfirmCallback;
-        closeConfirmModal();
-        if (typeof cb === 'function') cb();
+      document.getElementById('confirm-ok-btn').addEventListener('click', handleConfirmOk);
+      document.getElementById('confirm-passcode-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleConfirmOk();
+        }
       });
 
       try {
