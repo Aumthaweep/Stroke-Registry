@@ -1099,8 +1099,8 @@
         <!-- ผลลัพธ์การรักษา (Dead, Palliative, ติดเตียง, ภาวะแทรกซ้อน) -->
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-5">
           <div>
-            <h3 class="text-base font-bold text-slate-800 mb-3 flex items-center gap-2 leading-tight">
-              <i data-lucide="heart-pulse" class="w-4 h-4 text-rose-600"></i>
+            <h3 class="text-[13px] sm:text-sm font-bold text-slate-800 mb-3 flex items-center gap-1.5 leading-tight whitespace-nowrap tracking-tight">
+              <i data-lucide="heart-pulse" class="w-4 h-4 text-rose-600 shrink-0"></i>
               <span>ผลลัพธ์การรักษา (สถานะ / Palliative / ติดเตียง)</span>
             </h3>
             <div id="kpi-outcome-list" class="space-y-2 text-sm font-body"></div>
@@ -2934,9 +2934,10 @@ function doPost(e) {
           .join('');
       }
 
-      // ผลลัพธ์ (Dead, Palliative, ติดเตียง, IMC, Barthel Index ดีขึ้น)
+      // ผลลัพธ์ (Dead, Palliative, ติดเตียง, IMC, Barthel Index ดีขึ้น, เสียชีวิตภายใน 90 วัน)
       const deadCount = filteredRecords.filter(r => r.latestStatus === 'Dead').length;
       const aliveCount = filteredRecords.filter(r => (r.latestStatus || 'alive') === 'alive').length;
+      const dead90Count = filteredRecords.filter(r => r.followUp90Status === 'เสียชีวิต').length;
       const pallCount = filteredRecords.filter(r => !!r.palliative).length;
       const bedCount = filteredRecords.filter(r => !!r.bedridden).length;
       const isImcPatient = (r) => Boolean(
@@ -2962,6 +2963,7 @@ function doPost(e) {
       document.getElementById('kpi-outcome-list').innerHTML = [
         renderBarRow('alive (มีชีวิต)', aliveCount, total, 'bg-emerald-500'),
         renderBarRow('Dead (เสียชีวิต)', deadCount, total, 'bg-rose-600'),
+        renderBarRow('เสียชีวิตภายใน 90 วันหลังรักษา', dead90Count, total, 'bg-rose-700'),
         renderBarRow('Palliative Care', pallCount, total, 'bg-purple-600'),
         renderBarRow('ภาวะพิการ: ติดเตียง', bedCount, total, 'bg-amber-500'),
         renderBarRow('IMC (Intermediate Care)', imcCount, total, 'bg-teal-600'),
