@@ -215,7 +215,7 @@
               </div>
               <div class="lg:col-span-5">
                 <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อ - นามสกุล <span class="text-rose-500">*</span></label>
-                <input type="text" id="f-name" placeholder="คำนำหน้า ชื่อ นามสกุล" required class="w-full rounded-xl border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-medical-500 focus:border-medical-500 outline-none" />
+                <input type="text" id="f-name" placeholder="คำนำหน้า ชื่อ นามสกุล" required oninput="autoDetectGenderFromPrefix()" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-medical-500 focus:border-medical-500 outline-none" />
               </div>
             </div>
 
@@ -435,18 +435,18 @@
 
               <!-- ระยะเวลา Onset-to-Door -->
               <div class="md:col-span-4">
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">ระยะเวลาเกิดอาการจนถึง รพ. (นาที)</label>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">ระยะเวลาเกิดอาการจนถึง รพ. (นาที) <span class="text-rose-500">*</span></label>
                 <div class="relative">
-                  <input type="number" id="f-onsetToDoor" min="0" placeholder="เช่น 90" oninput="autoCheckOnset3Hr()" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-sm pr-14 focus:ring-2 focus:ring-sky-500 outline-none" />
+                  <input type="number" id="f-onsetToDoor" min="0" required placeholder="เช่น 90" oninput="autoCheckOnset3Hr()" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-sm pr-14 focus:ring-2 focus:ring-sky-500 outline-none" />
                   <span class="absolute right-3 top-2 text-xs text-slate-400 font-medium">นาที</span>
                 </div>
               </div>
 
               <!-- ระยะเวลา Door-to-Refer -->
               <div class="md:col-span-3">
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">มาถึง รพ. จนถึง Refer (นาที)</label>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">มาถึง รพ. จนถึง Refer (นาที) <span class="text-rose-500">*</span></label>
                 <div class="relative">
-                  <input type="number" id="f-doorToRefer" min="0" placeholder="เช่น 25" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-sm pr-14 focus:ring-2 focus:ring-sky-500 outline-none" />
+                  <input type="number" id="f-doorToRefer" min="0" required placeholder="เช่น 25" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-sm pr-14 focus:ring-2 focus:ring-sky-500 outline-none" />
                   <span class="absolute right-3 top-2 text-xs text-slate-400 font-medium">นาที</span>
                 </div>
               </div>
@@ -457,7 +457,7 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <label class="text-xs font-bold text-blue-950 flex items-center gap-1.5">
                   <i data-lucide="building-2" class="w-4 h-4 text-blue-600"></i>
-                  <span>รพ.ที่ส่งต่อ (Refer)</span>
+                  <span>รพ.ที่ส่งต่อ (Refer) <span class="text-rose-500">*</span></span>
                 </label>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
@@ -488,22 +488,28 @@
             <!-- Onset < 3 hr + Fast Track + Non Reason + ETT -->
             <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start pt-1">
               <div class="md:col-span-3">
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Onset &lt; 3 hr (&lt;180 นาที)</label>
-                <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-300 bg-slate-50 cursor-pointer hover:bg-sky-50 has-[:checked]:bg-emerald-50 has-[:checked]:border-emerald-500">
-                  <input type="checkbox" id="f-onsetUnder3Hr" class="w-4 h-4 rounded text-emerald-600" />
-                  <span class="text-sm font-medium text-slate-800">ใช่ (Onset &lt; 3 hr)</span>
-                </label>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Onset &lt; 3 hr (&lt;180 นาที) <span class="text-rose-500">*</span></label>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="flex items-center justify-center p-2.5 rounded-xl border border-slate-300 bg-slate-50 cursor-pointer hover:bg-emerald-50 has-[:checked]:bg-emerald-600 has-[:checked]:text-white has-[:checked]:border-emerald-600 text-xs sm:text-sm font-semibold transition">
+                    <input type="radio" name="onsetUnder3HrChoice" value="yes" required class="hidden" />
+                    <span>ใช่ (&lt; 3 hr)</span>
+                  </label>
+                  <label class="flex items-center justify-center p-2.5 rounded-xl border border-slate-300 bg-slate-50 cursor-pointer hover:bg-slate-100 has-[:checked]:bg-slate-700 has-[:checked]:text-white has-[:checked]:border-slate-700 text-xs sm:text-sm font-semibold transition">
+                    <input type="radio" name="onsetUnder3HrChoice" value="no" required class="hidden" />
+                    <span>ไม่ใช่</span>
+                  </label>
+                </div>
               </div>
 
               <div class="md:col-span-3">
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Stroke Fast Track</label>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Stroke Fast Track <span class="text-rose-500">*</span></label>
                 <div class="grid grid-cols-2 gap-2">
                   <label class="flex items-center justify-center p-2.5 rounded-xl border border-slate-300 cursor-pointer has-[:checked]:bg-emerald-600 has-[:checked]:text-white has-[:checked]:border-emerald-600 text-sm font-semibold transition">
-                    <input type="radio" name="fastTrack" value="Yes" onchange="toggleFastTrackReason()" class="hidden" />
+                    <input type="radio" name="fastTrack" value="Yes" required onchange="toggleFastTrackReason()" class="hidden" />
                     <span>Yes</span>
                   </label>
                   <label class="flex items-center justify-center p-2.5 rounded-xl border border-slate-300 cursor-pointer has-[:checked]:bg-amber-600 has-[:checked]:text-white has-[:checked]:border-amber-600 text-sm font-semibold transition">
-                    <input type="radio" name="fastTrack" value="non" onchange="toggleFastTrackReason()" class="hidden" />
+                    <input type="radio" name="fastTrack" value="non" required onchange="toggleFastTrackReason()" class="hidden" />
                     <span>non</span>
                   </label>
                 </div>
@@ -511,7 +517,7 @@
 
               <!-- non เหตุผล -->
               <div id="non-reason-box" class="md:col-span-3 opacity-50 pointer-events-none transition">
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">เหตุผลที่ไม่เข้า Fast Track (non)</label>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">เหตุผลที่ไม่เข้า Fast Track (non) <span class="text-rose-500">*</span></label>
                 <select id="f-nonReason" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 outline-none bg-white">
                   <option value="">-- เลือกเหตุผล --</option>
                   <option value="time">time (เกินเวลา)</option>
@@ -522,14 +528,14 @@
 
               <!-- ETT (ใส่ท่อช่วยหายใจ) -->
               <div class="md:col-span-3">
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">ETT (ใส่ท่อช่วยหายใจ)</label>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">ETT (ใส่ท่อช่วยหายใจ) <span class="text-rose-500">*</span></label>
                 <div class="grid grid-cols-2 gap-2">
                   <label class="flex items-center justify-center p-2.5 rounded-xl border border-slate-300 cursor-pointer hover:bg-slate-50 has-[:checked]:bg-rose-600 has-[:checked]:text-white has-[:checked]:border-rose-600 text-sm font-semibold transition">
-                    <input type="radio" name="ett" value="ใส่" class="hidden" />
+                    <input type="radio" name="ett" value="ใส่" required class="hidden" />
                     <span>ใส่</span>
                   </label>
                   <label class="flex items-center justify-center p-2.5 rounded-xl border border-slate-300 cursor-pointer hover:bg-slate-50 has-[:checked]:bg-slate-700 has-[:checked]:text-white has-[:checked]:border-slate-700 text-sm font-semibold transition">
-                    <input type="radio" name="ett" value="ไม่ใส่" class="hidden" />
+                    <input type="radio" name="ett" value="ไม่ใส่" required class="hidden" />
                     <span>ไม่ใส่</span>
                   </label>
                 </div>
@@ -1904,6 +1910,33 @@ function doPost(e) {
       return maxNo + 1;
     }
 
+    function autoDetectGenderFromPrefix() {
+      const nameInput = document.getElementById('f-name');
+      if (!nameInput) return;
+      const raw = nameInput.value.trim();
+      if (!raw) return;
+
+      // เรียงคำนำหน้าที่ยาวกว่าขึ้นก่อน เพื่อป้องกัน "นาง" จับคู่ก่อน "นางสาว"
+      const femalePrefixes = ['นางสาว', 'เด็กหญิง', 'น.ส.', 'นส.', 'ด.ญ.', 'ดญ.', 'แม่ชี', 'นาง', 'miss', 'mrs.', 'mrs', 'ms.', 'ms'];
+      const malePrefixes = ['เด็กชาย', 'สามเณร', 'ด.ช.', 'ดช.', 'นาย', 'พระ', 'mr.', 'mr'];
+
+      const lower = raw.toLowerCase();
+
+      for (const prefix of femalePrefixes) {
+        if (lower.startsWith(prefix.toLowerCase())) {
+          setRadioValue('gender', 'หญิง');
+          return;
+        }
+      }
+
+      for (const prefix of malePrefixes) {
+        if (lower.startsWith(prefix.toLowerCase())) {
+          setRadioValue('gender', 'ชาย');
+          return;
+        }
+      }
+    }
+
     function autoCalculateAgeGroup() {
       const ageVal = parseInt(document.getElementById('f-age').value, 10);
       const selectEl = document.getElementById('f-ageGroup');
@@ -1920,9 +1953,8 @@ function doPost(e) {
 
     function autoCheckOnset3Hr() {
       const minutes = parseFloat(document.getElementById('f-onsetToDoor').value);
-      const checkEl = document.getElementById('f-onsetUnder3Hr');
-      if (!isNaN(minutes) && minutes > 0) {
-        checkEl.checked = minutes < 180;
+      if (!isNaN(minutes) && minutes >= 0) {
+        setRadioValue('onsetUnder3HrChoice', minutes < 180 ? 'yes' : 'no');
       }
     }
 
@@ -1932,8 +1964,10 @@ function doPost(e) {
       const selectEl = document.getElementById('f-nonReason');
       if (selected && selected.value === 'non') {
         box.classList.remove('opacity-50', 'pointer-events-none');
+        selectEl.required = true;
       } else {
         box.classList.add('opacity-50', 'pointer-events-none');
+        selectEl.required = false;
         selectEl.value = '';
       }
     }
@@ -2192,6 +2226,38 @@ function doPost(e) {
           return;
         }
         const transport = getRadioValue('transport');
+        if (!transport) {
+          showToast('กรุณาเลือกการนำส่งผู้ป่วย', 'warning');
+          return;
+        }
+        const referHospitalOther = document.getElementById('f-referHospitalOther').value.trim();
+        let referHospital = getRadioValue('referHospital');
+        if (!referHospital && referHospitalOther !== '') {
+          referHospital = 'อื่นๆ';
+        }
+        if (transport === 'Refer' && (!referHospital || (referHospital === 'อื่นๆ' && !referHospitalOther))) {
+          showToast('กรุณาเลือกหรือระบุ รพ.ที่ส่งต่อ (Refer)', 'warning');
+          document.getElementById('refer-hospital-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+
+        const onsetChoice = getRadioValue('onsetUnder3HrChoice');
+        if (!onsetChoice) {
+          showToast('กรุณาเลือกสถานะ Onset < 3 hr', 'warning');
+          return;
+        }
+        const fastTrackVal = getRadioValue('fastTrack');
+        const nonReasonVal = document.getElementById('f-nonReason').value;
+        if (fastTrackVal === 'non' && !nonReasonVal) {
+          showToast('กรุณาเลือกเหตุผลที่ไม่เข้า Fast Track (non)', 'warning');
+          document.getElementById('non-reason-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        const ettVal = getRadioValue('ett');
+        if (!ettVal) {
+          showToast('กรุณาเลือกสถานะ ETT (ใส่ท่อช่วยหายใจ)', 'warning');
+          return;
+        }
         const ageVal = document.getElementById('f-age').value !== '' ? Number(document.getElementById('f-age').value) : '';
         let ageGroup = document.getElementById('f-ageGroup').value;
         if (!ageGroup && ageVal !== '') {
@@ -2204,11 +2270,6 @@ function doPost(e) {
 
         const otherText = document.getElementById('f-otherDiseaseText').value.trim();
         const otherChecked = document.getElementById('f-otherDiseaseCheck').checked || otherText !== '';
-        const referHospitalOther = document.getElementById('f-referHospitalOther').value.trim();
-        let referHospital = getRadioValue('referHospital');
-        if (!referHospital && referHospitalOther !== '') {
-          referHospital = 'อื่นๆ';
-        }
         const admitHospitalOther = document.getElementById('f-admitHospitalOther').value.trim();
         let admitHospital = getRadioValue('admitHospital');
         if (!admitHospital && admitHospitalOther !== '') {
@@ -2245,12 +2306,12 @@ function doPost(e) {
           transport,
           referHospital,
           referHospitalOther: referHospital === 'อื่นๆ' ? referHospitalOther : '',
-          onsetUnder3Hr: document.getElementById('f-onsetUnder3Hr').checked,
-          fastTrack: getRadioValue('fastTrack'),
-          nonReason: getRadioValue('fastTrack') === 'non' ? document.getElementById('f-nonReason').value : '',
+          onsetUnder3Hr: onsetChoice === 'yes',
+          fastTrack: fastTrackVal,
+          nonReason: fastTrackVal === 'non' ? nonReasonVal : '',
           onsetToDoor: document.getElementById('f-onsetToDoor').value !== '' ? Number(document.getElementById('f-onsetToDoor').value) : '',
           doorToRefer: document.getElementById('f-doorToRefer').value !== '' ? Number(document.getElementById('f-doorToRefer').value) : '',
-          ett: getRadioValue('ett'),
+          ett: ettVal,
           typeDiagnosis: getRadioValue('typeDiagnosis'),
           noteDiagnosis: document.getElementById('f-noteDiagnosis').value.trim(),
           treatments: getCheckedValues('treatments'),
@@ -2322,15 +2383,15 @@ function doPost(e) {
       setCheckedValues('cvds', rec.cvds || []);
       setCheckedValues('riskGroup', rec.riskGroup || []);
       document.getElementById('f-otherDiseaseCheck').checked = !!rec.otherDiseaseCheck;
-      document.getElementById('f-otherDiseaseText').value = rec.otherDiseaseText || '';
-
-      setRadioValue('transport', rec.transport || '');
-      handleTransportChange();
-      setRadioValue('referHospital', rec.referHospital || '');
-      document.getElementById('f-referHospitalOther').value = rec.referHospitalOther || '';
-      document.getElementById('f-onsetToDoor').value = rec.onsetToDoor !== '' ? rec.onsetToDoor : '';
-      document.getElementById('f-doorToRefer').value = rec.doorToRefer !== '' ? rec.doorToRefer : '';
-      document.getElementById('f-onsetUnder3Hr').checked = !!rec.onsetUnder3Hr;
+      document.getElementById('f-onsetToDoor').value = rec.onsetToDoor !== '' && rec.onsetToDoor !== undefined ? rec.onsetToDoor : '';
+      document.getElementById('f-doorToRefer').value = rec.doorToRefer !== '' && rec.doorToRefer !== undefined ? rec.doorToRefer : '';
+      if (rec.onsetUnder3Hr === true) {
+        setRadioValue('onsetUnder3HrChoice', 'yes');
+      } else if (rec.onsetUnder3Hr === false && rec.onsetToDoor !== '' && rec.onsetToDoor !== undefined) {
+        setRadioValue('onsetUnder3HrChoice', 'no');
+      } else {
+        setRadioValue('onsetUnder3HrChoice', '');
+      }
       setRadioValue('fastTrack', rec.fastTrack || '');
       toggleFastTrackReason();
       document.getElementById('f-nonReason').value = rec.nonReason || '';
