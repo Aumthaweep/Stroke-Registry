@@ -453,16 +453,16 @@
                     <input type="radio" name="transport" value="WI" onchange="handleTransportChange()" class="hidden" />
                     <span>WI</span>
                   </label>
-                  <label class="flex flex-col items-center justify-center p-1.5 rounded-xl border border-blue-300 bg-blue-50/40 text-blue-700 cursor-pointer hover:bg-blue-50 has-[:checked]:bg-blue-700 has-[:checked]:text-white has-[:checked]:border-blue-700 transition group">
+                  <label class="flex flex-col items-center justify-center p-1.5 rounded-xl border border-blue-300 bg-blue-50/40 text-blue-700 cursor-pointer hover:bg-blue-50 has-[:checked]:bg-blue-700 has-[:checked]:text-white has-[:checked]:border-blue-700 transition group text-center">
                     <input type="radio" name="transport" value="Refer" onchange="handleTransportChange()" class="hidden" />
-                    <span class="text-sm font-semibold leading-tight">Refer</span>
+                    <span class="text-xs font-semibold leading-tight">ส่งจากที่อื่นมารักษาต่อ</span>
                     <span class="text-[10px] font-normal text-blue-600 group-has-[:checked]:text-blue-100 leading-tight">(ตัวหนังสือสีน้ำเงิน)</span>
                   </label>
                 </div>
               </div>
 
               <!-- ระยะเวลา Onset-to-Door -->
-              <div class="md:col-span-4">
+              <div id="onset-to-door-box" class="md:col-span-4">
                 <label class="block text-xs font-semibold text-slate-600 mb-1.5">ระยะเวลาเกิดอาการจนถึง รพ. (นาที) <span class="text-rose-500">*</span></label>
                 <div class="relative">
                   <input type="number" id="f-onsetToDoor" min="0" required placeholder="เช่น 90" oninput="autoCheckOnset3Hr()" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-sm pr-14 focus:ring-2 focus:ring-sky-500 outline-none" />
@@ -471,13 +471,22 @@
               </div>
 
               <!-- ระยะเวลา Door-to-Refer -->
-              <div class="md:col-span-3">
+              <div id="door-to-refer-box" class="md:col-span-3">
                 <label class="block text-xs font-semibold text-slate-600 mb-1.5">มาถึง รพ. จนถึง Refer (นาที) <span class="text-rose-500">*</span></label>
                 <div class="relative">
                   <input type="number" id="f-doorToRefer" min="0" required placeholder="เช่น 25" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-sm pr-14 focus:ring-2 focus:ring-sky-500 outline-none" />
                   <span class="absolute right-3 top-2 text-xs text-slate-400 font-medium">นาที</span>
                 </div>
               </div>
+            </div>
+
+            <!-- ช่องระบุชื่อ รพ.ที่ส่งมา (แสดงเมื่อเลือก ส่งจากที่อื่นมารักษาต่อ) -->
+            <div id="from-hospital-box" class="hidden p-4 rounded-xl bg-sky-50/80 border border-blue-300 space-y-2 transition">
+              <label for="f-fromHospital" class="text-xs font-bold text-blue-950 flex items-center gap-1.5">
+                <i data-lucide="hospital" class="w-4 h-4 text-blue-600"></i>
+                <span>ชื่อ รพ.ที่ส่งมา <span class="text-rose-500">*</span></span>
+              </label>
+              <input type="text" id="f-fromHospital" placeholder="ระบุชื่อโรงพยาบาลที่ส่งผู้ป่วยมา..." class="w-full rounded-xl border border-blue-300 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
             </div>
 
             <!-- รพ.ที่ส่งต่อ (Refer) -->
@@ -491,7 +500,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
                 <div class="sm:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <label class="flex items-center justify-center p-2 rounded-xl border border-slate-300 bg-white text-slate-700 cursor-pointer hover:border-blue-500 has-[:checked]:bg-blue-700 has-[:checked]:text-white has-[:checked]:border-blue-700 text-xs sm:text-sm font-semibold transition">
-                    <input type="radio" name="referHospital" value="รพ.เถิน" onchange="toggleReferHospitalOther()" class="hidden" />
+                    <input type="radio" name="referHospital" value="รพ.เถิน" required onchange="toggleReferHospitalOther()" class="hidden" />
                     <span>รพ.เถิน</span>
                   </label>
                   <label class="flex items-center justify-center p-2 rounded-xl border border-slate-300 bg-white text-slate-700 cursor-pointer hover:border-blue-500 has-[:checked]:bg-blue-700 has-[:checked]:text-white has-[:checked]:border-blue-700 text-xs sm:text-sm font-semibold transition">
@@ -514,7 +523,7 @@
             </div>
 
             <!-- Onset < 3 hr + Fast Track + Non Reason + ETT -->
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start pt-1">
+            <div id="fast-track-details-grid" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start pt-1">
               <div class="md:col-span-3">
                 <label class="block text-xs font-semibold text-slate-600 mb-1.5">Onset &lt; 3 hr (&lt;180 นาที) <span class="text-rose-500">*</span></label>
                 <div class="grid grid-cols-2 gap-2">
@@ -889,7 +898,7 @@
               <option value="">ทุกการนำส่ง / สีตัวอักษร</option>
               <option value="EMS">EMS (ตัวหนังสือสีเขียว)</option>
               <option value="WI">WI (ตัวหนังสือสีดำปกติ)</option>
-              <option value="Refer">Refer (ตัวหนังสือสีน้ำเงิน)</option>
+              <option value="Refer">ส่งจากที่อื่นมารักษาต่อ (ตัวหนังสือสีน้ำเงิน)</option>
             </select>
           </div>
           <div class="lg:col-span-2">
@@ -924,7 +933,7 @@
             <span class="w-2.5 h-2.5 rounded-full bg-slate-800"></span> สีดำ = การนำส่ง WI
           </span>
           <span class="inline-flex items-center gap-1.5 text-blue-700 font-medium">
-            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> ตัวหนังสือสีน้ำเงิน = การนำส่ง Refer (ไม่ได้ผ่านระบบจาก รพ.สบปราบ)
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> ตัวหนังสือสีน้ำเงิน = ส่งจากที่อื่นมารักษาต่อ (ไม่ได้ผ่านระบบจาก รพ.สบปราบ)
           </span>
         </div>
       </div>
@@ -1122,7 +1131,7 @@
           <div class="border-t border-slate-100 pt-4">
             <h3 class="text-base font-bold text-slate-800 mb-3 flex items-center gap-2 leading-tight">
               <i data-lucide="timer" class="w-4 h-4 text-sky-600"></i>
-              <span>Fast Track, Onset &lt; 3 hr &amp; เหตุผลที่ไม่เข้า Fast Track</span>
+              <span>Fast track &amp; non และเหตุผล</span>
             </h3>
             <div id="kpi-ft-detail-list" class="space-y-2 text-sm font-body"></div>
           </div>
@@ -1552,7 +1561,8 @@ function doPost(e) {
       'BI แรกรับ',
       'BI 3 เดือน',
       'BI 6 เดือน',
-      'ติดตามสถานะ 90 วันหลังรักษา'
+      'ติดตามสถานะ 90 วันหลังรักษา',
+      'ชื่อ รพ.ที่ส่งมา'
     ];
 
     const STORAGE_KEY = 'stroke_registry_records_v70';
@@ -1636,6 +1646,7 @@ function doPost(e) {
           otherDiseaseText: '',
           ncdLossFu: true,
           transport: 'Refer',
+          fromHospital: 'รพ.เถิน',
           referHospital: 'รพ.ลำปาง',
           referHospitalOther: '',
           onsetUnder3Hr: false,
@@ -2111,12 +2122,87 @@ function doPost(e) {
 
     function handleTransportChange() {
       const transport = getRadioValue('transport');
-      const box = document.getElementById('refer-hospital-box');
-      if (!box) return;
-      if (transport === 'Refer') {
-        box.classList.add('ring-2', 'ring-blue-400/50', 'bg-blue-50/70');
+      const isIncomingTransfer = transport === 'Refer';
+
+      const fromBox = document.getElementById('from-hospital-box');
+      const fromInput = document.getElementById('f-fromHospital');
+      const onsetBox = document.getElementById('onset-to-door-box');
+      const onsetInput = document.getElementById('f-onsetToDoor');
+      const referTimeBox = document.getElementById('door-to-refer-box');
+      const referTimeInput = document.getElementById('f-doorToRefer');
+      const referHospBox = document.getElementById('refer-hospital-box');
+      const ftDetailsGrid = document.getElementById('fast-track-details-grid');
+      const nonReasonSelect = document.getElementById('f-nonReason');
+
+      if (fromBox && fromInput) {
+        if (isIncomingTransfer) {
+          fromBox.classList.remove('hidden');
+          fromInput.required = true;
+        } else {
+          fromBox.classList.add('hidden');
+          fromInput.required = false;
+          fromInput.value = '';
+        }
+      }
+
+      if (isIncomingTransfer) {
+        // ซ่อนและปลดล็อกการบังคับกรอกในช่องที่ไม่ใช้กรณีส่งจากที่อื่นมารักษาต่อ
+        onsetBox?.classList.add('hidden');
+        if (onsetInput) {
+          onsetInput.required = false;
+          onsetInput.value = '';
+        }
+        referTimeBox?.classList.add('hidden');
+        if (referTimeInput) {
+          referTimeInput.required = false;
+          referTimeInput.value = '';
+        }
+        referHospBox?.classList.add('hidden');
+        document.querySelectorAll('input[name="referHospital"]').forEach(r => { r.required = false; r.checked = false; });
+        const referOtherEl = document.getElementById('f-referHospitalOther');
+        if (referOtherEl) {
+          referOtherEl.required = false;
+          referOtherEl.value = '';
+        }
+
+        ftDetailsGrid?.classList.add('hidden');
+        document.querySelectorAll('input[name="onsetUnder3HrChoice"]').forEach(r => { r.required = false; r.checked = false; });
+        document.querySelectorAll('input[name="fastTrack"]').forEach(r => { r.required = false; r.checked = false; });
+        document.querySelectorAll('input[name="ett"]').forEach(r => { r.required = false; r.checked = false; });
+        if (nonReasonSelect) {
+          nonReasonSelect.required = false;
+          nonReasonSelect.value = '';
+        }
       } else {
-        box.classList.remove('ring-2', 'ring-blue-400/50', 'bg-blue-50/70');
+        // แสดงและเปิดการบังคับกรอกตามปกติสำหรับ EMS / WI
+        onsetBox?.classList.remove('hidden');
+        if (onsetInput) onsetInput.required = true;
+
+        referTimeBox?.classList.remove('hidden');
+        if (referTimeInput) referTimeInput.required = true;
+
+        referHospBox?.classList.remove('hidden');
+        document.querySelectorAll('input[name="referHospital"]').forEach(r => { r.required = true; });
+        toggleReferHospitalOther();
+
+        ftDetailsGrid?.classList.remove('hidden');
+        document.querySelectorAll('input[name="onsetUnder3HrChoice"]').forEach(r => { r.required = true; });
+        document.querySelectorAll('input[name="fastTrack"]').forEach(r => { r.required = true; });
+        document.querySelectorAll('input[name="ett"]').forEach(r => { r.required = true; });
+        toggleFastTrackReason();
+      }
+    }
+
+    function toggleReferHospitalOther(shouldFocus = false) {
+      const selected = getRadioValue('referHospital');
+      const inputEl = document.getElementById('f-referHospitalOther');
+      if (!inputEl) return;
+      if (selected === 'อื่นๆ') {
+        inputEl.required = true;
+        if (shouldFocus) inputEl.focus();
+      } else {
+        inputEl.required = false;
+        if (selected) inputEl.value = '';
       }
     }
 
@@ -2359,33 +2445,60 @@ function doPost(e) {
           showToast('กรุณาเลือกการนำส่งผู้ป่วย', 'warning');
           return;
         }
-        const referHospitalOther = document.getElementById('f-referHospitalOther').value.trim();
-        let referHospital = getRadioValue('referHospital');
-        if (!referHospital && referHospitalOther !== '') {
-          referHospital = 'อื่นๆ';
-        }
-        if (transport === 'Refer' && (!referHospital || (referHospital === 'อื่นๆ' && !referHospitalOther))) {
-          showToast('กรุณาเลือกหรือระบุ รพ.ที่ส่งต่อ (Refer)', 'warning');
-          document.getElementById('refer-hospital-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const isIncomingTransfer = transport === 'Refer';
+        const fromHospital = document.getElementById('f-fromHospital')?.value.trim() || '';
+        if (isIncomingTransfer && !fromHospital) {
+          showToast('กรุณาระบุชื่อ รพ.ที่ส่งมา', 'warning');
+          document.getElementById('from-hospital-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          document.getElementById('f-fromHospital')?.focus();
           return;
         }
 
-        const onsetChoice = getRadioValue('onsetUnder3HrChoice');
-        if (!onsetChoice) {
-          showToast('กรุณาเลือกสถานะ Onset < 3 hr', 'warning');
-          return;
-        }
-        const fastTrackVal = getRadioValue('fastTrack');
-        const nonReasonVal = document.getElementById('f-nonReason').value;
-        if (fastTrackVal === 'non' && !nonReasonVal) {
-          showToast('กรุณาเลือกเหตุผลที่ไม่เข้า Fast Track (non)', 'warning');
-          document.getElementById('non-reason-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          return;
-        }
-        const ettVal = getRadioValue('ett');
-        if (!ettVal) {
-          showToast('กรุณาเลือกสถานะ ETT (ใส่ท่อช่วยหายใจ)', 'warning');
-          return;
+        let referHospitalOther = '';
+        let referHospital = '';
+        let onsetChoice = '';
+        let fastTrackVal = '';
+        let nonReasonVal = '';
+        let ettVal = '';
+        let onsetToDoorVal = '';
+        let doorToReferVal = '';
+
+        if (!isIncomingTransfer) {
+          referHospitalOther = document.getElementById('f-referHospitalOther').value.trim();
+          referHospital = getRadioValue('referHospital');
+          if (!referHospital && referHospitalOther !== '') {
+            referHospital = 'อื่นๆ';
+          }
+          if (!referHospital) {
+            showToast('กรุณาเลือก รพ.ที่ส่งต่อ (Refer)', 'warning');
+            document.getElementById('refer-hospital-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+          if (referHospital === 'อื่นๆ' && !referHospitalOther) {
+            showToast('กรุณาระบุชื่อ รพ.ที่ส่งต่อ (อื่นๆ)', 'warning');
+            document.getElementById('f-referHospitalOther')?.focus();
+            return;
+          }
+
+          onsetChoice = getRadioValue('onsetUnder3HrChoice');
+          if (!onsetChoice) {
+            showToast('กรุณาเลือกสถานะ Onset < 3 hr', 'warning');
+            return;
+          }
+          fastTrackVal = getRadioValue('fastTrack');
+          nonReasonVal = document.getElementById('f-nonReason').value;
+          if (fastTrackVal === 'non' && !nonReasonVal) {
+            showToast('กรุณาเลือกเหตุผลที่ไม่เข้า Fast Track (non)', 'warning');
+            document.getElementById('non-reason-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+          ettVal = getRadioValue('ett');
+          if (!ettVal) {
+            showToast('กรุณาเลือกสถานะ ETT (ใส่ท่อช่วยหายใจ)', 'warning');
+            return;
+          }
+          onsetToDoorVal = document.getElementById('f-onsetToDoor').value !== '' ? Number(document.getElementById('f-onsetToDoor').value) : '';
+          doorToReferVal = document.getElementById('f-doorToRefer').value !== '' ? Number(document.getElementById('f-doorToRefer').value) : '';
         }
         const ageVal = document.getElementById('f-age').value !== '' ? Number(document.getElementById('f-age').value) : '';
         let ageGroup = document.getElementById('f-ageGroup').value;
@@ -2433,14 +2546,15 @@ function doPost(e) {
           otherDiseaseText: otherText,
           ncdLossFu: document.getElementById('f-ncdLossFu').checked,
           transport,
-          referHospital,
-          referHospitalOther: referHospital === 'อื่นๆ' ? referHospitalOther : '',
-          onsetUnder3Hr: onsetChoice === 'yes',
-          fastTrack: fastTrackVal,
-          nonReason: fastTrackVal === 'non' ? nonReasonVal : '',
-          onsetToDoor: document.getElementById('f-onsetToDoor').value !== '' ? Number(document.getElementById('f-onsetToDoor').value) : '',
-          doorToRefer: document.getElementById('f-doorToRefer').value !== '' ? Number(document.getElementById('f-doorToRefer').value) : '',
-          ett: ettVal,
+          fromHospital: isIncomingTransfer ? fromHospital : '',
+          referHospital: isIncomingTransfer ? '' : referHospital,
+          referHospitalOther: (!isIncomingTransfer && referHospital === 'อื่นๆ') ? referHospitalOther : '',
+          onsetUnder3Hr: isIncomingTransfer ? false : (onsetChoice === 'yes'),
+          fastTrack: isIncomingTransfer ? '' : fastTrackVal,
+          nonReason: (!isIncomingTransfer && fastTrackVal === 'non') ? nonReasonVal : '',
+          onsetToDoor: isIncomingTransfer ? '' : onsetToDoorVal,
+          doorToRefer: isIncomingTransfer ? '' : doorToReferVal,
+          ett: isIncomingTransfer ? '' : ettVal,
           typeDiagnosis: getRadioValue('typeDiagnosis'),
           noteDiagnosis: document.getElementById('f-noteDiagnosis').value.trim(),
           treatments: getCheckedValues('treatments'),
@@ -2517,22 +2631,27 @@ function doPost(e) {
       const transportVal = rec.transport || (rec.caseFlag === 'blue' ? 'Refer' : (rec.caseFlag === 'green' ? 'EMS' : ''));
       setRadioValue('transport', transportVal);
       handleTransportChange();
-      setRadioValue('referHospital', rec.referHospital || '');
-      document.getElementById('f-referHospitalOther').value = rec.referHospitalOther || '';
-
-      document.getElementById('f-onsetToDoor').value = rec.onsetToDoor !== '' && rec.onsetToDoor !== undefined ? rec.onsetToDoor : '';
-      document.getElementById('f-doorToRefer').value = rec.doorToRefer !== '' && rec.doorToRefer !== undefined ? rec.doorToRefer : '';
-      if (rec.onsetUnder3Hr === true) {
-        setRadioValue('onsetUnder3HrChoice', 'yes');
-      } else if (rec.onsetUnder3Hr === false && rec.onsetToDoor !== '' && rec.onsetToDoor !== undefined) {
-        setRadioValue('onsetUnder3HrChoice', 'no');
-      } else {
-        setRadioValue('onsetUnder3HrChoice', '');
+      if (document.getElementById('f-fromHospital')) {
+        document.getElementById('f-fromHospital').value = rec.fromHospital || '';
       }
-      setRadioValue('fastTrack', rec.fastTrack || '');
-      toggleFastTrackReason();
-      document.getElementById('f-nonReason').value = rec.nonReason || '';
-      setRadioValue('ett', rec.ett || '');
+      if (transportVal !== 'Refer') {
+        setRadioValue('referHospital', rec.referHospital || '');
+        document.getElementById('f-referHospitalOther').value = rec.referHospitalOther || '';
+
+        document.getElementById('f-onsetToDoor').value = rec.onsetToDoor !== '' && rec.onsetToDoor !== undefined ? rec.onsetToDoor : '';
+        document.getElementById('f-doorToRefer').value = rec.doorToRefer !== '' && rec.doorToRefer !== undefined ? rec.doorToRefer : '';
+        if (rec.onsetUnder3Hr === true) {
+          setRadioValue('onsetUnder3HrChoice', 'yes');
+        } else if (rec.onsetUnder3Hr === false && rec.onsetToDoor !== '' && rec.onsetToDoor !== undefined) {
+          setRadioValue('onsetUnder3HrChoice', 'no');
+        } else {
+          setRadioValue('onsetUnder3HrChoice', '');
+        }
+        setRadioValue('fastTrack', rec.fastTrack || '');
+        toggleFastTrackReason();
+        document.getElementById('f-nonReason').value = rec.nonReason || '';
+        setRadioValue('ett', rec.ett || '');
+      }
 
       setRadioValue('typeDiagnosis', rec.typeDiagnosis || '');
       document.getElementById('f-noteDiagnosis').value = rec.noteDiagnosis || '';
@@ -2687,7 +2806,7 @@ function doPost(e) {
           : (transportVal === 'EMS' ? 'text-emerald-700' : 'text-slate-800');
 
         const transportBadge = transportVal === 'Refer'
-          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Refer${formatReferHospitalLabel(rec) ? ' • ' + escapeHtml(formatReferHospitalLabel(rec)) : ''}</span>`
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">ส่งจากที่อื่นมารักษาต่อ${rec.fromHospital ? ' (จาก ' + escapeHtml(rec.fromHospital) + ')' : ''}${formatReferHospitalLabel(rec) ? ' • ส่งต่อ ' + escapeHtml(formatReferHospitalLabel(rec)) : ''}</span>`
           : (transportVal === 'EMS'
             ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">EMS</span>`
             : (transportVal ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">${escapeHtml(transportVal)}</span>` : ''));
@@ -3011,15 +3130,20 @@ function doPost(e) {
       }
 
       const total = filteredRecords.length;
+      const isIncomingTransferRec = (r) => r.transport === 'Refer' || (!r.transport && r.caseFlag === 'blue');
       const emsCount = filteredRecords.filter(r => r.transport === 'EMS' || (!r.transport && r.caseFlag === 'green')).length;
       const wiCount = filteredRecords.filter(r => r.transport === 'WI').length;
-      const referCount = filteredRecords.filter(r => r.transport === 'Refer' || (!r.transport && r.caseFlag === 'blue')).length;
+      const referCount = filteredRecords.filter(isIncomingTransferRec).length;
 
-      const ftYes = filteredRecords.filter(r => r.fastTrack === 'Yes').length;
-      const ftNon = filteredRecords.filter(r => r.fastTrack === 'non').length;
-      const onsetUnder3 = filteredRecords.filter(r => r.onsetUnder3Hr).length;
-      const medianOnsetVal = calcMedian(filteredRecords.map(r => r.onsetToDoor));
-      const medianReferVal = calcMedian(filteredRecords.map(r => r.doorToRefer));
+      // ตัดกลุ่ม "ส่งจากที่อื่นมารักษาต่อ" ออกจากการคำนวณตัวชี้วัด Fast Track, Onset, Refer ปลายทาง และ ETT
+      const eligibleFtRecords = filteredRecords.filter(r => !isIncomingTransferRec(r));
+      const eligibleTotal = eligibleFtRecords.length;
+
+      const ftYes = eligibleFtRecords.filter(r => r.fastTrack === 'Yes').length;
+      const ftNon = eligibleFtRecords.filter(r => r.fastTrack === 'non').length;
+      const onsetUnder3 = eligibleFtRecords.filter(r => r.onsetUnder3Hr).length;
+      const medianOnsetVal = calcMedian(eligibleFtRecords.map(r => r.onsetToDoor));
+      const medianReferVal = calcMedian(eligibleFtRecords.map(r => r.doorToRefer));
 
       document.getElementById('kpi-total').textContent = total;
       const topTransportEl = document.getElementById('kpi-top-transport-cards');
@@ -3028,7 +3152,7 @@ function doPost(e) {
           <div class="px-1.5 py-3 rounded-xl bg-emerald-50/90 border border-emerald-200 text-center flex flex-col justify-between min-w-0">
             <div class="text-[9.5px] font-bold text-emerald-700 leading-none uppercase tracking-tighter whitespace-nowrap">STROKE FAST TRACK</div>
             <div class="text-3xl font-bold text-emerald-800 leading-none mt-1.5">${ftYes}</div>
-            <div class="text-xs font-semibold text-emerald-700 leading-none mt-1">(${formatPct(ftYes, total)})</div>
+            <div class="text-xs font-semibold text-emerald-700 leading-none mt-1">(${formatPct(ftYes, eligibleTotal)})</div>
           </div>
           <div class="px-1.5 py-3 rounded-xl bg-slate-50 border border-slate-200 text-center flex flex-col justify-between min-w-0">
             <div class="text-[9.5px] font-bold text-slate-700 leading-none uppercase tracking-tighter whitespace-nowrap">ONSET-TO-DOOR</div>
@@ -3154,29 +3278,35 @@ function doPost(e) {
       const transportListEl = document.getElementById('kpi-transport-list');
       if (transportListEl) {
         transportListEl.innerHTML = `
-          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
-            <div class="text-sm font-bold text-emerald-700 leading-none">EMS</div>
-            <div class="text-2xl font-bold text-emerald-900 leading-none mt-1">${emsCount}</div>
-            <div class="text-sm text-emerald-700 font-semibold leading-none mt-1">${formatPct(emsCount, total)}</div>
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-center flex flex-col justify-between">
+            <div class="min-h-[2rem] flex items-center justify-center text-sm font-bold text-emerald-700 leading-tight">EMS</div>
+            <div>
+              <div class="text-2xl font-bold text-emerald-900 leading-none mt-1">${emsCount}</div>
+              <div class="text-sm text-emerald-700 font-semibold leading-none mt-1.5">${formatPct(emsCount, total)}</div>
+            </div>
           </div>
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
-            <div class="text-sm font-bold text-slate-700 leading-none">WI</div>
-            <div class="text-2xl font-bold text-slate-900 leading-none mt-1">${wiCount}</div>
-            <div class="text-sm text-slate-700 font-semibold leading-none mt-1">${formatPct(wiCount, total)}</div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center flex flex-col justify-between">
+            <div class="min-h-[2rem] flex items-center justify-center text-sm font-bold text-slate-700 leading-tight">WI</div>
+            <div>
+              <div class="text-2xl font-bold text-slate-900 leading-none mt-1">${wiCount}</div>
+              <div class="text-sm text-slate-700 font-semibold leading-none mt-1.5">${formatPct(wiCount, total)}</div>
+            </div>
           </div>
-          <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-center">
-            <div class="text-sm font-bold text-blue-700 leading-none">Refer</div>
-            <div class="text-2xl font-bold text-blue-900 leading-none mt-1">${referCount}</div>
-            <div class="text-sm text-blue-700 font-semibold leading-none mt-1">${formatPct(referCount, total)}</div>
+          <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-center flex flex-col justify-between">
+            <div class="min-h-[2rem] flex items-center justify-center text-xs font-bold text-blue-700 leading-tight">ส่งจากที่อื่นมารักษาต่อ</div>
+            <div>
+              <div class="text-2xl font-bold text-blue-900 leading-none mt-1">${referCount}</div>
+              <div class="text-sm text-blue-700 font-semibold leading-none mt-1.5">${formatPct(referCount, total)}</div>
+            </div>
           </div>
         `;
       }
 
-      // แยกตาม รพ.ที่ส่งต่อ (Refer)
+      // แยกตาม รพ.ที่ส่งต่อ (Refer) — คำนวณเฉพาะเคสที่รับรักษาในระบบ (ไม่รวมส่งจากที่อื่นมารักษาต่อ)
       const referHospTotalEl = document.getElementById('kpi-refer-hosp-total');
       const referHospListEl = document.getElementById('kpi-refer-hospital-list');
       if (referHospListEl) {
-        const referRecords = filteredRecords.filter(r => r.transport === 'Refer' || r.caseFlag === 'blue' || !!(r.referHospital || r.referHospitalOther));
+        const referRecords = eligibleFtRecords.filter(r => !!(r.referHospital || r.referHospitalOther));
         const referBase = referRecords.length;
         if (referHospTotalEl) {
           referHospTotalEl.textContent = `รวม ${referBase} ราย`;
@@ -3196,32 +3326,95 @@ function doPost(e) {
               }
               return h === item.key;
             }).length;
-            return renderBarRow(item.label, c, referBase || total, 'bg-blue-600');
+            return renderBarRow(item.label, c, referBase || eligibleTotal, 'bg-blue-600');
+          })
+          .join('');
+      }
+      // Onset < 3 hr & เหตุผลที่ไม่เข้า Fast Track (ฐานคำนวณเฉพาะเคส EMS/WI ไม่รวมส่งจากที่อื่นมารักษาต่อ)
+      const reasons = [
+        { key: 'time', label: 'non เหตุผล: time' },
+        { key: 'nihss', label: 'non เหตุผล: nihss' },
+        { key: 'trauma', label: 'non เหตุผล: trauma' }
+      ];
+      document.getElementById('kpi-ft-detail-list').innerHTML = `
+        <div class="text-xs text-slate-500 font-medium leading-tight pb-1">
+          ฐานคำนวณ ${eligibleTotal} ราย (ไม่รวมส่งจากที่อื่นมารักษาต่อ ${referCount} ราย)
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pb-2">
+          <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+            <div class="text-xs font-bold text-emerald-700 leading-tight">Stroke Fast Track (Yes)</div>
+            <div class="text-xl font-bold text-emerald-900 leading-none mt-1">${ftYes} ราย</div>
+            <div class="text-sm text-emerald-700 font-semibold leading-none mt-1">(${formatPct(ftYes, eligibleTotal)})</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-center">
+            <div class="text-xs font-bold text-amber-700 leading-tight">ไม่เข้า Fast Track (non)</div>
+            <div class="text-xl font-bold text-amber-900 leading-none mt-1">${ftNon} ราย</div>
+            <div class="text-sm text-amber-700 font-semibold leading-none mt-1">(${formatPct(ftNon, eligibleTotal)})</div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-sky-50/80 border border-sky-100 leading-tight">
+          <span class="text-sm font-semibold text-sky-900">Onset &lt; 3 hr (&lt;180 นาที)</span>
+          <span class="text-sm font-bold text-sky-800">${onsetUnder3} ราย (${formatPct(onsetUnder3, eligibleTotal)})</span>
+        </div>
+        ${reasons.map(rs => {
+          const c = eligibleFtRecords.filter(r => r.fastTrack === 'non' && r.nonReason === rs.key).length;
+          return renderBarRow(rs.label, c, eligibleTotal, 'bg-amber-500');
+        }).join('')}
+      `;
+
+      // ETT (ใส่ท่อช่วยหายใจ) — คำนวณเฉพาะเคส EMS/WI ไม่รวมส่งจากที่อื่นมารักษาต่อ
+      const ettYes = eligibleFtRecords.filter(r => r.ett === 'ใส่').length;
+      const ettNo = eligibleFtRecords.filter(r => r.ett === 'ไม่ใส่').length;
+      document.getElementById('kpi-ett-list').innerHTML = `
+        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-center">
+          <div class="text-sm font-bold text-rose-700 leading-none">ใส่ ETT</div>
+          <div class="text-2xl font-bold text-rose-900 leading-none mt-1">${ettYes}</div>
+          <div class="text-sm text-rose-700 font-semibold leading-none mt-1">${formatPct(ettYes, eligibleTotal)}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
+          <div class="text-sm font-bold text-slate-700 leading-none">ไม่ใส่ ETT</div>
+          <div class="text-2xl font-bold text-slate-900 leading-none mt-1">${ettNo}</div>
+          <div class="text-sm text-slate-700 font-semibold leading-none mt-1">${formatPct(ettNo, eligibleTotal)}</div>
+        </div>
+      `;
+
+      // แยกตามพื้นที่สถานบริการ (รพ.สต.)
+      const areaListEl = document.getElementById('kpi-area-list');
+      if (areaListEl) {
+        const areas = [
+          'สบปราบ',
+          'จัวเหนือ',
+          'ปงกา',
+          'นายาง(หมู่ 4 5 6 7 9 10)',
+          'บ้านไร่(หมู่ 1 2 3 8)',
+          'นอกเขต'
+        ];
+        areaListEl.innerHTML = areas
+          .map(ar => {
+            const c = filteredRecords.filter(r => normalizeAreaName(r.area) === ar).length;
+            return renderBarRow(ar, c, total, 'bg-medical-600');
           })
           .join('');
       }
 
-      // พื้นที่สถานบริการ
-      const areas = ['สบปราบ', 'จัวเหนือ', 'ปงกา', 'นายาง(หมู่ 4 5 6 7 9 10)', 'บ้านไร่(หมู่ 1 2 3 8)', 'นอกเขต'];
-      document.getElementById('kpi-area-list').innerHTML = areas
-        .map(a => renderBarRow(a, filteredRecords.filter(r => normalizeAreaName(r.area) === a).length, total, 'bg-medical-600'))
-        .join('');
-
-      // เพศ
-      const maleCount = filteredRecords.filter(r => r.gender === 'ชาย').length;
-      const femaleCount = filteredRecords.filter(r => r.gender === 'หญิง').length;
-      document.getElementById('kpi-gender-list').innerHTML = `
-        <div class="p-3 rounded-xl bg-sky-50 border border-sky-100 text-center">
-          <div class="text-sm font-bold text-sky-700 leading-none">ชาย</div>
-          <div class="text-2xl font-bold text-sky-950 leading-none mt-1">${maleCount}</div>
-          <div class="text-sm text-sky-700 font-semibold leading-none mt-1">${formatPct(maleCount, total)}</div>
-        </div>
-        <div class="p-3 rounded-xl bg-pink-50 border border-pink-100 text-center">
-          <div class="text-sm font-bold text-pink-700 leading-none">หญิง</div>
-          <div class="text-2xl font-bold text-pink-950 leading-none mt-1">${femaleCount}</div>
-          <div class="text-sm text-pink-700 font-semibold leading-none mt-1">${formatPct(femaleCount, total)}</div>
-        </div>
-      `;
+      // แยกตามเพศ
+      const genderListEl = document.getElementById('kpi-gender-list');
+      if (genderListEl) {
+        const maleCount = filteredRecords.filter(r => r.gender === 'ชาย').length;
+        const femaleCount = filteredRecords.filter(r => r.gender === 'หญิง').length;
+        genderListEl.innerHTML = `
+          <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-center">
+            <div class="text-sm font-bold text-sky-700 leading-none">ชาย</div>
+            <div class="text-2xl font-bold text-sky-900 leading-none mt-1">${maleCount}</div>
+            <div class="text-sm text-sky-700 font-semibold leading-none mt-1">${formatPct(maleCount, total)}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-pink-50 border border-pink-200 text-center">
+            <div class="text-sm font-bold text-pink-700 leading-none">หญิง</div>
+            <div class="text-2xl font-bold text-pink-900 leading-none mt-1">${femaleCount}</div>
+            <div class="text-sm text-pink-700 font-semibold leading-none mt-1">${formatPct(femaleCount, total)}</div>
+          </div>
+        `;
+      }
 
       // ช่วงอายุ
       const ageGroups = ['<50', '50-59', '60-69', '70-79', '≥80'];
@@ -3235,57 +3428,6 @@ function doPost(e) {
             </div>
           `;
         }).join('');
-
-      // Onset < 3 hr & เหตุผลที่ไม่เข้า Fast Track
-      const reasons = [
-        { key: 'time', label: 'non เหตุผล: time' },
-        { key: 'nihss', label: 'non เหตุผล: nihss' },
-        { key: 'trauma', label: 'non เหตุผล: trauma' }
-      ];
-      document.getElementById('kpi-ft-detail-list').innerHTML = `
-        <div class="grid grid-cols-2 gap-2.5 pb-2">
-          <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
-            <div class="text-xs font-bold text-emerald-700 leading-tight">Stroke Fast Track (Yes)</div>
-            <div class="text-xl font-bold text-emerald-900 leading-none mt-1">${ftYes} ราย</div>
-            <div class="text-sm text-emerald-700 font-semibold leading-none mt-1">(${formatPct(ftYes, total)})</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-center">
-            <div class="text-xs font-bold text-amber-700 leading-tight">non Fast Track ทั้งหมด</div>
-            <div class="text-xl font-bold text-amber-900 leading-none mt-1">${ftNon} ราย</div>
-            <div class="text-sm text-amber-700 font-semibold leading-none mt-1">(${formatPct(ftNon, total)})</div>
-          </div>
-        </div>
-        <div class="flex items-center justify-between py-1 border-b border-slate-100 leading-tight">
-          <span class="text-sm font-semibold text-emerald-700">Onset &lt; 3 hr</span>
-          <span class="text-sm font-bold text-emerald-800">${onsetUnder3} ราย (${formatPct(onsetUnder3, total)})</span>
-        </div>
-        ${reasons.map(item => {
-          const c = filteredRecords.filter(r => r.fastTrack === 'non' && r.nonReason === item.key).length;
-          const pctOfNon = ftNon > 0 ? ` • ${formatPct(c, ftNon)} ของ non-FT` : '';
-          return `
-            <div class="flex items-center justify-between py-1 border-b border-slate-50 last:border-0 leading-tight">
-              <span class="text-sm font-medium text-slate-800">${escapeHtml(item.label)}</span>
-              <span class="text-sm font-bold text-amber-800">${c} ราย (${formatPct(c, total)}${pctOfNon})</span>
-            </div>
-          `;
-        }).join('')}
-      `;
-
-      // ETT
-      const ettYes = filteredRecords.filter(r => r.ett === 'ใส่').length;
-      const ettNo = filteredRecords.filter(r => r.ett === 'ไม่ใส่').length;
-      document.getElementById('kpi-ett-list').innerHTML = `
-        <div class="p-3 rounded-xl bg-rose-50 border border-rose-100 text-center">
-          <div class="text-sm font-bold text-rose-700 leading-none">ใส่ ETT</div>
-          <div class="text-2xl font-bold text-rose-900 leading-none mt-1">${ettYes}</div>
-          <div class="text-sm text-rose-700 font-semibold leading-none mt-1">${formatPct(ettYes, total)}</div>
-        </div>
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
-          <div class="text-sm font-bold text-slate-700 leading-none">ไม่ใส่ ETT</div>
-          <div class="text-2xl font-bold text-slate-900 leading-none mt-1">${ettNo}</div>
-          <div class="text-sm text-slate-700 font-semibold leading-none mt-1">${formatPct(ettNo, total)}</div>
-        </div>
-      `;
 
       // Type Diagnosis
       const diags = [
@@ -3566,7 +3708,8 @@ function doPost(e) {
         rec.biAdmission !== '' && rec.biAdmission !== undefined ? rec.biAdmission : '',
         rec.bi3Month !== '' && rec.bi3Month !== undefined ? rec.bi3Month : '',
         rec.bi6Month !== '' && rec.bi6Month !== undefined ? rec.bi6Month : '',
-        rec.followUp90Status || ''
+        rec.followUp90Status || '',
+        rec.fromHospital || ''
       ];
     }
 
