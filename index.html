@@ -857,8 +857,13 @@
       <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
-            <h2 class="text-lg font-bold text-slate-900">ทะเบียนรายชื่อผู้ป่วยโรคหลอดเลือดสมอง</h2>
-            <p class="text-xs text-slate-500 font-body">แสดงข้อมูลทั้งหมดพร้อมสถานะเคสพิเศษตามหมายเหตุท้ายตาราง</p>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h2 class="text-lg font-bold text-slate-900">ทะเบียนรายชื่อผู้ป่วยโรคหลอดเลือดสมอง</h2>
+              <span id="table-filtered-count-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-medical-800 border border-sky-200">
+                พบข้อมูล 0 ราย
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 font-body mt-0.5">แสดงข้อมูลทั้งหมดพร้อมสถานะเคสพิเศษตามหมายเหตุท้ายตาราง</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="clearSampleData()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs font-medium transition">
@@ -2808,6 +2813,14 @@ function doPost(e) {
 
         return true;
       });
+
+      const filteredCountBadge = document.getElementById('table-filtered-count-badge');
+      if (filteredCountBadge) {
+        const isFiltered = filtered.length !== records.length || Boolean(searchTerm || monthFilter || areaFilter || flagFilter || imcFilter || statusFilter);
+        filteredCountBadge.textContent = isFiltered
+          ? `พบข้อมูลตามตัวกรอง ${filtered.length} ราย (จากทั้งหมด ${records.length} ราย)`
+          : `ทั้งหมด ${records.length} ราย`;
+      }
 
       if (filtered.length === 0) {
         tbody.innerHTML = '';
