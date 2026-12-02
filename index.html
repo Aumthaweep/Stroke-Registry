@@ -764,7 +764,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <label class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white cursor-pointer hover:border-teal-500 has-[:checked]:bg-teal-600 has-[:checked]:text-white has-[:checked]:border-teal-600 transition">
                     <input type="checkbox" id="f-imcCheck" onchange="toggleImcBiFields(true)" class="w-4 h-4 rounded text-teal-600" />
-                    <span class="text-sm font-semibold">IMC (Intermediate Care)</span>
+                    <span class="text-sm font-semibold">เข้าเกณฑ์ IMC(Intermediate Care)</span>
                   </label>
                   <span class="text-xs text-teal-800 font-medium">คะแนน Barthel Index (BI) เต็ม 20 คะแนน</span>
                 </div>
@@ -882,7 +882,24 @@
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
             <input type="text" id="filter-search" oninput="renderTable()" placeholder="ค้นหา HN, ชื่อ-สกุล, เลขบัตรประชาชน..." class="w-full pl-10 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-medical-500 outline-none" />
           </div>
-          <div class="lg:col-span-3">
+          <div class="lg:col-span-2">
+            <select id="filter-month" onchange="renderTable()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-medical-500 outline-none bg-white">
+              <option value="">ทุกเดือน</option>
+              <option value="10">ตุลาคม (ต.ค.)</option>
+              <option value="11">พฤศจิกายน (พ.ย.)</option>
+              <option value="12">ธันวาคม (ธ.ค.)</option>
+              <option value="1">มกราคม (ม.ค.)</option>
+              <option value="2">กุมภาพันธ์ (ก.พ.)</option>
+              <option value="3">มีนาคม (มี.ค.)</option>
+              <option value="4">เมษายน (เม.ย.)</option>
+              <option value="5">พฤษภาคม (พ.ค.)</option>
+              <option value="6">มิถุนายน (มิ.ย.)</option>
+              <option value="7">กรกฎาคม (ก.ค.)</option>
+              <option value="8">สิงหาคม (ส.ค.)</option>
+              <option value="9">กันยายน (ก.ย.)</option>
+            </select>
+          </div>
+          <div class="lg:col-span-2">
             <select id="filter-area" onchange="renderTable()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-medical-500 outline-none bg-white">
               <option value="">ทุกพื้นที่สถานบริการ</option>
               <option value="สบปราบ">สบปราบ</option>
@@ -914,11 +931,11 @@
               <option value="FU90_DEAD">ครบ 90 วัน: เสียชีวิต</option>
             </select>
           </div>
-          <div class="lg:col-span-2">
-            <select id="filter-status" onchange="renderTable()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-medical-500 outline-none bg-white">
+          <div class="lg:col-span-1">
+            <select id="filter-status" onchange="renderTable()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-medical-500 outline-none bg-white">
               <option value="">ทุกสถานะ</option>
-              <option value="alive">alive (มีชีวิต)</option>
-              <option value="Dead">Dead (เสียชีวิต)</option>
+              <option value="alive">alive</option>
+              <option value="Dead">Dead</option>
             </select>
           </div>
         </div>
@@ -2742,12 +2759,17 @@ function doPost(e) {
       if (!tbody) return;
 
       const searchTerm = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
+      const monthFilter = document.getElementById('filter-month')?.value || '';
       const areaFilter = normalizeAreaName(document.getElementById('filter-area')?.value || '');
       const flagFilter = document.getElementById('filter-caseFlag')?.value || '';
       const imcFilter = document.getElementById('filter-imc')?.value || '';
       const statusFilter = document.getElementById('filter-status')?.value || '';
 
       const filtered = records.filter(rec => {
+        if (monthFilter) {
+          const ym = parseRecordYearMonth(rec.date);
+          if (!ym || String(ym.month) !== String(monthFilter)) return false;
+        }
         const transportVal = rec.transport || (rec.caseFlag === 'blue' ? 'Refer' : (rec.caseFlag === 'green' ? 'EMS' : ''));
         if (flagFilter === 'EMS' && transportVal !== 'EMS') return false;
         if (flagFilter === 'WI' && transportVal !== 'WI') return false;
