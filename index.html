@@ -174,12 +174,12 @@
           <i data-lucide="file-plus-2" class="w-4 h-4"></i>
           <span>บันทึกข้อมูลผู้ป่วย</span>
         </button>
-        <button onclick="switchTab('table')" id="tab-btn-table" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition text-sky-100 hover:bg-white/10">
+        <button onclick="requestTabWithPasscode('table')" id="tab-btn-table" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition text-sky-100 hover:bg-white/10">
           <i data-lucide="table-2" class="w-4 h-4"></i>
           <span>ตารางทะเบียนผู้ป่วย</span>
           <span id="nav-total-badge" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-sky-500/30 text-white">0</span>
         </button>
-        <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition text-sky-100 hover:bg-white/10">
+        <button onclick="requestTabWithPasscode('dashboard')" id="tab-btn-dashboard" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition text-sky-100 hover:bg-white/10">
           <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
           <span>แดชบอร์ดสรุปตัวชี้วัด (KPI)</span>
         </button>
@@ -1630,87 +1630,102 @@ function doPost(e) {
     const STORAGE_KEY = 'stroke_registry_records_v70';
     const GAS_URL_KEY = 'stroke_registry_gas_url';
     const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwKIWD6ybEBFv1p3FL4ATGMPqUcjbmAMTxTO49DL-2A0GUs6cuoW4vB85ImEaS4Q0QT5Q/exec';
-    const ADMIN_PASSCODE = '11155';
+    const ADMIN_PASSCODE = '30092536';
+    const VIEW_PASSCODE = '11155';
+    const SESSION_VIEW_UNLOCK_KEY = 'stroke_registry_view_unlocked_v70';
 
     let records = [];
     let pendingConfirmCallback = null;
+    let pendingConfirmPasscode = '';
     let pendingConfirmRequirePasscode = false;
     let pendingPasscodeCallback = null;
     let activeTableDrilldown = null; // { title: string, ids: Set<string> }
     let currentModalDrilldown = null; // { title: string, list: Array<object> }
-    // 2. ข้อมูลตัวอย่างเริ่มต้น (Sample Data)
-    // =========================================================================
+
     function createSampleRecords() {
+      const now = new Date();
+      const formatIso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const daysAgo = (n) => {
+        const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() - n);
+        return formatIso(dt);
+      };
+
       return [
         {
           id: 'sample-1',
           isSample: true,
           caseFlag: 'green',
           no: 1,
-          date: '2026-10-15',
-          hn: '6701024',
+          date: daysAgo(12),
+          hn: '6700101',
           name: 'นายสมชาย ใจดี',
           cid: '1520100123456',
-          age: 66,
+          age: 68,
           ageGroup: '60-69',
           gender: 'ชาย',
           address: '45 ม.3 ต.สบปราบ',
           area: 'สบปราบ',
           scheme: 'UC',
-          cvdRisk: 'สูงมาก (32%)',
-          ncds: ['HT', 'DM', 'DLP'],
+          cvdRisk: 'เสี่ยงสูง (20%–30%)',
+          ncds: ['HT', 'DLP'],
           cvds: [],
           riskGroup: [],
           otherDiseaseCheck: false,
           otherDiseaseText: '',
           ncdLossFu: false,
           transport: 'EMS',
+          fromHospital: '',
+          referHospital: 'รพ.ลำปาง',
+          referHospitalOther: '',
           onsetUnder3Hr: true,
           fastTrack: 'Yes',
           nonReason: '',
           onsetToDoor: 65,
-          doorToRefer: 20,
+          doorToRefer: 22,
           ett: 'ไม่ใส่',
           typeDiagnosis: 'Ischemic',
-          noteDiagnosis: 'Acute MCA infarction (L), No ICH on CT',
+          noteDiagnosis: 'Left MCA ischemic stroke',
           treatments: ['rt-PA', 'ischemic guideline'],
           bedridden: false,
           disabilityOther: 'อ่อนแรงซีกขวาเล็กน้อย',
           complications: [],
           palliative: false,
           latestStatus: 'alive',
-          imc: 'IMC (BI: แรกรับ 12, 3ด. 18)',
+          imc: 'IMC (BI: แรกรับ 12, 3ด. 16)',
           imcCheck: true,
           biAdmission: 12,
-          bi3Month: 18,
+          bi3Month: 16,
           bi6Month: '',
-          hhc: 'รพ.สต.สบปราบ เยี่ยมติดตาม',
-          remark: 'เคสตัวอย่างในระบบ (EMS ตัวหนังสือสีเขียว)'
+          followUp90Status: '',
+          hhc: 'เยี่ยมบ้านต่อเนื่อง',
+          remark: 'เคสตัวอย่าง EMS Fast Track',
+          admitHospital: 'รพ.ลำปาง',
+          admitHospitalOther: ''
         },
         {
           id: 'sample-2',
           isSample: true,
-          caseFlag: 'blue',
+          caseFlag: 'normal',
           no: 2,
-          date: '2026-10-22',
-          hn: '6701089',
+          date: daysAgo(95),
+          hn: '6700102',
           name: 'นางสมศรี มีสุข',
-          cid: '1520100987654',
+          cid: '1520100654321',
           age: 74,
           ageGroup: '70-79',
           gender: 'หญิง',
-          address: '88 ม.5 ต.นายาง',
-          area: 'นายาง(หมู่ 4 5 6 7 9 10)',
+          address: '88 ม.2 ต.จัวเหนือ',
+          area: 'จัวเหนือ',
           scheme: 'ขรก',
-          cvdRisk: 'สูง (24%)',
-          ncds: ['HT'],
+          cvdRisk: 'เสี่ยงสูงมาก (≥30%)',
+          ncds: ['HT', 'DM', 'CKD'],
           cvds: ['AF'],
           riskGroup: [],
           otherDiseaseCheck: false,
           otherDiseaseText: '',
           ncdLossFu: true,
-          transport: 'Refer',
-          fromHospital: 'รพ.เถิน',
+          transport: 'WI',
+          fromHospital: '',
           referHospital: 'รพ.ลำปาง',
           referHospitalOther: '',
           onsetUnder3Hr: false,
@@ -1720,22 +1735,159 @@ function doPost(e) {
           doorToRefer: 35,
           ett: 'ใส่',
           typeDiagnosis: 'Hemorrhage',
-          noteDiagnosis: 'ICH Basal ganglia (R)',
+          noteDiagnosis: 'Right basal ganglia ICH',
           treatments: ['conservative'],
           bedridden: true,
           disabilityOther: '',
           complications: ['pneumonia'],
           palliative: false,
           latestStatus: 'alive',
-          imc: 'IMC (BI: แรกรับ 4, 3ด. 8)',
+          imc: 'IMC (BI: แรกรับ 4, 3ด. 6)',
           imcCheck: true,
           biAdmission: 4,
-          bi3Month: 8,
+          bi3Month: 6,
           bi6Month: '',
-          hhc: 'ประสาน รพ.สต.นายาง',
-          remark: 'ส่งต่อจากพื้นที่ Refer (ตัวหนังสือสีน้ำเงิน)'
+          followUp90Status: 'มีชีวิต',
+          hhc: 'HHC + กายภาพบำบัด',
+          remark: 'เคสตัวอย่าง WI',
+          admitHospital: 'รพ.ลำปาง',
+          admitHospitalOther: ''
+        },
+        {
+          id: 'sample-3',
+          isSample: true,
+          caseFlag: 'blue',
+          no: 3,
+          date: daysAgo(20),
+          hn: '6700103',
+          name: 'นางสาววิภา รักษ์ไทย',
+          cid: '1520100987654',
+          age: 56,
+          ageGroup: '50-59',
+          gender: 'หญิง',
+          address: '12 ม.5 ต.ปงกา',
+          area: 'ปงกา',
+          scheme: 'UC',
+          cvdRisk: 'เสี่ยงปานกลาง (<20%)',
+          ncds: ['HT'],
+          cvds: [],
+          riskGroup: [],
+          otherDiseaseCheck: false,
+          otherDiseaseText: '',
+          ncdLossFu: false,
+          transport: 'Refer',
+          fromHospital: 'รพ.เสริมงาม',
+          referHospital: '',
+          referHospitalOther: '',
+          onsetUnder3Hr: false,
+          fastTrack: '',
+          nonReason: '',
+          onsetToDoor: '',
+          doorToRefer: '',
+          ett: '',
+          typeDiagnosis: 'Ischemic',
+          noteDiagnosis: 'Lacunar infarct (ส่งต่อกลับมารักษาต่อเนื่อง)',
+          treatments: ['ischemic guideline'],
+          bedridden: false,
+          disabilityOther: '',
+          complications: [],
+          palliative: false,
+          latestStatus: 'alive',
+          imc: '',
+          imcCheck: false,
+          biAdmission: '',
+          bi3Month: '',
+          bi6Month: '',
+          followUp90Status: '',
+          hhc: '',
+          remark: 'ส่งจากที่อื่นมารักษาต่อ',
+          admitHospital: 'รพ.สบปราบ',
+          admitHospitalOther: ''
         }
       ];
+    }
+
+    function isPatientViewUnlocked() {
+      try {
+        return sessionStorage.getItem(SESSION_VIEW_UNLOCK_KEY) === '1';
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function markPatientViewUnlocked() {
+      try {
+        sessionStorage.setItem(SESSION_VIEW_UNLOCK_KEY, '1');
+      } catch (err) {
+        console.warn('sessionStorage unavailable:', err);
+      }
+    }
+
+    function requestTabWithPasscode(tabName) {
+      if ((tabName === 'table' || tabName === 'dashboard') && !isPatientViewUnlocked()) {
+        openPasscodeModal(() => {
+          markPatientViewUnlocked();
+          switchTab(tabName);
+        }, VIEW_PASSCODE, 'ยืนยันรหัสผ่านเข้าดูข้อมูลผู้ป่วย');
+        return;
+      }
+      switchTab(tabName);
+    }
+
+    function openPasscodeModal(onSuccess, expectedPasscode = ADMIN_PASSCODE, titleText = 'ยืนยันรหัสผ่าน') {
+      const modal = document.getElementById('passcode-modal');
+      const inputEl = document.getElementById('passcode-input');
+      const errEl = document.getElementById('passcode-error');
+      const titleEl = modal ? modal.querySelector('h3') : null;
+      if (!modal || !inputEl) return;
+
+      if (titleEl) titleEl.textContent = titleText;
+      pendingPasscodeCallback = {
+        cb: onSuccess,
+        expected: String(expectedPasscode || ADMIN_PASSCODE)
+      };
+      inputEl.value = '';
+      if (errEl) errEl.classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => inputEl.focus(), 50);
+    }
+
+    function closePasscodeModal() {
+      const modal = document.getElementById('passcode-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingPasscodeCallback = null;
+    }
+
+    function submitPasscodeModal(event) {
+      if (event) event.preventDefault();
+      const inputEl = document.getElementById('passcode-input');
+      const errEl = document.getElementById('passcode-error');
+      const val = (inputEl ? inputEl.value : '').trim();
+      const expected = pendingPasscodeCallback && pendingPasscodeCallback.expected
+        ? pendingPasscodeCallback.expected
+        : ADMIN_PASSCODE;
+
+      if (val === expected) {
+        const cb = pendingPasscodeCallback ? pendingPasscodeCallback.cb : null;
+        closePasscodeModal();
+        if (typeof cb === 'function') cb();
+      } else {
+        if (errEl) errEl.classList.remove('hidden');
+        if (inputEl) {
+          inputEl.value = '';
+          inputEl.focus();
+        }
+      }
+    }
+
+    function openSettingsWithPasscode() {
+      openPasscodeModal(() => {
+        switchTab('settings');
+      }, ADMIN_PASSCODE, 'ยืนยันรหัสผ่านเข้าสู่การตั้งค่า');
     }
 
     function normalizeAreaName(area) {
@@ -1847,54 +1999,6 @@ function doPost(e) {
       const cb = pendingConfirmCallback;
       closeConfirmModal();
       if (typeof cb === 'function') cb();
-    }
-
-    function openPasscodeModal(onSuccess) {
-      const modal = document.getElementById('passcode-modal');
-      const inputEl = document.getElementById('passcode-input');
-      const errEl = document.getElementById('passcode-error');
-      if (!modal || !inputEl) return;
-
-      pendingPasscodeCallback = onSuccess;
-      inputEl.value = '';
-      if (errEl) errEl.classList.add('hidden');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      if (window.lucide) lucide.createIcons();
-      setTimeout(() => inputEl.focus(), 50);
-    }
-
-    function closePasscodeModal() {
-      const modal = document.getElementById('passcode-modal');
-      if (!modal) return;
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      pendingPasscodeCallback = null;
-    }
-
-    function submitPasscodeModal(event) {
-      if (event) event.preventDefault();
-      const inputEl = document.getElementById('passcode-input');
-      const errEl = document.getElementById('passcode-error');
-      const val = (inputEl ? inputEl.value : '').trim();
-
-      if (val === ADMIN_PASSCODE) {
-        const cb = pendingPasscodeCallback;
-        closePasscodeModal();
-        if (typeof cb === 'function') cb();
-      } else {
-        if (errEl) errEl.classList.remove('hidden');
-        if (inputEl) {
-          inputEl.value = '';
-          inputEl.focus();
-        }
-      }
-    }
-
-    function openSettingsWithPasscode() {
-      openPasscodeModal(() => {
-        switchTab('settings');
-      });
     }
 
     function switchTab(tabName) {
@@ -2655,7 +2759,11 @@ function doPost(e) {
 
         saveRecordsToStorage();
         resetForm();
-        switchTab('table');
+        if (isPatientViewUnlocked()) {
+          switchTab('table');
+        } else {
+          switchTab('form');
+        }
 
         if (getGasUrl()) {
           syncPushToSheets(true);
@@ -2760,7 +2868,26 @@ function doPost(e) {
             syncPushToSheets(true);
           }
         },
-        true
+        ADMIN_PASSCODE
+      );
+    }
+
+    function clearSampleData() {
+      const hasSamples = records.some(r => r.isSample);
+      if (!hasSamples) {
+        showToast('ไม่มีข้อมูลตัวอย่างในระบบ', 'info');
+        return;
+      }
+      openConfirmModal(
+        'ล้างข้อมูลตัวอย่าง',
+        'ต้องการลบเฉพาะข้อมูลตัวอย่างออก และคงข้อมูลผู้ป่วยจริงไว้หรือไม่?',
+        () => {
+          records = records.filter(r => !r.isSample);
+          saveRecordsToStorage();
+          renderTable();
+          showToast('ล้างข้อมูลตัวอย่างเรียบร้อยแล้ว', 'success');
+        },
+        ADMIN_PASSCODE
       );
     }
 
@@ -3305,7 +3432,7 @@ function doPost(e) {
         title: `${title} (${list.length} ราย)`,
         ids: new Set(list.map(r => String(r.id)))
       };
-      switchTab('table');
+      requestTabWithPasscode('table');
     }
 
     function openSinglePatientInRegistryTable(recId) {
@@ -3315,7 +3442,7 @@ function doPost(e) {
       activeTableDrilldown = rec
         ? { title: `${rec.name || rec.hn || 'ผู้ป่วยที่เลือก'}`, ids: new Set([String(rec.id)]) }
         : null;
-      switchTab('table');
+      requestTabWithPasscode('table');
     }
 
     function clearTableDrilldownFilter() {
@@ -3881,6 +4008,8 @@ function doPost(e) {
           renderBarRow('โรคประจำตัวอื่นๆ', otherDiseaseRecords, total, 'bg-slate-600')
         ].join('');
       }
+
+      if (window.lucide) lucide.createIcons();
     }
 
     // =========================================================================
