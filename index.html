@@ -3354,7 +3354,7 @@ function doPost(e) {
       }
 
       // Monthly Trend Chart & Boxes
-      const monthlyCounts = FY_MONTHS_ORDER.map(item => {
+      const allMonthlyCounts = FY_MONTHS_ORDER.map(item => {
         const list = fyRecords.filter(r => {
           const m = String(r.date || '').match(/^(\d{4})-(\d{1,2})-/);
           return m && parseInt(m[2], 10) === item.m;
@@ -3362,8 +3362,12 @@ function doPost(e) {
         return { ...item, count: list.length, list };
       });
 
-      const maxMonthCount = Math.max(1, ...monthlyCounts.map(x => x.count));
-      const peakItem = monthlyCounts.reduce((best, cur) => (cur.count > best.count ? cur : best), { short: '-', count: 0 });
+      const activeMonthlyCounts = selectedDashboardMonths.size > 0
+        ? allMonthlyCounts.filter(item => selectedDashboardMonths.has(item.m))
+        : allMonthlyCounts;
+
+      const maxMonthCount = Math.max(1, ...activeMonthlyCounts.map(x => x.count));
+      const peakItem = activeMonthlyCounts.reduce((best, cur) => (cur.count > best.count ? cur : best), { short: '-', count: 0 });
       const peakBadge = document.getElementById('kpi-peak-month-badge');
       if (peakBadge) {
         peakBadge.textContent = peakItem.count > 0 ? `สูงสุด: ${peakItem.short} (${peakItem.count} ราย)` : 'สูงสุด: -';
@@ -3379,14 +3383,18 @@ function doPost(e) {
         const plotW = W - padX * 2;
         const plotH = H - padTop - padBottom;
 
-        const pts = monthlyCounts.map((d, i) => {
-          const x = padX + (i / (monthlyCounts.length - 1)) * plotW;
+        const pts = activeMonthlyCounts.map((d, i) => {
+          const x = activeMonthlyCounts.length === 1
+            ? W / 2
+            : padX + (i / (activeMonthlyCounts.length - 1)) * plotW;
           const y = padTop + plotH - (d.count / maxMonthCount) * plotH;
           return { x, y, ...d };
         });
 
         const polylinePoints = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-        const areaPoints = `${pts[0].x.toFixed(1)},${(padTop + plotH).toFixed(1)} ${polylinePoints} ${pts[pts.length - 1].x.toFixed(1)},${(padTop + plotH).toFixed(1)}`;
+        const areaPoints = pts.length > 1
+          ? `${pts[0].x.toFixed(1)},${(padTop + plotH).toFixed(1)} ${polylinePoints} ${pts[pts.length - 1].x.toFixed(1)},${(padTop + plotH).toFixed(1)}`
+          : '';
 
         chartEl.innerHTML = `
           <svg viewBox="0 0 ${W} ${H}" class="w-full h-24 overflow-visible">
@@ -3396,12 +3404,12 @@ function doPost(e) {
                 <stop offset="100%" stop-color="#0284c7" stop-opacity="0.02" />
               </linearGradient>
             </defs>
-            <polygon points="${areaPoints}" fill="url(#strokeTrendGrad)" />
-            <polyline fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}" />
+            ${pts.length > 1 ? `<polygon points="${areaPoints}" fill="url(#strokeTrendGrad)" />` : ''}
+            ${pts.length > 1 ? `<polyline fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}" />` : ''}
             ${pts.map(p => `
               <g>
-                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#ffffff" stroke="#0284c7" stroke-width="2.2" />
-                <text x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">${p.count}</text>
+                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="#ffffff" stroke="#0284c7" stroke-width="2.4" />
+                <text x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">${p.count}${selectedDashboardMonths.size > 0 ? ' (' + p.short + ')' : ''}</text>
               </g>
             `).join('')}
           </svg>
@@ -3410,7 +3418,7 @@ function doPost(e) {
 
       const boxesEl = document.getElementById('kpi-monthly-trend-boxes');
       if (boxesEl) {
-        boxesEl.innerHTML = monthlyCounts.map((item) => {
+        boxesEl.innerHTML = allMonthlyCounts.map((item) => {
           const isSelected = selectedDashboardMonths.has(item.m);
           const boxCls = isSelected
             ? 'bg-medical-600 text-white border-medical-600 shadow-2xs ring-2 ring-medical-300'
@@ -4041,18 +4049,18 @@ function doPost(e) {
         headerEl.style.color = '#ffffff';
         headerEl.style.padding = '14px 24px';
         headerEl.style.borderRadius = '16px';
-        headerEl.style.marginBottom = '16px';
+        headerEl.style.marginBottom = '12px';
         headerEl.style.flexShrink = '0';
         headerEl.innerHTML = `
           <div>
-            <div style="font-size: 20px; font-weight: 700; line-height: 1.25;">สรุปตัวชี้วัดทะเบียนผู้ป่วยโรคหลอดเลือดสมอง (Stroke Registry KPI)</div>
-            <div style="font-size: 13px; color: #e0f2fe; margin-top: 2px;">โรงพยาบาลสบปราบ และเครือข่าย รพ.สต. • ช่วงข้อมูล: ${escapeHtml(periodText)}</div>
+            <div style="font-size: 23px; font-weight: 700; line-height: 1.25;">สรุปตัวชี้วัดทะเบียนผู้ป่วยโรคหลอดเลือดสมอง (Stroke Registry KPI)</div>
+            <div style="font-size: 15px; color: #e0f2fe; margin-top: 2px;">โรงพยาบาลสบปราบ และเครือข่าย รพ.สต. • ช่วงข้อมูล: ${escapeHtml(periodText)}</div>
           </div>
           <div style="text-align: right;">
-            <div style="display: inline-block; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;">
-              รายงานนำเสนอ (A4 แนวนอน)
+            <div style="display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); padding: 5px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; line-height: 1.2;">
+              รายงานนำเสนอ
             </div>
-            <div style="font-size: 11px; color: #bae6fd; margin-top: 4px;">วันที่ออกรายงาน: ${escapeHtml(nowStr)}</div>
+            <div style="font-size: 13px; color: #bae6fd; margin-top: 4px;">วันที่ออกรายงาน: ${escapeHtml(nowStr)}</div>
           </div>
         `;
         wrapper.appendChild(headerEl);
@@ -4074,30 +4082,75 @@ function doPost(e) {
         clone.querySelectorAll('.lg\\:col-span-8').forEach(el => {
           el.style.gridColumn = 'span 8 / span 8';
         });
-        clone.querySelectorAll('.lg\\:grid-cols-3').forEach(el => {
-          el.style.display = 'grid';
-          el.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))';
+        // เพิ่มขนาดตัวหนังสือในไฟล์รูปภาพให้ใหญ่ขึ้น อ่านชัดเจน โดยไม่ทับซ้อนกับเส้นกราฟ
+        clone.querySelectorAll('h3').forEach(el => {
+          el.style.fontSize = '17px';
+          el.style.whiteSpace = 'normal';
         });
-        clone.querySelectorAll('.lg\\:grid-cols-4').forEach(el => {
-          el.style.display = 'grid';
-          el.style.gridTemplateColumns = 'repeat(4, minmax(0, 1fr))';
+        clone.querySelectorAll('h4').forEach(el => {
+          el.style.fontSize = '14.5px';
+        });
+        clone.querySelectorAll('.text-xs').forEach(el => {
+          el.style.fontSize = '15.5px';
+        });
+        clone.querySelectorAll('.text-sm').forEach(el => {
+          el.style.fontSize = '17px';
+        });
+        clone.querySelectorAll('.text-base').forEach(el => {
+          el.style.fontSize = '20px';
+        });
+        clone.querySelectorAll('.text-lg').forEach(el => {
+          el.style.fontSize = '23px';
+        });
+        clone.querySelectorAll('.text-xl, .sm\\:text-2xl').forEach(el => {
+          el.style.fontSize = '28px';
+        });
+        clone.querySelectorAll('.text-4xl').forEach(el => {
+          el.style.fontSize = '46px';
+        });
+        clone.querySelectorAll('.text-\\[11px\\]').forEach(el => {
+          el.style.fontSize = '14px';
+        });
+        clone.querySelectorAll('.text-\\[10\\.5px\\]').forEach(el => {
+          el.style.fontSize = '13.5px';
+          el.style.whiteSpace = 'normal';
+        });
+        clone.querySelectorAll('.text-\\[9\\.5px\\]').forEach(el => {
+          el.style.fontSize = '12.5px';
+        });
+        clone.querySelectorAll('.text-\\[10px\\]').forEach(el => {
+          el.style.fontSize = '13px';
         });
 
-        // แก้ไขปัญหาตัวหนังสือภาษาไทยทับซ้อน/โดนตัดขอบล่างกับเส้น Progress Bar ใน html2canvas
+        // ปรับตำแหน่งตัวเลขบนกราฟเส้นรายเดือนให้ยกสูงขึ้นเหนือจุดกราฟ
+        clone.querySelectorAll('svg text').forEach(el => {
+          el.setAttribute('font-size', '14.5');
+          const curY = parseFloat(el.getAttribute('y'));
+          if (!isNaN(curY)) {
+            el.setAttribute('y', String(curY - 4));
+          }
+        });
+
+        // ปรับระยะบรรทัดและเพิ่มช่องว่างระหว่างข้อความกับเส้น Progress Bar ไม่ให้ทับซ้อนกัน
         clone.querySelectorAll('.leading-tight, .leading-none').forEach(el => {
-          el.style.lineHeight = '1.42';
+          el.style.lineHeight = '1.35';
         });
         clone.querySelectorAll('.truncate').forEach(el => {
           el.style.overflow = 'visible';
           el.style.textOverflow = 'clip';
           el.style.whiteSpace = 'normal';
         });
+        clone.querySelectorAll('.p-4').forEach(el => {
+          el.style.padding = '12px 14px';
+        });
         clone.querySelectorAll('.mb-0\\.5').forEach(el => {
-          el.style.marginBottom = '5px';
-          el.style.paddingBottom = '2px';
+          el.style.marginBottom = '6px';
+        });
+        clone.querySelectorAll('.h-1\\.5').forEach(el => {
+          el.style.marginTop = '4px';
         });
         clone.querySelectorAll('.space-y-1 > * + *').forEach(el => {
-          el.style.marginTop = '7px';
+          el.style.marginTop = '5px';
         });
         clone.querySelectorAll('svg[data-lucide="chevron-right"]').forEach(el => {
           el.style.display = 'none';
@@ -4112,7 +4165,7 @@ function doPost(e) {
 
         document.body.appendChild(wrapper);
 
-        // คำนวณอัตราส่วนย่อ/ขยายให้เนื้อหาแดชบอร์ดทั้งหมดพอดีกับพื้นที่หน้า A4 แนวนอนโดยไม่ล้นขอบล่าง
+        // คำนวณอัตราส่วนย่อ/ขยายให้เนื้อหาแดชบอร์ดทั้งหมดพอดีกับพื้นที่หน้ากระดาษโดยไม่ล้นขอบล่าง
         const availableW = A4_WIDTH - PADDING_X * 2;
         const availableH = bodyHost.clientHeight;
         const naturalW = clone.scrollWidth || availableW;
