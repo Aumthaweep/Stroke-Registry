@@ -1076,6 +1076,7 @@
 
           <div class="flex flex-wrap items-center gap-2" onclick="event.stopPropagation()">
             <select id="kpi-fy-filter" onchange="renderDashboard()" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-medical-500 outline-none">
+              <option value="2570" selected>ปีงบประมาณ 2570</option>
               <option value="ALL">ทุกปีงบประมาณ</option>
             </select>
             <button type="button" onclick="toggleMonthFilterPanel()" id="kpi-filter-toggle-btn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition cursor-pointer">
@@ -3226,9 +3227,9 @@ function doPost(e) {
     function renderDashboard() {
       dashboardDrilldownGroups = {};
 
-      // Populate Fiscal Year selector
+      // Populate Fiscal Year selector (ค่าเริ่มต้น ปีงบประมาณ 2570)
       const fySelect = document.getElementById('kpi-fy-filter');
-      const currentFyVal = fySelect ? fySelect.value : 'ALL';
+      const currentFyVal = fySelect && fySelect.value ? fySelect.value : '2570';
       const fySet = new Set([2570]);
       records.forEach(r => {
         const fy = getFiscalYearBE(r.date);
@@ -3236,10 +3237,10 @@ function doPost(e) {
       });
       const sortedFys = Array.from(fySet).sort((a, b) => b - a);
       if (fySelect) {
-        fySelect.innerHTML = `<option value="ALL">ทุกปีงบประมาณ</option>` +
+        fySelect.innerHTML = `<option value="ALL" ${currentFyVal === 'ALL' ? 'selected' : ''}>ทุกปีงบประมาณ</option>` +
           sortedFys.map(fy => `<option value="${fy}" ${String(fy) === currentFyVal ? 'selected' : ''}>ปีงบประมาณ ${fy}</option>`).join('');
       }
-      const selectedFy = fySelect ? fySelect.value : 'ALL';
+      const selectedFy = fySelect ? fySelect.value : '2570';
 
       // Render Month chips
       const monthSelectorEl = document.getElementById('kpi-month-selector');
