@@ -732,11 +732,11 @@
                 <label class="block text-xs font-semibold text-slate-600 mb-1.5">สถานะ <span class="text-rose-500">*</span></label>
                 <div class="grid grid-cols-2 gap-2">
                   <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-slate-300 cursor-pointer has-[:checked]:bg-emerald-600 has-[:checked]:text-white has-[:checked]:border-emerald-600 text-sm font-semibold transition">
-                    <input type="radio" name="latestStatus" value="alive" checked class="hidden" />
+                    <input type="radio" name="latestStatus" value="alive" checked onchange="handleLatestStatusChange()" class="hidden" />
                     <span>alive (มีชีวิต)</span>
                   </label>
                   <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-slate-300 cursor-pointer has-[:checked]:bg-rose-600 has-[:checked]:text-white has-[:checked]:border-rose-600 text-sm font-semibold transition">
-                    <input type="radio" name="latestStatus" value="Dead" class="hidden" />
+                    <input type="radio" name="latestStatus" value="Dead" onchange="handleLatestStatusChange()" class="hidden" />
                     <span>Dead (เสียชีวิต)</span>
                   </label>
                 </div>
@@ -793,34 +793,56 @@
             <div class="space-y-4">
               <!-- IMC (Intermediate Care) + Barthel Index (BI) 3 ช่อง -->
               <div class="p-4 rounded-xl bg-teal-50/40 border border-teal-200/80 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <label class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white cursor-pointer hover:border-teal-500 has-[:checked]:bg-teal-600 has-[:checked]:text-white has-[:checked]:border-teal-600 transition">
-                    <input type="checkbox" id="f-imcCheck" onchange="toggleImcBiFields(true)" class="w-4 h-4 rounded text-teal-600" />
-                    <span class="text-sm font-semibold">เข้าเกณฑ์ IMC(Intermediate Care)</span>
-                  </label>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-slate-300 shadow-2xs">
+                      <label for="f-biAdmission" class="text-xs font-semibold text-slate-700 whitespace-nowrap">BI แรกรับ</label>
+                      <div class="relative w-28">
+                        <input type="number" id="f-biAdmission" min="0" max="20" step="1" placeholder="0 - 20" oninput="handleBiScoreInput()" class="w-full rounded-lg border-slate-200 border bg-slate-50/70 px-2.5 py-1 text-sm pr-12 focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none" />
+                        <span class="absolute right-2 top-1.5 text-[11px] text-slate-400 font-medium">คะแนน</span>
+                      </div>
+                    </div>
+                    <label class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white cursor-pointer hover:border-teal-500 has-[:checked]:bg-teal-600 has-[:checked]:text-white has-[:checked]:border-teal-600 transition">
+                      <input type="checkbox" id="f-imcCheck" onchange="handleImcOptionChange('imc')" class="w-4 h-4 rounded text-teal-600" />
+                      <span class="text-sm font-semibold">เข้าเกณฑ์ IMC(Intermediate Care)</span>
+                    </label>
+                    <label class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white cursor-pointer hover:border-slate-500 has-[:checked]:bg-slate-700 has-[:checked]:text-white has-[:checked]:border-slate-700 transition">
+                      <input type="checkbox" id="f-notImcCheck" onchange="handleImcOptionChange('not_imc')" class="w-4 h-4 rounded text-slate-700" />
+                      <span class="text-sm font-semibold">ไม่เข้า IMC</span>
+                    </label>
+                    <label class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white cursor-pointer hover:border-amber-500 has-[:checked]:bg-amber-600 has-[:checked]:text-white has-[:checked]:border-amber-600 transition">
+                      <input type="checkbox" id="f-naImcCheck" onchange="handleImcOptionChange('na_imc')" class="w-4 h-4 rounded text-amber-600" />
+                      <span class="text-sm font-semibold">N/A</span>
+                    </label>
+                  </div>
                   <span class="text-xs text-teal-800 font-medium">คะแนน Barthel Index (BI) เต็ม 20 คะแนน</span>
                 </div>
 
-                <div id="imc-bi-inputs" class="grid grid-cols-1 sm:grid-cols-3 gap-3 opacity-60 transition">
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">BI แรกรับ</label>
-                    <div class="relative">
-                      <input type="number" id="f-biAdmission" min="0" max="20" step="1" placeholder="0 - 20" oninput="handleBiScoreInput()" class="w-full rounded-xl border-slate-300 border bg-white px-3 py-2 text-sm pr-14 focus:ring-2 focus:ring-teal-500 outline-none" />
-                      <span class="absolute right-3 top-2 text-xs text-slate-400 font-medium">คะแนน</span>
-                    </div>
-                  </div>
+                <div id="imc-bi-inputs" class="grid grid-cols-1 sm:grid-cols-2 gap-3 opacity-60 transition">
                   <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">BI 3 เดือน</label>
-                    <div class="relative">
-                      <input type="number" id="f-bi3Month" min="0" max="20" step="1" placeholder="0 - 20" oninput="handleBiScoreInput()" class="w-full rounded-xl border-slate-300 border bg-white px-3 py-2 text-sm pr-14 focus:ring-2 focus:ring-teal-500 outline-none" />
-                      <span class="absolute right-3 top-2 text-xs text-slate-400 font-medium">คะแนน</span>
+                    <div class="flex items-center gap-2">
+                      <div class="relative flex-1">
+                        <input type="number" id="f-bi3Month" min="0" max="20" step="1" placeholder="0 - 20" oninput="handleBiScoreInput('bi3')" class="w-full rounded-xl border-slate-300 border bg-white px-3 py-2 text-sm pr-14 focus:ring-2 focus:ring-teal-500 outline-none disabled:bg-slate-100 disabled:text-slate-400" />
+                        <span class="absolute right-3 top-2 text-xs text-slate-400 font-medium">คะแนน</span>
+                      </div>
+                      <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white cursor-pointer hover:border-amber-500 has-[:checked]:bg-amber-600 has-[:checked]:text-white has-[:checked]:border-amber-600 text-xs font-semibold transition shrink-0">
+                        <input type="checkbox" id="f-bi3MonthNa" onchange="toggleBiNa('bi3')" class="w-3.5 h-3.5 rounded text-amber-600" />
+                        <span>N/A</span>
+                      </label>
                     </div>
                   </div>
                   <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">BI 6 เดือน</label>
-                    <div class="relative">
-                      <input type="number" id="f-bi6Month" min="0" max="20" step="1" placeholder="0 - 20" oninput="handleBiScoreInput()" class="w-full rounded-xl border-slate-300 border bg-white px-3 py-2 text-sm pr-14 focus:ring-2 focus:ring-teal-500 outline-none" />
-                      <span class="absolute right-3 top-2 text-xs text-slate-400 font-medium">คะแนน</span>
+                    <div class="flex items-center gap-2">
+                      <div class="relative flex-1">
+                        <input type="number" id="f-bi6Month" min="0" max="20" step="1" placeholder="0 - 20" oninput="handleBiScoreInput('bi6')" class="w-full rounded-xl border-slate-300 border bg-white px-3 py-2 text-sm pr-14 focus:ring-2 focus:ring-teal-500 outline-none disabled:bg-slate-100 disabled:text-slate-400" />
+                        <span class="absolute right-3 top-2 text-xs text-slate-400 font-medium">คะแนน</span>
+                      </div>
+                      <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white cursor-pointer hover:border-amber-500 has-[:checked]:bg-amber-600 has-[:checked]:text-white has-[:checked]:border-amber-600 text-xs font-semibold transition shrink-0">
+                        <input type="checkbox" id="f-bi6MonthNa" onchange="toggleBiNa('bi6')" class="w-3.5 h-3.5 rounded text-amber-600" />
+                        <span>N/A</span>
+                      </label>
                     </div>
                   </div>
                 </div>
@@ -963,6 +985,8 @@
             <select id="filter-imc" onchange="renderTable()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 outline-none bg-white">
               <option value="">ทุกกลุ่ม IMC / BI / 90 วัน</option>
               <option value="IMC_ALL">IMC ทั้งหมด</option>
+              <option value="NOT_IMC">ไม่เข้า IMC</option>
+              <option value="NA_IMC">IMC: N/A</option>
               <option value="IMC_NO_BI1">IMC ที่ไม่ได้ลง BI แรกรับ</option>
               <option value="IMC_NO_BI2">IMC ที่ไม่ได้ลง BI ครั้งที่ 2</option>
               <option value="IMC_NO_BI3">IMC ที่ไม่ได้ลง BI ครั้งที่ 3</option>
@@ -1471,10 +1495,12 @@ function parseRowFrom75Cols_(row) {
     palliative: String(row[69] || '').trim() === '1',
     latestStatus: pickOne([[70, 'alive'], [71, 'Dead']]) || 'alive',
     imc: String(row[72] || '').trim(),
-    imcCheck: String(row[72] || '').trim() !== '',
+    imcCheck: String(row[72] || '').trim() !== '' && String(row[72] || '').trim() !== 'ไม่เข้า IMC' && !String(row[72] || '').trim().startsWith('N/A'),
+    notImcCheck: String(row[72] || '').trim() === 'ไม่เข้า IMC' || String(row[72] || '').trim().startsWith('ไม่เข้า IMC'),
+    naImcCheck: String(row[72] || '').trim() === 'N/A' || String(row[72] || '').trim().startsWith('N/A'),
     biAdmission: row[79] !== undefined && row[79] !== '' ? Number(row[79]) : '',
-    bi3Month: row[80] !== undefined && row[80] !== '' ? Number(row[80]) : '',
-    bi6Month: row[81] !== undefined && row[81] !== '' ? Number(row[81]) : '',
+    bi3Month: row[80] !== undefined && row[80] !== '' ? (String(row[80]).trim() === 'N/A' ? 'N/A' : Number(row[80])) : '',
+    bi6Month: row[81] !== undefined && row[81] !== '' ? (String(row[81]).trim() === 'N/A' ? 'N/A' : Number(row[81])) : '',
     followUp90Status: row[82] !== undefined ? String(row[82]).trim() : '',
     hhc: String(row[73] || '').trim(),
     remark: String(row[74] || '').trim(),
@@ -1791,6 +1817,7 @@ function doPost(e) {
           latestStatus: 'alive',
           imc: '',
           imcCheck: false,
+          notImcCheck: true,
           biAdmission: '',
           bi3Month: '',
           bi6Month: '',
@@ -2442,331 +2469,284 @@ function doPost(e) {
       }
     }
 
-    function handleBiScoreInput() {
-      const biAdm = document.getElementById('f-biAdmission')?.value ?? '';
-      const bi3 = document.getElementById('f-bi3Month')?.value ?? '';
-      const bi6 = document.getElementById('f-bi6Month')?.value ?? '';
-      const checkEl = document.getElementById('f-imcCheck');
-      if (checkEl && (biAdm !== '' || bi3 !== '' || bi6 !== '')) {
-        checkEl.checked = true;
-        toggleImcBiFields(false);
+    function handleImcOptionChange(source) {
+      const imcEl = document.getElementById('f-imcCheck');
+      const notImcEl = document.getElementById('f-notImcCheck');
+      const naImcEl = document.getElementById('f-naImcCheck');
+      if (!imcEl || !notImcEl) return;
+
+      if (source === 'imc' && imcEl.checked) {
+        notImcEl.checked = false;
+        if (naImcEl) naImcEl.checked = false;
+      } else if (source === 'not_imc' && notImcEl.checked) {
+        imcEl.checked = false;
+        if (naImcEl) naImcEl.checked = false;
+      } else if (source === 'na_imc' && naImcEl && naImcEl.checked) {
+        imcEl.checked = false;
+        notImcEl.checked = false;
+      }
+      toggleImcBiFields(source === 'imc' && imcEl.checked);
+    }
+
+    function handleLatestStatusChange() {
+      const status = getRadioValue('latestStatus');
+      if (status === 'Dead') {
+        const naImcEl = document.getElementById('f-naImcCheck');
+        if (naImcEl) {
+          naImcEl.checked = true;
+          handleImcOptionChange('na_imc');
+        }
       }
     }
 
-    function formatImcSummaryText(imcCheck, biAdmission, bi3Month, bi6Month, fallbackText = '') {
-      const parts = [];
-      if (biAdmission !== '' && biAdmission !== null && biAdmission !== undefined) parts.push(`แรกรับ ${biAdmission}`);
-      if (bi3Month !== '' && bi3Month !== null && bi3Month !== undefined) parts.push(`3ด. ${bi3Month}`);
-      if (bi6Month !== '' && bi6Month !== null && bi6Month !== undefined) parts.push(`6ด. ${bi6Month}`);
-      if (imcCheck || parts.length > 0) {
-        return parts.length > 0 ? `IMC (BI: ${parts.join(', ')})` : 'IMC';
-      }
-      return fallbackText || '';
+    function getRadioValue(name) {
+      const checked = document.querySelector(`input[name="${name}"]:checked`);
+      return checked ? checked.value : '';
     }
 
-    function getDaysSinceService(dateStr) {
-      if (!dateStr) return null;
-      const parts = String(dateStr).split('-').map(Number);
-      if (parts.length !== 3 || parts.some(isNaN)) return null;
-      const start = new Date(parts[0], parts[1] - 1, parts[2]);
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      return Math.floor((today - start) / (1000 * 60 * 60 * 24));
-    }
-
-    function getFollowUp90Info(dateStr, status90) {
-      const days = getDaysSinceService(dateStr);
-      if (days === null) {
-        return {
-          days: null,
-          badgeClass: 'bg-slate-100 text-slate-600 border-slate-200',
-          icon: 'calendar-clock',
-          text: 'ระบุวันที่รับบริการเพื่อคำนวณวัน'
-        };
-      }
-      if (days < 0) {
-        return {
-          days,
-          badgeClass: 'bg-slate-100 text-slate-600 border-slate-200',
-          icon: 'calendar',
-          text: `วันที่รับบริการล่วงหน้า (${Math.abs(days)} วัน)`
-        };
-      }
-      const remaining = 90 - days;
-      if (status90 === 'มีชีวิต' || status90 === 'เสียชีวิต') {
-        const statusColor = status90 === 'มีชีวิต'
-          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-          : 'bg-rose-50 text-rose-800 border-rose-200';
-        return {
-          days,
-          badgeClass: statusColor,
-          icon: 'check-circle-2',
-          text: `ผ่านมาแล้ว ${days} วัน • ประเมิน 90 วันแล้ว (${status90})`
-        };
-      }
-      if (days >= 90) {
-        return {
-          days,
-          badgeClass: 'bg-rose-100 text-rose-800 border-rose-300',
-          icon: 'bell-ring',
-          text: `ครบกำหนด 90 วันแล้ว (ผ่านมา ${days} วัน / เกิน ${days - 90} วัน)`
-        };
-      }
-      if (remaining <= 14) {
-        return {
-          days,
-          badgeClass: 'bg-amber-100 text-amber-800 border-amber-300',
-          icon: 'clock',
-          text: `ผ่านมา ${days} วัน • เหลืออีก ${remaining} วัน ครบ 90 วัน`
-        };
-      }
-      return {
-        days,
-        badgeClass: 'bg-sky-100 text-sky-800 border-sky-200',
-        icon: 'calendar-days',
-        text: `ผ่านมา ${days} วัน • เหลืออีก ${remaining} วัน ครบ 90 วัน`
-      };
-    }
-
-    function updateFollowUp90DaysBadge() {
-      const badgeEl = document.getElementById('f-followup90-alert');
-      if (!badgeEl) return;
-      const dateVal = document.getElementById('f-date')?.value || '';
-      const status90 = getRadioValue('followUp90Status');
-      const info = getFollowUp90Info(dateVal, status90);
-      badgeEl.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition ${info.badgeClass}`;
-      badgeEl.innerHTML = `<i data-lucide="${info.icon}" class="w-3.5 h-3.5 shrink-0"></i><span>${escapeHtml(info.text)}</span>`;
-      if (window.lucide) lucide.createIcons();
+    function setRadioValue(name, value) {
+      document.querySelectorAll(`input[name="${name}"]`).forEach(el => {
+        el.checked = (el.value === value);
+      });
     }
 
     function getCheckedValues(name) {
       return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(el => el.value);
     }
 
-    function getRadioValue(name) {
-      const el = document.querySelector(`input[name="${name}"]:checked`);
-      return el ? el.value : '';
-    }
-
-    function setRadioValue(name, value) {
-      const radios = document.querySelectorAll(`input[name="${name}"]`);
-      radios.forEach(r => {
-        r.checked = (r.value === value);
-      });
-    }
-
-    function setCheckedValues(name, values = []) {
-      const set = new Set(values);
+    function setCheckedValues(name, values) {
+      const set = new Set(Array.isArray(values) ? values : []);
       document.querySelectorAll(`input[name="${name}"]`).forEach(el => {
         el.checked = set.has(el.value);
       });
     }
 
-    function resetForm() {
-      const form = document.getElementById('stroke-form');
-      form.reset();
-      document.getElementById('record-id').value = '';
-      document.getElementById('f-no').value = getNextNo();
+    function toggleBiNa(stage) {
+      const naEl = document.getElementById(stage === 'bi3' ? 'f-bi3MonthNa' : 'f-bi6MonthNa');
+      const numEl = document.getElementById(stage === 'bi3' ? 'f-bi3Month' : 'f-bi6Month');
+      if (!naEl || !numEl) return;
+      if (naEl.checked) {
+        numEl.value = '';
+        numEl.disabled = true;
+      } else {
+        numEl.disabled = false;
+      }
+    }
+
+    function handleBiScoreInput(stage) {
+      if (stage === 'bi3') {
+        const naEl = document.getElementById('f-bi3MonthNa');
+        const numEl = document.getElementById('f-bi3Month');
+        if (naEl && numEl && numEl.value !== '') {
+          naEl.checked = false;
+          numEl.disabled = false;
+        }
+      } else if (stage === 'bi6') {
+        const naEl = document.getElementById('f-bi6MonthNa');
+        const numEl = document.getElementById('f-bi6Month');
+        if (naEl && numEl && numEl.value !== '') {
+          naEl.checked = false;
+          numEl.disabled = false;
+        }
+      }
+    }
+
+    function compute90DayInfo(dateIso) {
+      if (!dateIso) return null;
+      const m = String(dateIso).match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (!m) return null;
+      const start = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
       const now = new Date();
-      const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-      setFormIsoDate(todayIso);
-      setRadioValue('latestStatus', 'alive');
-      setRadioValue('followUp90Status', '');
-      handleTransportChange();
-      toggleFastTrackReason();
-      toggleImcBiFields(false);
-      document.getElementById('edit-mode-banner').classList.add('hidden');
-      document.getElementById('submit-btn-text').textContent = 'บันทึกข้อมูลลงทะเบียน';
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.floor((today - start) / (1000 * 60 * 60 * 24));
+      return {
+        diffDays,
+        isDue: diffDays >= 90,
+        remainingDays: Math.max(0, 90 - diffDays)
+      };
+    }
+
+    function updateFollowUp90DaysBadge() {
+      const badge = document.getElementById('f-followup90-alert');
+      if (!badge) return;
+      const dateIso = document.getElementById('f-date')?.value || '';
+      const status = getRadioValue('followUp90Status');
+      const info = compute90DayInfo(dateIso);
+
+      if (!info) {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200';
+        badge.innerHTML = '<span>ระบุวันที่รับบริการเพื่อคำนวณวัน</span>';
+        return;
+      }
+
+      if (status === 'มีชีวิต') {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badge.innerHTML = `<span>ประเมินแล้ว: มีชีวิต (ผ่านมา ${info.diffDays} วัน)</span>`;
+      } else if (status === 'เสียชีวิต') {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+        badge.innerHTML = `<span>ประเมินแล้ว: เสียชีวิต (ผ่านมา ${info.diffDays} วัน)</span>`;
+      } else if (info.isDue) {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-300';
+        badge.innerHTML = `<span>ครบ 90 วันแล้ว (${info.diffDays} วัน) • รอลงผลประเมิน</span>`;
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200';
+        badge.innerHTML = `<span>ผ่านมา ${info.diffDays} วัน (เหลืออีก ${info.remainingDays} วันครบ 90 วัน)</span>`;
+      }
     }
 
     function saveRecordsToStorage() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-        updateBadges();
       } catch (err) {
-        console.error('Storage error:', err);
-        showToast('ไม่สามารถบันทึกข้อมูลลงหน่วยความจำเบราว์เซอร์ได้', 'error');
+        console.error('Save localStorage error:', err);
       }
+      updateBadges();
     }
 
     function updateBadges() {
-      const badge = document.getElementById('nav-total-badge');
-      if (badge) badge.textContent = records.length;
+      const navBadge = document.getElementById('nav-total-badge');
+      if (navBadge) navBadge.textContent = String(records.length);
     }
 
-    async function handleFormSubmit(event) {
+    function resetForm() {
+      const form = document.getElementById('stroke-form');
+      if (form) form.reset();
+
+      const recIdEl = document.getElementById('record-id');
+      if (recIdEl) recIdEl.value = '';
+
+      const noEl = document.getElementById('f-no');
+      if (noEl) noEl.value = getNextNo();
+
+      const now = new Date();
+      const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      setFormIsoDate(todayIso);
+
+      setRadioValue('latestStatus', 'alive');
+      setRadioValue('followUp90Status', '');
+
+      const editBanner = document.getElementById('edit-mode-banner');
+      if (editBanner) editBanner.classList.add('hidden');
+
+      const submitBtnText = document.getElementById('submit-btn-text');
+      if (submitBtnText) submitBtnText.textContent = 'บันทึกข้อมูลลงทะเบียน';
+
+      handleTransportChange();
+      toggleFastTrackReason();
+      toggleImcBiFields(false);
+      toggleBiNa('bi3');
+      toggleBiNa('bi6');
+      updateFollowUp90DaysBadge();
+    }
+
+    function buildImcSummaryText(imcCheck, notImcCheck, naImcCheck, biAdm, bi3, bi6) {
+      if (naImcCheck) return 'N/A';
+      if (notImcCheck) return 'ไม่เข้า IMC';
+      if (!imcCheck) return '';
+      const parts = [];
+      if (biAdm !== '' && biAdm !== null && biAdm !== undefined) parts.push(`แรกรับ ${biAdm}`);
+      if (bi3 !== '' && bi3 !== null && bi3 !== undefined) parts.push(`3ด. ${bi3}`);
+      if (bi6 !== '' && bi6 !== null && bi6 !== undefined) parts.push(`6ด. ${bi6}`);
+      return parts.length ? `IMC (BI: ${parts.join(', ')})` : 'IMC';
+    }
+
+    function handleFormSubmit(event) {
       event.preventDefault();
-      try {
-        const existingId = document.getElementById('record-id').value;
-        const dateVal = document.getElementById('f-date').value;
-        if (!dateVal) {
-          showToast('กรุณาเลือกวันที่รับบริการ', 'warning');
-          toggleThaiDatePicker(true);
-          return;
-        }
-        const transport = getRadioValue('transport');
-        if (!transport) {
-          showToast('กรุณาเลือกการนำส่งผู้ป่วย', 'warning');
-          return;
-        }
-        const isIncomingTransfer = transport === 'Refer';
-        const fromHospital = document.getElementById('f-fromHospital')?.value.trim() || '';
-        if (isIncomingTransfer && !fromHospital) {
-          showToast('กรุณาระบุชื่อ รพ.ที่ส่งมา', 'warning');
-          document.getElementById('from-hospital-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          document.getElementById('f-fromHospital')?.focus();
-          return;
-        }
 
-        let referHospitalOther = '';
-        let referHospital = '';
-        let onsetChoice = '';
-        let fastTrackVal = '';
-        let nonReasonVal = '';
-        let ettVal = '';
-        let onsetToDoorVal = '';
-        let doorToReferVal = '';
+      const existingId = document.getElementById('record-id')?.value || '';
+      const transport = getRadioValue('transport');
+      if (!transport) {
+        showToast('กรุณาเลือกการนำส่งผู้ป่วย (EMS / WI / ส่งจากที่อื่นมารักษาต่อ)', 'warning');
+        return;
+      }
 
-        if (!isIncomingTransfer) {
-          referHospitalOther = document.getElementById('f-referHospitalOther').value.trim();
-          referHospital = getRadioValue('referHospital');
-          if (!referHospital && referHospitalOther !== '') {
-            referHospital = 'อื่นๆ';
-          }
-          if (!referHospital) {
-            showToast('กรุณาเลือก รพ.ที่ส่งต่อ (Refer)', 'warning');
-            document.getElementById('refer-hospital-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            return;
-          }
-          if (referHospital === 'อื่นๆ' && !referHospitalOther) {
-            showToast('กรุณาระบุชื่อ รพ.ที่ส่งต่อ (อื่นๆ)', 'warning');
-            document.getElementById('f-referHospitalOther')?.focus();
-            return;
-          }
+      const ageVal = document.getElementById('f-age')?.value;
+      const onsetVal = document.getElementById('f-onsetToDoor')?.value;
+      const referTimeVal = document.getElementById('f-doorToRefer')?.value;
+      const biAdmVal = document.getElementById('f-biAdmission')?.value;
+      const bi3Na = !!document.getElementById('f-bi3MonthNa')?.checked;
+      const bi6Na = !!document.getElementById('f-bi6MonthNa')?.checked;
+      const bi3Val = bi3Na ? 'N/A' : (document.getElementById('f-bi3Month')?.value ?? '');
+      const bi6Val = bi6Na ? 'N/A' : (document.getElementById('f-bi6Month')?.value ?? '');
 
-          onsetChoice = getRadioValue('onsetUnder3HrChoice');
-          if (!onsetChoice) {
-            showToast('กรุณาเลือกสถานะ Onset < 3 hr', 'warning');
-            return;
-          }
-          fastTrackVal = getRadioValue('fastTrack');
-          nonReasonVal = document.getElementById('f-nonReason').value;
-          if (fastTrackVal === 'non' && !nonReasonVal) {
-            showToast('กรุณาเลือกเหตุผลที่ไม่เข้า Fast Track (non)', 'warning');
-            document.getElementById('non-reason-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            return;
-          }
-          ettVal = getRadioValue('ett');
-          if (!ettVal) {
-            showToast('กรุณาเลือกสถานะ ETT (ใส่ท่อช่วยหายใจ)', 'warning');
-            return;
-          }
-          onsetToDoorVal = document.getElementById('f-onsetToDoor').value !== '' ? Number(document.getElementById('f-onsetToDoor').value) : '';
-          doorToReferVal = document.getElementById('f-doorToRefer').value !== '' ? Number(document.getElementById('f-doorToRefer').value) : '';
-        }
-        const ageVal = document.getElementById('f-age').value !== '' ? Number(document.getElementById('f-age').value) : '';
-        let ageGroup = document.getElementById('f-ageGroup').value;
-        if (!ageGroup && ageVal !== '') {
-          if (ageVal < 50) ageGroup = '<50';
-          else if (ageVal <= 59) ageGroup = '50-59';
-          else if (ageVal <= 69) ageGroup = '60-69';
-          else if (ageVal <= 79) ageGroup = '70-79';
-          else ageGroup = '≥80';
-        }
+      const imcCheck = !!document.getElementById('f-imcCheck')?.checked;
+      const notImcCheck = !!document.getElementById('f-notImcCheck')?.checked;
+      const naImcCheck = !!document.getElementById('f-naImcCheck')?.checked;
 
-        const otherText = document.getElementById('f-otherDiseaseText').value.trim();
-        const otherChecked = document.getElementById('f-otherDiseaseCheck').checked || otherText !== '';
-        const admitHospitalOther = document.getElementById('f-admitHospitalOther').value.trim();
-        let admitHospital = getRadioValue('admitHospital');
-        if (!admitHospital && admitHospitalOther !== '') {
-          admitHospital = 'อื่นๆ';
-        }
-        const biAdmVal = document.getElementById('f-biAdmission').value !== '' ? Number(document.getElementById('f-biAdmission').value) : '';
-        const bi3Val = document.getElementById('f-bi3Month').value !== '' ? Number(document.getElementById('f-bi3Month').value) : '';
-        const bi6Val = document.getElementById('f-bi6Month').value !== '' ? Number(document.getElementById('f-bi6Month').value) : '';
-        const imcChecked = document.getElementById('f-imcCheck').checked || biAdmVal !== '' || bi3Val !== '' || bi6Val !== '';
-        const imcSummary = formatImcSummaryText(imcChecked, biAdmVal, bi3Val, bi6Val, '');
+      const onsetChoice = getRadioValue('onsetUnder3HrChoice');
+      const onsetUnder3Hr = transport === 'Refer' ? false : (onsetChoice === 'yes');
 
-        const recordData = {
-          id: existingId || ('rec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
-          isSample: false,
-          caseFlag: transport === 'Refer' ? 'blue' : (transport === 'EMS' ? 'green' : 'normal'),
-          no: Number(document.getElementById('f-no').value) || getNextNo(),
-          date: document.getElementById('f-date').value,
-          hn: document.getElementById('f-hn').value.trim(),
-          name: document.getElementById('f-name').value.trim(),
-          cid: document.getElementById('f-cid').value.trim(),
-          age: ageVal,
-          ageGroup,
-          gender: getRadioValue('gender'),
-          address: document.getElementById('f-address').value.trim(),
-          area: normalizeAreaName(document.getElementById('f-area').value),
-          scheme: document.getElementById('f-scheme').value,
-          cvdRisk: document.getElementById('f-cvdRisk').value.trim(),
-          ncds: getCheckedValues('ncds'),
-          cvds: getCheckedValues('cvds'),
-          riskGroup: getCheckedValues('riskGroup'),
-          otherDiseaseCheck: otherChecked,
-          otherDiseaseText: otherText,
-          ncdLossFu: document.getElementById('f-ncdLossFu').checked,
-          transport,
-          fromHospital: isIncomingTransfer ? fromHospital : '',
-          referHospital: isIncomingTransfer ? '' : referHospital,
-          referHospitalOther: (!isIncomingTransfer && referHospital === 'อื่นๆ') ? referHospitalOther : '',
-          onsetUnder3Hr: isIncomingTransfer ? false : (onsetChoice === 'yes'),
-          fastTrack: isIncomingTransfer ? '' : fastTrackVal,
-          nonReason: (!isIncomingTransfer && fastTrackVal === 'non') ? nonReasonVal : '',
-          onsetToDoor: isIncomingTransfer ? '' : onsetToDoorVal,
-          doorToRefer: isIncomingTransfer ? '' : doorToReferVal,
-          ett: isIncomingTransfer ? '' : ettVal,
-          typeDiagnosis: getRadioValue('typeDiagnosis'),
-          noteDiagnosis: document.getElementById('f-noteDiagnosis').value.trim(),
-          treatments: getCheckedValues('treatments'),
-          bedridden: document.getElementById('f-bedridden').checked,
-          disabilityOther: document.getElementById('f-disabilityOther').value.trim(),
-          complications: getCheckedValues('complications'),
-          palliative: document.getElementById('f-palliative').checked,
-          latestStatus: getRadioValue('latestStatus') || 'alive',
-          imc: imcSummary,
-          imcCheck: imcChecked,
-          biAdmission: biAdmVal,
-          bi3Month: bi3Val,
-          bi6Month: bi6Val,
-          followUp90Status: getRadioValue('followUp90Status'),
-          hhc: document.getElementById('f-hhc').value.trim(),
-          remark: document.getElementById('f-remark').value.trim(),
-          admitHospital,
-          admitHospitalOther: admitHospital === 'อื่นๆ' ? admitHospitalOther : ''
-        };
+      const otherText = (document.getElementById('f-otherDiseaseText')?.value || '').trim();
+      const otherCheck = !!document.getElementById('f-otherDiseaseCheck')?.checked || otherText !== '';
 
-        if (existingId) {
-          const idx = records.findIndex(r => r.id === existingId);
-          if (idx !== -1) {
-            records[idx] = recordData;
-            showToast(`แก้ไขข้อมูล "${recordData.name}" เรียบร้อยแล้ว`, 'success');
-          } else {
-            records.push(recordData);
-            showToast(`บันทึกข้อมูล "${recordData.name}" เรียบร้อยแล้ว`, 'success');
-          }
-        } else {
-          records.push(recordData);
-          showToast(`บันทึกข้อมูล "${recordData.name}" ลงทะเบียนแล้ว`, 'success');
-        }
+      const recObj = normalizeRecord({
+        id: existingId || ('rec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+        isSample: false,
+        no: Number(document.getElementById('f-no')?.value) || getNextNo(),
+        date: document.getElementById('f-date')?.value || '',
+        hn: (document.getElementById('f-hn')?.value || '').trim(),
+        name: (document.getElementById('f-name')?.value || '').trim(),
+        cid: (document.getElementById('f-cid')?.value || '').trim(),
+        age: ageVal !== '' ? Number(ageVal) : '',
+        ageGroup: document.getElementById('f-ageGroup')?.value || '',
+        gender: getRadioValue('gender'),
+        address: (document.getElementById('f-address')?.value || '').trim(),
+        area: document.getElementById('f-area')?.value || '',
+        scheme: document.getElementById('f-scheme')?.value || '',
+        cvdRisk: (document.getElementById('f-cvdRisk')?.value || '').trim(),
+        ncds: getCheckedValues('ncds'),
+        cvds: getCheckedValues('cvds'),
+        riskGroup: getCheckedValues('riskGroup'),
+        otherDiseaseCheck: otherCheck,
+        otherDiseaseText: otherText,
+        ncdLossFu: !!document.getElementById('f-ncdLossFu')?.checked,
+        transport,
+        fromHospital: transport === 'Refer' ? (document.getElementById('f-fromHospital')?.value || '').trim() : '',
+        referHospital: transport === 'Refer' ? '' : getRadioValue('referHospital'),
+        referHospitalOther: transport === 'Refer' ? '' : (document.getElementById('f-referHospitalOther')?.value || '').trim(),
+        onsetUnder3Hr,
+        fastTrack: transport === 'Refer' ? '' : getRadioValue('fastTrack'),
+        nonReason: transport === 'Refer' ? '' : (document.getElementById('f-nonReason')?.value || ''),
+        onsetToDoor: transport === 'Refer' ? '' : (onsetVal !== '' ? Number(onsetVal) : ''),
+        doorToRefer: transport === 'Refer' ? '' : (referTimeVal !== '' ? Number(referTimeVal) : ''),
+        ett: transport === 'Refer' ? '' : getRadioValue('ett'),
+        typeDiagnosis: getRadioValue('typeDiagnosis'),
+        noteDiagnosis: (document.getElementById('f-noteDiagnosis')?.value || '').trim(),
+        treatments: getCheckedValues('treatments'),
+        admitHospital: getRadioValue('admitHospital'),
+        admitHospitalOther: (document.getElementById('f-admitHospitalOther')?.value || '').trim(),
+        bedridden: !!document.getElementById('f-bedridden')?.checked,
+        disabilityOther: (document.getElementById('f-disabilityOther')?.value || '').trim(),
+        complications: getCheckedValues('complications'),
+        palliative: !!document.getElementById('f-palliative')?.checked,
+        latestStatus: getRadioValue('latestStatus') || 'alive',
+        imcCheck,
+        notImcCheck,
+        naImcCheck,
+        imc: buildImcSummaryText(imcCheck, notImcCheck, naImcCheck, biAdmVal, bi3Val, bi6Val),
+        biAdmission: biAdmVal !== '' ? Number(biAdmVal) : '',
+        bi3Month: bi3Val === 'N/A' ? 'N/A' : (bi3Val !== '' ? Number(bi3Val) : ''),
+        bi6Month: bi6Val === 'N/A' ? 'N/A' : (bi6Val !== '' ? Number(bi6Val) : ''),
+        followUp90Status: getRadioValue('followUp90Status'),
+        hhc: (document.getElementById('f-hhc')?.value || '').trim(),
+        remark: (document.getElementById('f-remark')?.value || '').trim()
+      });
 
-        saveRecordsToStorage();
-        resetForm();
-        if (isPatientViewUnlocked()) {
-          switchTab('table');
-        } else {
-          switchTab('form');
-        }
+      if (existingId) {
+        const idx = records.findIndex(r => r.id === existingId);
+        if (idx !== -1) records[idx] = recObj;
+        else records.push(recObj);
+        showToast(`อัปเดตข้อมูลผู้ป่วย ${recObj.name} เรียบร้อยแล้ว`, 'success');
+      } else {
+        records.push(recObj);
+        showToast(`บันทึกข้อมูลผู้ป่วย ${recObj.name} ลงทะเบียนเรียบร้อยแล้ว`, 'success');
+      }
 
-        if (getGasUrl()) {
-          syncPushToSheets(true);
-        }
-      } catch (err) {
-        console.error('Submit error:', err);
-        showToast('เกิดข้อผิดพลาดในการบันทึกข้อมูล', 'error');
+      saveRecordsToStorage();
+      resetForm();
+
+      if (getGasUrl()) {
+        syncPushToSheets(true);
       }
     }
 
@@ -2781,7 +2761,7 @@ function doPost(e) {
       document.getElementById('f-hn').value = rec.hn || '';
       document.getElementById('f-name').value = rec.name || '';
       document.getElementById('f-cid').value = rec.cid || '';
-      document.getElementById('f-age').value = rec.age !== '' ? rec.age : '';
+      document.getElementById('f-age').value = rec.age ?? '';
       document.getElementById('f-ageGroup').value = rec.ageGroup || '';
       setRadioValue('gender', rec.gender || '');
       document.getElementById('f-address').value = rec.address || '';
@@ -2796,25 +2776,17 @@ function doPost(e) {
       document.getElementById('f-otherDiseaseCheck').checked = !!rec.otherDiseaseCheck;
       document.getElementById('f-otherDiseaseText').value = rec.otherDiseaseText || '';
 
-      const transportVal = rec.transport || (rec.caseFlag === 'blue' ? 'Refer' : (rec.caseFlag === 'green' ? 'EMS' : ''));
-      setRadioValue('transport', transportVal);
+      setRadioValue('transport', rec.transport || '');
       handleTransportChange();
-      if (document.getElementById('f-fromHospital')) {
+
+      if (rec.transport === 'Refer') {
         document.getElementById('f-fromHospital').value = rec.fromHospital || '';
-      }
-      if (transportVal !== 'Refer') {
+      } else {
+        document.getElementById('f-onsetToDoor').value = rec.onsetToDoor ?? '';
+        document.getElementById('f-doorToRefer').value = rec.doorToRefer ?? '';
         setRadioValue('referHospital', rec.referHospital || '');
         document.getElementById('f-referHospitalOther').value = rec.referHospitalOther || '';
-
-        document.getElementById('f-onsetToDoor').value = rec.onsetToDoor !== '' && rec.onsetToDoor !== undefined ? rec.onsetToDoor : '';
-        document.getElementById('f-doorToRefer').value = rec.doorToRefer !== '' && rec.doorToRefer !== undefined ? rec.doorToRefer : '';
-        if (rec.onsetUnder3Hr === true) {
-          setRadioValue('onsetUnder3HrChoice', 'yes');
-        } else if (rec.onsetUnder3Hr === false && rec.onsetToDoor !== '' && rec.onsetToDoor !== undefined) {
-          setRadioValue('onsetUnder3HrChoice', 'no');
-        } else {
-          setRadioValue('onsetUnder3HrChoice', '');
-        }
+        setRadioValue('onsetUnder3HrChoice', rec.onsetUnder3Hr ? 'yes' : 'no');
         setRadioValue('fastTrack', rec.fastTrack || '');
         toggleFastTrackReason();
         document.getElementById('f-nonReason').value = rec.nonReason || '';
@@ -2832,296 +2804,245 @@ function doPost(e) {
       setCheckedValues('complications', rec.complications || []);
       document.getElementById('f-bedridden').checked = !!rec.bedridden;
       document.getElementById('f-disabilityOther').value = rec.disabilityOther || '';
-      const hasLegacyImc = Boolean(rec.imcCheck || (rec.imc && String(rec.imc).trim() !== '') || rec.biAdmission !== '' && rec.biAdmission !== undefined || rec.bi3Month !== '' && rec.bi3Month !== undefined || rec.bi6Month !== '' && rec.bi6Month !== undefined);
-      document.getElementById('f-imcCheck').checked = hasLegacyImc;
-      document.getElementById('f-biAdmission').value = rec.biAdmission !== '' && rec.biAdmission !== undefined ? rec.biAdmission : '';
-      document.getElementById('f-bi3Month').value = rec.bi3Month !== '' && rec.bi3Month !== undefined ? rec.bi3Month : '';
-      document.getElementById('f-bi6Month').value = rec.bi6Month !== '' && rec.bi6Month !== undefined ? rec.bi6Month : '';
+
+      document.getElementById('f-biAdmission').value = rec.biAdmission ?? '';
+      const isBi3Na = rec.bi3Month === 'N/A';
+      const isBi6Na = rec.bi6Month === 'N/A';
+      document.getElementById('f-bi3MonthNa').checked = isBi3Na;
+      document.getElementById('f-bi3Month').value = isBi3Na ? '' : (rec.bi3Month ?? '');
+      toggleBiNa('bi3');
+
+      document.getElementById('f-bi6MonthNa').checked = isBi6Na;
+      document.getElementById('f-bi6Month').value = isBi6Na ? '' : (rec.bi6Month ?? '');
+      toggleBiNa('bi6');
+
+      const isImc = !!rec.imcCheck || (String(rec.imc || '').startsWith('IMC') && !rec.notImcCheck && !rec.naImcCheck);
+      const isNotImc = !!rec.notImcCheck || String(rec.imc || '').includes('ไม่เข้า IMC');
+      const isNaImc = !!rec.naImcCheck || String(rec.imc || '').startsWith('N/A');
+
+      document.getElementById('f-imcCheck').checked = isImc;
+      document.getElementById('f-notImcCheck').checked = isNotImc;
+      document.getElementById('f-naImcCheck').checked = isNaImc;
       toggleImcBiFields(false);
+
       setRadioValue('followUp90Status', rec.followUp90Status || '');
       updateFollowUp90DaysBadge();
       document.getElementById('f-hhc').value = rec.hhc || '';
       document.getElementById('f-remark').value = rec.remark || '';
 
-      document.getElementById('edit-mode-banner').classList.remove('hidden');
-      document.getElementById('edit-patient-label').textContent = `${rec.hn ? 'HN ' + rec.hn + ' - ' : ''}${rec.name}`;
-      document.getElementById('submit-btn-text').textContent = 'บันทึกการแก้ไข';
+      const editBanner = document.getElementById('edit-mode-banner');
+      const editLabel = document.getElementById('edit-patient-label');
+      if (editBanner && editLabel) {
+        editLabel.textContent = `${rec.name} (HN: ${rec.hn})`;
+        editBanner.classList.remove('hidden');
+      }
+      const submitBtnText = document.getElementById('submit-btn-text');
+      if (submitBtnText) submitBtnText.textContent = 'บันทึกการแก้ไข';
     }
 
     function deleteRecord(id) {
       const rec = records.find(r => r.id === id);
       if (!rec) return;
-
       openConfirmModal(
-        'ยืนยันการลบข้อมูล',
-        `ต้องการลบข้อมูลของ "${rec.name}" (HN: ${rec.hn || '-'}) ออกจากทะเบียนหรือไม่?`,
-        async () => {
+        'ยืนยันการลบข้อมูลผู้ป่วย',
+        `คุณต้องการลบข้อมูลของ "${rec.name}" (HN: ${rec.hn}) ออกจากทะเบียนใช่หรือไม่?`,
+        () => {
           records = records.filter(r => r.id !== id);
           saveRecordsToStorage();
           renderTable();
-          showToast(`ลบข้อมูลของ "${rec.name}" แล้ว`, 'warning');
-          if (getGasUrl()) {
-            syncPushToSheets(true);
-          }
+          showToast('ลบข้อมูลผู้ป่วยเรียบร้อยแล้ว', 'success');
+          if (getGasUrl()) syncPushToSheets(true);
         },
-        ADMIN_PASSCODE
+        true
       );
     }
 
     function clearSampleData() {
-      const hasSamples = records.some(r => r.isSample);
-      if (!hasSamples) {
+      const sampleCount = records.filter(r => r.isSample).length;
+      if (sampleCount === 0) {
         showToast('ไม่มีข้อมูลตัวอย่างในระบบ', 'info');
         return;
       }
       openConfirmModal(
         'ล้างข้อมูลตัวอย่าง',
-        'ต้องการลบเฉพาะข้อมูลตัวอย่างออก และคงข้อมูลผู้ป่วยจริงไว้หรือไม่?',
+        `พบข้อมูลตัวอย่างจำนวน ${sampleCount} ราย ต้องการลบข้อมูลตัวอย่างทั้งหมดออกจากทะเบียนใช่หรือไม่?`,
         () => {
           records = records.filter(r => !r.isSample);
           saveRecordsToStorage();
           renderTable();
-          showToast('ล้างข้อมูลตัวอย่างเรียบร้อยแล้ว', 'success');
-        },
-        ADMIN_PASSCODE
-      );
-    }
-
-    function clearSampleData() {
-      const hasSamples = records.some(r => r.isSample);
-      if (!hasSamples) {
-        showToast('ไม่มีข้อมูลตัวอย่างในระบบ', 'info');
-        return;
-      }
-      openConfirmModal(
-        'ล้างข้อมูลตัวอย่าง',
-        'ต้องการลบเฉพาะข้อมูลตัวอย่างออก และคงข้อมูลผู้ป่วยจริงไว้หรือไม่?',
-        () => {
-          records = records.filter(r => !r.isSample);
-          saveRecordsToStorage();
-          renderTable();
-          showToast('ล้างข้อมูลตัวอย่างเรียบร้อยแล้ว', 'success');
+          showToast(`ล้างข้อมูลตัวอย่าง ${sampleCount} รายเรียบร้อยแล้ว`, 'success');
+          if (getGasUrl()) syncPushToSheets(true);
         },
         true
       );
     }
 
     // =========================================================================
-    // 5. Table Rendering
+    // 5. Table Filtering & Rendering
     // =========================================================================
-    function isRecordImc(rec) {
-      return Boolean(
-        rec.imcCheck ||
-        (rec.imc && String(rec.imc).trim() !== '') ||
-        (rec.biAdmission !== '' && rec.biAdmission !== null && rec.biAdmission !== undefined) ||
-        (rec.bi3Month !== '' && rec.bi3Month !== null && rec.bi3Month !== undefined) ||
-        (rec.bi6Month !== '' && rec.bi6Month !== null && rec.bi6Month !== undefined)
-      );
+    function getFilteredTableRecords() {
+      const search = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
+      const monthFilter = document.getElementById('filter-month')?.value || '';
+      const areaFilter = document.getElementById('filter-area')?.value || '';
+      const transportFilter = document.getElementById('filter-caseFlag')?.value || '';
+      const imcFilter = document.getElementById('filter-imc')?.value || '';
+      const statusFilter = document.getElementById('filter-status')?.value || '';
+
+      return records.filter(rec => {
+        if (activeTableDrilldown && activeTableDrilldown.ids && !activeTableDrilldown.ids.has(rec.id)) {
+          return false;
+        }
+        if (search) {
+          const hay = `${rec.hn || ''} ${rec.name || ''} ${rec.cid || ''} ${rec.address || ''}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        if (monthFilter) {
+          const m = String(rec.date || '').match(/^(\d{4})-(\d{1,2})-/);
+          const recMonth = m ? String(parseInt(m[2], 10)) : '';
+          if (recMonth !== monthFilter) return false;
+        }
+        if (areaFilter && normalizeAreaName(rec.area) !== areaFilter) {
+          return false;
+        }
+        if (transportFilter && rec.transport !== transportFilter) {
+          return false;
+        }
+        if (statusFilter && rec.latestStatus !== statusFilter) {
+          return false;
+        }
+        if (imcFilter) {
+          const isImc = !!rec.imcCheck || (String(rec.imc || '').startsWith('IMC') && !rec.notImcCheck && !rec.naImcCheck);
+          const isNotImc = !!rec.notImcCheck || String(rec.imc || '').includes('ไม่เข้า IMC');
+          const isNaImc = !!rec.naImcCheck || String(rec.imc || '').startsWith('N/A');
+          const info90 = compute90DayInfo(rec.date);
+
+          if (imcFilter === 'IMC_ALL' && !isImc) return false;
+          if (imcFilter === 'NOT_IMC' && !isNotImc) return false;
+          if (imcFilter === 'NA_IMC' && !isNaImc) return false;
+          if (imcFilter === 'IMC_NO_BI1' && (!isImc || (rec.biAdmission !== '' && rec.biAdmission !== null && rec.biAdmission !== undefined))) return false;
+          if (imcFilter === 'IMC_NO_BI2' && (!isImc || (rec.bi3Month !== '' && rec.bi3Month !== null && rec.bi3Month !== undefined))) return false;
+          if (imcFilter === 'IMC_NO_BI3' && (!isImc || (rec.bi6Month !== '' && rec.bi6Month !== null && rec.bi6Month !== undefined))) return false;
+          if (imcFilter === 'PALLIATIVE' && !rec.palliative) return false;
+          if (imcFilter === 'FU90_DUE_PENDING' && !(info90 && info90.isDue && !rec.followUp90Status)) return false;
+          if (imcFilter === 'FU90_ALIVE' && rec.followUp90Status !== 'มีชีวิต') return false;
+          if (imcFilter === 'FU90_DEAD' && rec.followUp90Status !== 'เสียชีวิต') return false;
+        }
+        return true;
+      });
     }
 
-    function isBiScoreEmpty(val) {
-      return val === '' || val === null || val === undefined || isNaN(Number(val));
+    function clearTableDrilldownFilter() {
+      activeTableDrilldown = null;
+      const btn = document.getElementById('clear-drilldown-filter-btn');
+      if (btn) btn.classList.add('hidden');
+      renderTable();
     }
 
     function renderTable() {
       const tbody = document.getElementById('registry-tbody');
       const emptyState = document.getElementById('empty-table-state');
+      const countBadge = document.getElementById('table-filtered-count-badge');
+      const drillBtn = document.getElementById('clear-drilldown-filter-btn');
+      const drillLabel = document.getElementById('clear-drilldown-filter-label');
       if (!tbody) return;
 
-      const searchTerm = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
-      const monthFilter = document.getElementById('filter-month')?.value || '';
-      const areaFilter = normalizeAreaName(document.getElementById('filter-area')?.value || '');
-      const flagFilter = document.getElementById('filter-caseFlag')?.value || '';
-      const imcFilter = document.getElementById('filter-imc')?.value || '';
-      const statusFilter = document.getElementById('filter-status')?.value || '';
-
-      const drilldownBannerBtn = document.getElementById('clear-drilldown-filter-btn');
-      const drilldownBannerLabel = document.getElementById('clear-drilldown-filter-label');
-      if (drilldownBannerBtn && drilldownBannerLabel) {
+      if (drillBtn && drillLabel) {
         if (activeTableDrilldown) {
-          drilldownBannerBtn.classList.remove('hidden');
-          drilldownBannerLabel.textContent = `ตัวกรอง: ${activeTableDrilldown.title} (ล้างตัวกรอง)`;
+          drillLabel.textContent = `ตัวกรอง: ${activeTableDrilldown.title} (ล้างออก)`;
+          drillBtn.classList.remove('hidden');
         } else {
-          drilldownBannerBtn.classList.add('hidden');
+          drillBtn.classList.add('hidden');
         }
       }
 
-      const filtered = records.filter(rec => {
-        if (activeTableDrilldown && !activeTableDrilldown.ids.has(String(rec.id))) {
-          return false;
-        }
-        if (monthFilter) {
-          const ym = parseRecordYearMonth(rec.date);
-          if (!ym || String(ym.month) !== String(monthFilter)) return false;
-        }
-        const transportVal = rec.transport || (rec.caseFlag === 'blue' ? 'Refer' : (rec.caseFlag === 'green' ? 'EMS' : ''));
-        if (flagFilter === 'EMS' && transportVal !== 'EMS') return false;
-        if (flagFilter === 'WI' && transportVal !== 'WI') return false;
-        if (flagFilter === 'Refer' && transportVal !== 'Refer') return false;
-        if (areaFilter && normalizeAreaName(rec.area) !== areaFilter) return false;
-        if (statusFilter && (rec.latestStatus || 'alive') !== statusFilter) return false;
-
-        if (imcFilter) {
-          if (imcFilter === 'PALLIATIVE') {
-            if (!rec.palliative) return false;
-          } else if (imcFilter === 'FU90_DUE_PENDING') {
-            const days = getDaysSinceService(rec.date);
-            if (days === null || days < 90 || rec.followUp90Status === 'มีชีวิต' || rec.followUp90Status === 'เสียชีวิต') return false;
-          } else if (imcFilter === 'FU90_ALIVE') {
-            if (rec.followUp90Status !== 'มีชีวิต') return false;
-          } else if (imcFilter === 'FU90_DEAD') {
-            if (rec.followUp90Status !== 'เสียชีวิต') return false;
-          } else {
-            const isImc = isRecordImc(rec);
-            if (!isImc) return false;
-            if (imcFilter === 'IMC_NO_BI1' && !isBiScoreEmpty(rec.biAdmission)) return false;
-            if (imcFilter === 'IMC_NO_BI2' && !isBiScoreEmpty(rec.bi3Month)) return false;
-            if (imcFilter === 'IMC_NO_BI3' && !isBiScoreEmpty(rec.bi6Month)) return false;
-          }
-        }
-
-        if (searchTerm) {
-          const haystack = [
-            rec.no,
-            rec.hn,
-            rec.name,
-            rec.cid,
-            rec.address,
-            rec.area,
-            rec.noteDiagnosis,
-            rec.remark
-          ].join(' ').toLowerCase();
-          if (!haystack.includes(searchTerm)) return false;
-        }
-
-        return true;
-      });
-
-      const filteredCountBadge = document.getElementById('table-filtered-count-badge');
-      if (filteredCountBadge) {
-        const isFiltered = filtered.length !== records.length || Boolean(activeTableDrilldown || searchTerm || monthFilter || areaFilter || flagFilter || imcFilter || statusFilter);
-        filteredCountBadge.textContent = isFiltered
-          ? `พบข้อมูลตามตัวกรอง ${filtered.length} ราย (จากทั้งหมด ${records.length} ราย)`
-          : `ทั้งหมด ${records.length} ราย`;
+      const list = getFilteredTableRecords().slice().sort((a, b) => (Number(a.no) || 0) - (Number(b.no) || 0));
+      if (countBadge) {
+        countBadge.textContent = `พบข้อมูล ${list.length} ราย`;
       }
 
-      if (filtered.length === 0) {
+      if (!list.length) {
         tbody.innerHTML = '';
         if (emptyState) emptyState.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
         return;
       }
-
       if (emptyState) emptyState.classList.add('hidden');
 
-      tbody.innerHTML = filtered.map(rec => {
-        const transportVal = rec.transport || (rec.caseFlag === 'blue' ? 'Refer' : (rec.caseFlag === 'green' ? 'EMS' : ''));
-        const rowColorClass = transportVal === 'Refer'
+      tbody.innerHTML = list.map(rec => {
+        const textColorClass = rec.transport === 'Refer'
           ? 'text-blue-700'
-          : (transportVal === 'EMS' ? 'text-emerald-700' : 'text-slate-800');
+          : (rec.transport === 'EMS' ? 'text-emerald-700' : 'text-slate-800');
 
-        const transportBadge = transportVal === 'Refer'
-          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">ส่งจากที่อื่นมารักษาต่อ${rec.fromHospital ? ' (จาก ' + escapeHtml(rec.fromHospital) + ')' : ''}${formatReferHospitalLabel(rec) ? ' • ส่งต่อ ' + escapeHtml(formatReferHospitalLabel(rec)) : ''}</span>`
-          : (transportVal === 'EMS'
-            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">EMS</span>`
-            : (transportVal ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">${escapeHtml(transportVal)}</span>` : ''));
+        const transportBadge = rec.transport === 'EMS'
+          ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">EMS</span>`
+          : rec.transport === 'Refer'
+            ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">ส่งมารักษาต่อ${rec.fromHospital ? ': ' + escapeHtml(rec.fromHospital) : ''}</span>`
+            : `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">WI</span>`;
 
-        const ftBadge = rec.fastTrack === 'Yes'
-          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800">Fast Track: Yes</span>`
-          : (rec.fastTrack === 'non'
-            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800">non${rec.nonReason ? ' (' + escapeHtml(rec.nonReason) + ')' : ''}</span>`
-            : '<span class="text-xs text-slate-400">-</span>');
+        const ftBadge = rec.transport === 'Refer'
+          ? `<span class="text-xs text-slate-400">ส่งมารักษาต่อ</span>`
+          : rec.fastTrack === 'Yes'
+            ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">FT: Yes</span>`
+            : `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">FT: non${rec.nonReason ? ' (' + escapeHtml(rec.nonReason) + ')' : ''}</span>`;
 
-        const onsetText = rec.onsetToDoor !== '' && rec.onsetToDoor !== undefined
-          ? `Onset-Door: ${escapeHtml(rec.onsetToDoor)} นาที`
-          : '';
-        const referTimeText = rec.doorToRefer !== '' && rec.doorToRefer !== undefined
-          ? `Door-Refer: ${escapeHtml(rec.doorToRefer)} นาที`
-          : '';
-        const timeSubtext = [onsetText, referTimeText].filter(Boolean).join(' • ');
+        const referHospLabel = formatReferHospitalLabel(rec);
+        const admitHospLabel = formatAdmitHospitalLabel(rec);
 
-        const diagLabel = rec.typeDiagnosis
-          ? `<span class="font-semibold">${escapeHtml(rec.typeDiagnosis)}</span>`
-          : '<span class="text-slate-400">-</span>';
-        const rxList = Array.isArray(rec.treatments) && rec.treatments.length > 0
-          ? `<div class="text-xs opacity-85 mt-0.5">Rx: ${escapeHtml(rec.treatments.join(', '))}</div>`
-          : '';
-        const admitLabel = formatAdmitHospitalLabel(rec)
-          ? `<div class="text-xs opacity-85 mt-0.5">Admit: ${escapeHtml(formatAdmitHospitalLabel(rec))}</div>`
-          : '';
+        const isImc = !!rec.imcCheck || (String(rec.imc || '').startsWith('IMC') && !rec.notImcCheck && !rec.naImcCheck);
+        const isNotImc = !!rec.notImcCheck || String(rec.imc || '').includes('ไม่เข้า IMC');
+        const isNaImc = !!rec.naImcCheck || String(rec.imc || '').startsWith('N/A');
 
-        const statusBadge = (rec.latestStatus || 'alive') === 'Dead'
-          ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">Dead</span>`
-          : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">alive</span>`;
-
-        const extraTags = [];
-        if (rec.palliative) {
-          extraTags.push(`<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-100 text-purple-800">Palliative care</span>`);
+        let imcPill = '';
+        if (isNaImc) {
+          imcPill = `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200">IMC: N/A</span>`;
+        } else if (isNotImc) {
+          imcPill = `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">ไม่เข้า IMC</span>`;
+        } else if (isImc) {
+          imcPill = `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-medium bg-teal-50 text-teal-800 border border-teal-200">${escapeHtml(rec.imc || 'เข้าเกณฑ์ IMC')}</span>`;
         }
-        if (isRecordImc(rec)) {
-          const imcLabel = formatImcSummaryText(rec.imcCheck, rec.biAdmission, rec.bi3Month, rec.bi6Month, rec.imc || 'IMC');
-          extraTags.push(`<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-100 text-teal-800">${escapeHtml(imcLabel)}</span>`);
-        }
-        if (rec.bedridden) {
-          extraTags.push(`<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">ติดเตียง</span>`);
-        }
-        const fu90Days = getDaysSinceService(rec.date);
-        if (rec.followUp90Status === 'มีชีวิต') {
-          extraTags.push(`<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">90 วัน: มีชีวิต</span>`);
-        } else if (rec.followUp90Status === 'เสียชีวิต') {
-          extraTags.push(`<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-800 border border-rose-200">90 วัน: เสียชีวิต</span>`);
-        } else if (fu90Days !== null && fu90Days >= 0) {
-          if (fu90Days >= 90) {
-            extraTags.push(`<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300">ครบ 90 วันแล้ว (${fu90Days} วัน)</span>`);
-          } else {
-            const rem90 = 90 - fu90Days;
-            const badgeStyle90 = rem90 <= 14
-              ? 'bg-amber-100 text-amber-800 border-amber-300'
-              : 'bg-sky-50 text-sky-700 border-sky-200';
-            extraTags.push(`<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${badgeStyle90}">Day ${fu90Days} (อีก ${rem90} วันครบ 90 วัน)</span>`);
-          }
-        }
+
+        const statusBadge = rec.latestStatus === 'Dead'
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Dead</span>`
+          : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">alive</span>`;
 
         return `
-          <tr class="hover:bg-slate-50/90 transition ${rowColorClass}">
-            <td class="py-3.5 px-4 font-semibold whitespace-nowrap">${escapeHtml(rec.no)}</td>
-            <td class="py-3.5 px-4 whitespace-nowrap text-xs">${escapeHtml(formatIsoToThaiDate(rec.date) || '-')}</td>
-            <td class="py-3.5 px-4">
-              <div class="font-bold">${escapeHtml(rec.name || '-')}</div>
-              <div class="text-xs opacity-80 flex flex-wrap items-center gap-1.5 mt-0.5">
-                <span>HN: ${escapeHtml(rec.hn || '-')}</span>
-                ${transportBadge}
-              </div>
+          <tr class="hover:bg-slate-50/90 transition ${textColorClass}">
+            <td class="py-3 px-4 font-semibold whitespace-nowrap">${escapeHtml(rec.no)}</td>
+            <td class="py-3 px-4 whitespace-nowrap text-xs">${escapeHtml(formatIsoToThaiDate(rec.date))}</td>
+            <td class="py-3 px-4">
+              <div class="font-bold">${escapeHtml(rec.name)}</div>
+              <div class="text-xs opacity-80 font-mono">HN: ${escapeHtml(rec.hn)} ${rec.isSample ? '<span class="ml-1 px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 font-sans text-[10px]">ตัวอย่าง</span>' : ''}</div>
             </td>
-            <td class="py-3.5 px-4 whitespace-nowrap">
-              <div>${rec.age !== '' && rec.age !== undefined ? escapeHtml(rec.age) + ' ปี' : '-'} (${escapeHtml(rec.gender || '-')})</div>
-              <div class="text-xs opacity-75">กลุ่ม ${escapeHtml(rec.ageGroup || '-')}</div>
+            <td class="py-3 px-4 whitespace-nowrap text-xs">
+              <div class="font-semibold">${rec.age !== '' ? escapeHtml(rec.age) + ' ปี' : '-'} (${escapeHtml(rec.gender || '-')})</div>
+              <div class="opacity-75">${escapeHtml(rec.ageGroup || '')}</div>
             </td>
-            <td class="py-3.5 px-4">
-              <div class="font-medium">${escapeHtml(normalizeAreaName(rec.area) || '-')}</div>
-              <div class="text-xs opacity-80">สิทธิ: ${escapeHtml(rec.scheme || '-')}</div>
+            <td class="py-3 px-4 text-xs">
+              <div class="font-semibold">${escapeHtml(rec.area || '-')}</div>
+              <div class="opacity-75">สิทธิ: ${escapeHtml(rec.scheme || '-')}</div>
             </td>
-            <td class="py-3.5 px-4">
-              <div>${ftBadge}</div>
-              ${timeSubtext ? `<div class="text-xs opacity-80 mt-1">${timeSubtext}</div>` : ''}
+            <td class="py-3 px-4 text-xs space-y-1">
+              <div class="flex flex-wrap items-center gap-1">${transportBadge} ${ftBadge}</div>
+              ${rec.transport !== 'Refer' ? `<div class="opacity-80">Onset: ${rec.onsetToDoor !== '' ? rec.onsetToDoor + 'น.' : '-'} | Refer: ${rec.doorToRefer !== '' ? rec.doorToRefer + 'น.' : '-'}</div>` : ''}
+              ${referHospLabel ? `<div class="opacity-80">ส่งต่อ: ${escapeHtml(referHospLabel)}</div>` : ''}
             </td>
-            <td class="py-3.5 px-4">
-              <div>${diagLabel}</div>
-              ${rxList}
-              ${admitLabel}
+            <td class="py-3 px-4 text-xs space-y-1">
+              <div class="font-semibold">${escapeHtml(rec.typeDiagnosis || '-')}</div>
+              <div class="opacity-80">${(rec.treatments || []).map(escapeHtml).join(', ') || '-'}</div>
+              ${admitHospLabel ? `<div class="opacity-75">Admit: ${escapeHtml(admitHospLabel)}</div>` : ''}
+              ${imcPill ? `<div>${imcPill}</div>` : ''}
             </td>
-            <td class="py-3.5 px-4">
-              <div class="flex flex-col items-start gap-1">
-                ${statusBadge}
-                ${extraTags.join('')}
-              </div>
+            <td class="py-3 px-4 whitespace-nowrap space-y-1">
+              <div>${statusBadge}</div>
+              ${rec.palliative ? `<div><span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-100 text-purple-800">Palliative</span></div>` : ''}
             </td>
-            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+            <td class="py-3 px-4 whitespace-nowrap text-right">
               <div class="inline-flex items-center gap-1.5">
-                <button type="button" onclick="editRecord('${escapeHtml(rec.id)}')" title="แก้ไขข้อมูล" class="p-2 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-300 transition cursor-pointer">
-                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                <button type="button" onclick="editRecord('${escapeHtml(rec.id)}')" title="แก้ไข" class="p-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-300 transition cursor-pointer">
+                  <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
                 </button>
-                <button type="button" onclick="deleteRecord('${escapeHtml(rec.id)}')" title="ลบข้อมูล" class="p-2 rounded-lg border border-slate-200 bg-white text-rose-600 hover:bg-rose-50 hover:border-rose-300 transition cursor-pointer">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                <button type="button" onclick="deleteRecord('${escapeHtml(rec.id)}')" title="ลบ" class="p-1.5 rounded-lg border border-slate-300 bg-white text-rose-600 hover:bg-rose-50 hover:border-rose-300 transition cursor-pointer">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
             </td>
@@ -3133,81 +3054,60 @@ function doPost(e) {
     }
 
     // =========================================================================
-    // 6. KPI Dashboard & Month Filter Logic
+    // 6. KPI Dashboard & Drill-down Modal
     // =========================================================================
-    const THAI_MONTHS_FY = [
-      { num: 10, short: 'ต.ค.', full: 'ตุลาคม' },
-      { num: 11, short: 'พ.ย.', full: 'พฤศจิกายน' },
-      { num: 12, short: 'ธ.ค.', full: 'ธันวาคม' },
-      { num: 1, short: 'ม.ค.', full: 'มกราคม' },
-      { num: 2, short: 'ก.พ.', full: 'กุมภาพันธ์' },
-      { num: 3, short: 'มี.ค.', full: 'มีนาคม' },
-      { num: 4, short: 'เม.ย.', full: 'เมษายน' },
-      { num: 5, short: 'พ.ค.', full: 'พฤษภาคม' },
-      { num: 6, short: 'มิ.ย.', full: 'มิถุนายน' },
-      { num: 7, short: 'ก.ค.', full: 'กรกฎาคม' },
-      { num: 8, short: 'ส.ค.', full: 'สิงหาคม' },
-      { num: 9, short: 'ก.ย.', full: 'กันยายน' }
+    const FY_MONTHS_ORDER = [
+      { m: 10, short: 'ต.ค.', full: 'ตุลาคม' },
+      { m: 11, short: 'พ.ย.', full: 'พฤศจิกายน' },
+      { m: 12, short: 'ธ.ค.', full: 'ธันวาคม' },
+      { m: 1, short: 'ม.ค.', full: 'มกราคม' },
+      { m: 2, short: 'ก.พ.', full: 'กุมภาพันธ์' },
+      { m: 3, short: 'มี.ค.', full: 'มีนาคม' },
+      { m: 4, short: 'เม.ย.', full: 'เมษายน' },
+      { m: 5, short: 'พ.ค.', full: 'พฤษภาคม' },
+      { m: 6, short: 'มิ.ย.', full: 'มิถุนายน' },
+      { m: 7, short: 'ก.ค.', full: 'กรกฎาคม' },
+      { m: 8, short: 'ส.ค.', full: 'สิงหาคม' },
+      { m: 9, short: 'ก.ย.', full: 'กันยายน' }
     ];
 
-    let selectedDashboardMonths = new Set(THAI_MONTHS_FY.map(m => m.num));
-    let dashboardMonthInitialized = false;
+    let selectedDashboardMonths = new Set();
+    let dashboardDrilldownGroups = {};
+
+    function getFiscalYearBE(dateIso) {
+      const m = String(dateIso || '').match(/^(\d{4})-(\d{1,2})-/);
+      if (!m) return null;
+      const yAD = parseInt(m[1], 10);
+      const month = parseInt(m[2], 10);
+      const fyAD = month >= 10 ? yAD + 1 : yAD;
+      return fyAD < 2400 ? fyAD + 543 : fyAD;
+    }
 
     function toggleMonthFilterPanel() {
       const panel = document.getElementById('kpi-month-panel');
       const chevron = document.getElementById('kpi-filter-chevron');
-      const toggleText = document.getElementById('kpi-filter-toggle-text');
       if (!panel) return;
       const isHidden = panel.classList.contains('hidden');
       if (isHidden) {
         panel.classList.remove('hidden');
-        if (chevron) chevron.classList.add('rotate-180');
-        if (toggleText) toggleText.textContent = 'ซ่อนตัวเลือก';
+        if (chevron) chevron.style.transform = 'rotate(180deg)';
       } else {
         panel.classList.add('hidden');
-        if (chevron) chevron.classList.remove('rotate-180');
-        if (toggleText) toggleText.textContent = 'เลือกเดือน';
+        if (chevron) chevron.style.transform = 'rotate(0deg)';
       }
     }
 
-    function parseRecordYearMonth(dateStr) {
-      if (!dateStr) return null;
-      const s = String(dateStr).trim();
-      let year = null;
-      let month = null;
-
-      const isoMatch = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-      if (isoMatch) {
-        year = parseInt(isoMatch[1], 10);
-        month = parseInt(isoMatch[2], 10);
+    function toggleDashboardMonth(m) {
+      if (selectedDashboardMonths.has(m)) {
+        selectedDashboardMonths.delete(m);
       } else {
-        const dmyMatch = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
-        if (dmyMatch) {
-          month = parseInt(dmyMatch[2], 10);
-          year = parseInt(dmyMatch[3], 10);
-        }
-      }
-
-      if (!year || !month || month < 1 || month > 12) return null;
-      const yearBE = year < 2400 ? year + 543 : year;
-      if (!yearBE || !month) return null;
-      const fiscalYearBE = month >= 10 ? yearBE + 1 : yearBE;
-      return { yearBE, fiscalYearBE, month };
-    }
-
-    function toggleDashboardMonth(monthNum) {
-      if (selectedDashboardMonths.has(monthNum)) {
-        selectedDashboardMonths.delete(monthNum);
-      } else {
-        selectedDashboardMonths.add(monthNum);
+        selectedDashboardMonths.add(m);
       }
       renderDashboard();
     }
 
     function selectAllDashboardMonths() {
-      selectedDashboardMonths = new Set(THAI_MONTHS_FY.map(m => m.num));
-      const fySelect = document.getElementById('kpi-fy-filter');
-      if (fySelect) fySelect.value = 'ALL';
+      FY_MONTHS_ORDER.forEach(item => selectedDashboardMonths.add(item.m));
       renderDashboard();
     }
 
@@ -3216,755 +3116,498 @@ function doPost(e) {
       renderDashboard();
     }
 
-    function renderDashboardMonthControls() {
-      const container = document.getElementById('kpi-month-selector');
-      const fySelect = document.getElementById('kpi-fy-filter');
-      if (!container) return;
-
-      if (!dashboardMonthInitialized) {
-        selectedDashboardMonths = new Set(THAI_MONTHS_FY.map(m => m.num));
-        dashboardMonthInitialized = true;
-      }
-
-      if (fySelect) {
-        const prevFy = fySelect.value || 'ALL';
-        const fySet = new Set();
-        records.forEach(r => {
-          const ym = parseRecordYearMonth(r.date);
-          if (ym && ym.fiscalYearBE) fySet.add(ym.fiscalYearBE);
-        });
-        if (fySet.size === 0) fySet.add(2570);
-        const sortedFys = Array.from(fySet).sort((a, b) => b - a);
-        fySelect.innerHTML = `<option value="ALL">ทุกปีงบประมาณ</option>` +
-          sortedFys.map(fy => `<option value="${fy}">ปีงบประมาณ ${fy}</option>`).join('');
-        if (prevFy === 'ALL' || sortedFys.includes(Number(prevFy))) {
-          fySelect.value = prevFy;
-        }
-      }
-
-      const selectedFy = fySelect ? fySelect.value : 'ALL';
-
-      container.innerHTML = THAI_MONTHS_FY.map(m => {
-        const isChecked = selectedDashboardMonths.has(m.num);
-        const countInMonth = records.filter(r => {
-          const ym = parseRecordYearMonth(r.date);
-          if (!ym) return false;
-          if (selectedFy !== 'ALL' && String(ym.fiscalYearBE) !== String(selectedFy)) return false;
-          return ym.month === m.num;
-        }).length;
-
-        return `
-          <button type="button" onclick="toggleDashboardMonth(${m.num})"
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition cursor-pointer ${
-                    isChecked
-                      ? 'bg-medical-600 border-medical-600 text-white shadow-xs'
-                      : 'bg-white border-slate-300 text-slate-600 hover:border-medical-400 hover:text-medical-700'
-                  }">
-            <span>${m.short}</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] ${isChecked ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">
-              ${countInMonth}
-            </span>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function getFilteredDashboardRecords() {
-      const fySelect = document.getElementById('kpi-fy-filter');
-      const selectedFy = fySelect ? fySelect.value : 'ALL';
-      const isAllMonths = selectedDashboardMonths.size === THAI_MONTHS_FY.length;
-
-      return records.filter(r => {
-        const ym = parseRecordYearMonth(r.date);
-        if (!ym) {
-          return isAllMonths && selectedFy === 'ALL';
-        }
-        if (selectedFy !== 'ALL' && String(ym.fiscalYearBE) !== String(selectedFy)) {
-          return false;
-        }
-        return selectedDashboardMonths.has(ym.month);
-      });
-    }
-
-    function calcMedian(values) {
-      const nums = values
-        .map(v => Number(v))
-        .filter(n => !isNaN(n) && n > 0)
-        .sort((a, b) => a - b);
-      if (!nums.length) return '-';
-      const mid = Math.floor(nums.length / 2);
-      const med = nums.length % 2 !== 0 ? nums[mid] : (nums[mid - 1] + nums[mid]) / 2;
-      return Number.isInteger(med) ? med : med.toFixed(1);
-    }
-
-    function formatPct(count, total) {
-      if (!total || total <= 0) return '0.0%';
-      return ((count / total) * 100).toFixed(1) + '%';
-    }
-
-    const kpiDrilldownRegistry = {};
-
-    function registerKpiDrilldown(title, matchedList) {
-      const key = 'dd_' + Object.keys(kpiDrilldownRegistry).length;
-      kpiDrilldownRegistry[key] = { title, list: matchedList };
+    function registerDrilldownGroup(key, title, list) {
+      dashboardDrilldownGroups[key] = { title, list };
       return key;
     }
 
-    function openKpiDrilldown(key) {
-      const entry = kpiDrilldownRegistry[key];
-      if (!entry) return;
-      currentModalDrilldown = entry;
+    function openKpiDrilldownModal(key) {
+      const group = dashboardDrilldownGroups[key];
+      if (!group) return;
+      currentModalDrilldown = group;
 
       const modal = document.getElementById('kpi-drilldown-modal');
       const titleEl = document.getElementById('kpi-drilldown-title');
-      const countBadgeEl = document.getElementById('kpi-drilldown-count-badge');
-      const subtitleEl = document.getElementById('kpi-drilldown-subtitle');
+      const countBadge = document.getElementById('kpi-drilldown-count-badge');
+      const subEl = document.getElementById('kpi-drilldown-subtitle');
       const bodyEl = document.getElementById('kpi-drilldown-body');
-      const periodText = document.getElementById('kpi-filter-summary-pill')?.textContent?.trim() || 'ทั้งหมด';
+      if (!modal || !bodyEl) return;
 
-      if (titleEl) titleEl.textContent = entry.title;
-      if (countBadgeEl) countBadgeEl.textContent = `${entry.list.length} ราย`;
-      if (subtitleEl) subtitleEl.textContent = `ช่วงข้อมูลบนแดชบอร์ด: ${periodText}`;
+      if (titleEl) titleEl.textContent = group.title;
+      if (countBadge) countBadge.textContent = `${group.list.length} ราย`;
+      if (subEl) subEl.textContent = document.getElementById('kpi-filter-summary-pill')?.textContent || 'ทั้งหมด';
 
-      if (bodyEl) {
-        if (entry.list.length === 0) {
-          bodyEl.innerHTML = `
-            <div class="py-10 text-center">
-              <div class="w-12 h-12 rounded-2xl bg-slate-200/70 text-slate-400 flex items-center justify-center mx-auto mb-3">
-                <i data-lucide="user-x" class="w-6 h-6"></i>
-              </div>
-              <p class="text-sm font-semibold text-slate-700">ไม่พบรายชื่อผู้ป่วยในรายการนี้</p>
-              <p class="text-xs text-slate-500 font-body mt-1">ลองปรับตัวกรองช่วงเดือนหรือปีงบประมาณด้านบน</p>
-            </div>
-          `;
-        } else {
-          bodyEl.innerHTML = `
-            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
-              <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                  <thead>
-                    <tr class="bg-slate-100 border-b border-slate-200 text-xs font-semibold text-slate-600">
-                      <th class="py-2.5 px-3">วันที่</th>
-                      <th class="py-2.5 px-3">HN / ชื่อ-สกุล</th>
-                      <th class="py-2.5 px-3">อายุ/เพศ</th>
-                      <th class="py-2.5 px-3">พื้นที่</th>
-                      <th class="py-2.5 px-3">การนำส่ง / Diag</th>
-                      <th class="py-2.5 px-3 text-right">ตาราง</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-100 font-body">
-                    ${entry.list.map(rec => {
-                      const tVal = rec.transport || (rec.caseFlag === 'blue' ? 'Refer' : (rec.caseFlag === 'green' ? 'EMS' : ''));
-                      const rowColor = tVal === 'Refer' ? 'text-blue-700' : (tVal === 'EMS' ? 'text-emerald-700' : 'text-slate-800');
-                      const tLabel = tVal === 'Refer'
-                        ? `ส่งจากที่อื่นมารักษาต่อ${rec.fromHospital ? ' (' + escapeHtml(rec.fromHospital) + ')' : ''}`
-                        : (tVal || '-');
-                      return `
-                        <tr class="hover:bg-sky-50/60 transition ${rowColor}">
-                          <td class="py-2.5 px-3 whitespace-nowrap text-xs">${escapeHtml(formatIsoToThaiDate(rec.date) || '-')}</td>
-                          <td class="py-2.5 px-3">
-                            <div class="font-bold">${escapeHtml(rec.name || '-')}</div>
-                            <div class="text-xs opacity-80">HN: ${escapeHtml(rec.hn || '-')}</div>
-                          </td>
-                          <td class="py-2.5 px-3 whitespace-nowrap">${rec.age !== '' && rec.age !== undefined ? escapeHtml(rec.age) + ' ปี' : '-'} (${escapeHtml(rec.gender || '-')})</td>
-                          <td class="py-2.5 px-3 text-xs">${escapeHtml(normalizeAreaName(rec.area) || '-')}</td>
-                          <td class="py-2.5 px-3 text-xs">
-                            <div>${tLabel}</div>
-                            <div class="opacity-80">${escapeHtml(rec.typeDiagnosis || '-')}</div>
-                          </td>
-                          <td class="py-2.5 px-3 text-right whitespace-nowrap">
-                            <button type="button" onclick="openSinglePatientInRegistryTable('${escapeHtml(rec.id)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-medical-600 text-medical-700 hover:text-white border border-sky-200 text-xs font-semibold transition cursor-pointer">
-                              <span>ดูในตาราง</span>
-                              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-                            </button>
-                          </td>
-                        </tr>
-                      `;
-                    }).join('')}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          `;
-        }
+      if (!group.list.length) {
+        bodyEl.innerHTML = `<div class="py-10 text-center text-sm text-slate-500">ไม่พบรายชื่อผู้ป่วยในกลุ่มนี้</div>`;
+      } else {
+        bodyEl.innerHTML = `
+          <div class="overflow-x-auto bg-white rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 font-semibold">
+                  <th class="py-2.5 px-3">No.</th>
+                  <th class="py-2.5 px-3">วันที่</th>
+                  <th class="py-2.5 px-3">HN / ชื่อ-สกุล</th>
+                  <th class="py-2.5 px-3">พื้นที่</th>
+                  <th class="py-2.5 px-3">การนำส่ง / FT</th>
+                  <th class="py-2.5 px-3">Diagnosis</th>
+                  <th class="py-2.5 px-3">สถานะ</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                ${group.list.map(r => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-2 px-3 font-semibold">${escapeHtml(r.no)}</td>
+                    <td class="py-2 px-3 whitespace-nowrap">${escapeHtml(formatIsoToThaiDate(r.date))}</td>
+                    <td class="py-2 px-3">
+                      <div class="font-bold text-slate-800">${escapeHtml(r.name)}</div>
+                      <div class="text-slate-500 font-mono">HN: ${escapeHtml(r.hn)}</div>
+                    </td>
+                    <td class="py-2 px-3">${escapeHtml(r.area || '-')}</td>
+                    <td class="py-2 px-3">${escapeHtml(r.transport || '-')} ${r.fastTrack ? `(${escapeHtml(r.fastTrack)})` : ''}</td>
+                    <td class="py-2 px-3">${escapeHtml(r.typeDiagnosis || '-')}</td>
+                    <td class="py-2 px-3 font-semibold ${r.latestStatus === 'Dead' ? 'text-rose-600' : 'text-emerald-600'}">${escapeHtml(r.latestStatus || 'alive')}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
       }
 
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
       if (window.lucide) lucide.createIcons();
     }
 
     function closeKpiDrilldownModal() {
       const modal = document.getElementById('kpi-drilldown-modal');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-    }
-
-    function resetTableFilterInputsOnly() {
-      const searchEl = document.getElementById('filter-search');
-      const monthEl = document.getElementById('filter-month');
-      const areaEl = document.getElementById('filter-area');
-      const flagEl = document.getElementById('filter-caseFlag');
-      const imcEl = document.getElementById('filter-imc');
-      const statusEl = document.getElementById('filter-status');
-      if (searchEl) searchEl.value = '';
-      if (monthEl) monthEl.value = '';
-      if (areaEl) areaEl.value = '';
-      if (flagEl) flagEl.value = '';
-      if (imcEl) imcEl.value = '';
-      if (statusEl) statusEl.value = '';
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     function openDrilldownInRegistryTable() {
       if (!currentModalDrilldown) return;
-      const { title, list } = currentModalDrilldown;
-      closeKpiDrilldownModal();
-      resetTableFilterInputsOnly();
       activeTableDrilldown = {
-        title: `${title} (${list.length} ราย)`,
-        ids: new Set(list.map(r => String(r.id)))
+        title: currentModalDrilldown.title,
+        ids: new Set(currentModalDrilldown.list.map(r => r.id))
       };
-      requestTabWithPasscode('table');
-    }
-
-    function openSinglePatientInRegistryTable(recId) {
-      const rec = records.find(r => String(r.id) === String(recId));
       closeKpiDrilldownModal();
-      resetTableFilterInputsOnly();
-      activeTableDrilldown = rec
-        ? { title: `${rec.name || rec.hn || 'ผู้ป่วยที่เลือก'}`, ids: new Set([String(rec.id)]) }
-        : null;
-      requestTabWithPasscode('table');
+      switchTab('table');
     }
 
-    function clearTableDrilldownFilter() {
-      activeTableDrilldown = null;
-      renderTable();
-    }
-
-    function renderBarRow(label, countOrList, total, barColor = 'bg-medical-600', drilldownTitle = '') {
-      const isList = Array.isArray(countOrList);
-      const count = isList ? countOrList.length : Number(countOrList || 0);
-      const pct = total > 0 ? Math.min(100, (count / total) * 100) : 0;
-      const ddKey = isList ? registerKpiDrilldown(drilldownTitle || label, countOrList) : '';
-      const clickAttr = ddKey ? `onclick="openKpiDrilldown('${ddKey}')" role="button" tabindex="0" title="คลิกเพื่อดูรายชื่อผู้ป่วย (${count} ราย)"` : '';
-      const interactiveClass = ddKey ? 'group cursor-pointer rounded-lg px-2 py-0.5 -mx-2 hover:bg-slate-50 transition' : '';
-      const countColorClass = ddKey ? 'text-medical-700 group-hover:underline' : 'text-slate-900';
-
-      return `
-        <div ${clickAttr} class="${interactiveClass}">
-          <div class="flex items-center justify-between text-xs sm:text-[13px] leading-tight mb-0.5 gap-2">
-            <span class="font-medium text-slate-800 group-hover:text-medical-900 truncate">${escapeHtml(label)}</span>
-            <span class="font-bold ${countColorClass} whitespace-nowrap inline-flex items-center gap-0.5">
-              <span>${count} ราย</span>
-              <span class="text-slate-600 font-medium">(${formatPct(count, total)})</span>
-              ${ddKey ? '<i data-lucide="chevron-right" class="w-3 h-3 text-slate-400 group-hover:text-medical-600"></i>' : ''}
-            </span>
+    function renderProgressBarList(containerId, items, totalBase, barColorClass, prefixKey) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = items.map((item, idx) => {
+        const count = item.list.length;
+        const pct = totalBase > 0 ? ((count / totalBase) * 100).toFixed(1) : '0.0';
+        const barWidth = totalBase > 0 ? Math.min(100, (count / totalBase) * 100) : 0;
+        const key = registerDrilldownGroup(`${prefixKey}-${idx}`, item.title || item.label, item.list);
+        return `
+          <div onclick="openKpiDrilldownModal('${key}')" class="group cursor-pointer rounded-lg px-1.5 py-1 -mx-1.5 hover:bg-slate-50 transition">
+            <div class="flex items-center justify-between gap-2 text-xs mb-0.5 leading-tight">
+              <span class="font-medium text-slate-700 truncate">${escapeHtml(item.label)}</span>
+              <span class="inline-flex items-center gap-1 shrink-0 font-semibold text-medical-700">
+                <span>${count} ราย</span>
+                <span class="text-slate-500 font-normal">(${pct}%)</span>
+                <i data-lucide="chevron-right" class="w-3 h-3 text-slate-400 group-hover:translate-x-0.5 transition-transform"></i>
+              </span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full rounded-full ${item.color || barColorClass}" style="width: ${barWidth}%"></div>
+            </div>
           </div>
-          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-            <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
-          </div>
-        </div>
-      `;
+        `;
+      }).join('');
     }
 
     function renderDashboard() {
-      Object.keys(kpiDrilldownRegistry).forEach(k => delete kpiDrilldownRegistry[k]);
-      renderDashboardMonthControls();
-      const filteredRecords = getFilteredDashboardRecords();
+      dashboardDrilldownGroups = {};
 
-      const summaryPill = document.getElementById('kpi-filter-summary-pill');
+      // Populate Fiscal Year selector
       const fySelect = document.getElementById('kpi-fy-filter');
+      const currentFyVal = fySelect ? fySelect.value : 'ALL';
+      const fySet = new Set([2570]);
+      records.forEach(r => {
+        const fy = getFiscalYearBE(r.date);
+        if (fy) fySet.add(fy);
+      });
+      const sortedFys = Array.from(fySet).sort((a, b) => b - a);
+      if (fySelect) {
+        fySelect.innerHTML = `<option value="ALL">ทุกปีงบประมาณ</option>` +
+          sortedFys.map(fy => `<option value="${fy}" ${String(fy) === currentFyVal ? 'selected' : ''}>ปีงบประมาณ ${fy}</option>`).join('');
+      }
       const selectedFy = fySelect ? fySelect.value : 'ALL';
-      const fyLabel = selectedFy === 'ALL' ? '' : `ปีงบ ${selectedFy}`;
 
-      let monthSummaryText = '';
-      if (selectedDashboardMonths.size === 0) {
-        monthSummaryText = 'ยังไม่เลือกเดือน';
-      } else if (selectedDashboardMonths.size === THAI_MONTHS_FY.length) {
-        monthSummaryText = 'ทุกเดือน (12 เดือน)';
-      } else {
-        monthSummaryText = THAI_MONTHS_FY
-          .filter(m => selectedDashboardMonths.has(m.num))
-          .map(m => m.short)
-          .join(', ');
-      }
-
-      const fullSummary = [fyLabel, monthSummaryText].filter(Boolean).join(' • ');
-      if (summaryPill) {
-        summaryPill.textContent = fullSummary;
-      }
-
-      const total = filteredRecords.length;
-      const isIncomingTransferRec = (r) => r.transport === 'Refer' || (!r.transport && r.caseFlag === 'blue');
-      const emsRecords = filteredRecords.filter(r => r.transport === 'EMS' || (!r.transport && r.caseFlag === 'green'));
-      const wiRecords = filteredRecords.filter(r => r.transport === 'WI');
-      const referTransferRecords = filteredRecords.filter(isIncomingTransferRec);
-      const emsCount = emsRecords.length;
-      const wiCount = wiRecords.length;
-      const referCount = referTransferRecords.length;
-
-      // ตัดกลุ่ม "ส่งจากที่อื่นมารักษาต่อ" ออกจากการคำนวณตัวชี้วัด Fast Track, Onset, Refer ปลายทาง และ ETT
-      const eligibleFtRecords = filteredRecords.filter(r => !isIncomingTransferRec(r));
-      const eligibleTotal = eligibleFtRecords.length;
-
-      const ftYesRecords = eligibleFtRecords.filter(r => r.fastTrack === 'Yes');
-      const ftNonRecords = eligibleFtRecords.filter(r => r.fastTrack === 'non');
-      const onsetUnder3Records = eligibleFtRecords.filter(r => r.onsetUnder3Hr);
-      const onsetValidRecords = eligibleFtRecords.filter(r => !isNaN(Number(r.onsetToDoor)) && Number(r.onsetToDoor) > 0);
-      const referTimeValidRecords = eligibleFtRecords.filter(r => !isNaN(Number(r.doorToRefer)) && Number(r.doorToRefer) > 0);
-
-      const ftYes = ftYesRecords.length;
-      const ftNon = ftNonRecords.length;
-      const onsetUnder3 = onsetUnder3Records.length;
-      const medianOnsetVal = calcMedian(eligibleFtRecords.map(r => r.onsetToDoor));
-      const medianReferVal = calcMedian(eligibleFtRecords.map(r => r.doorToRefer));
-
-      const ddAllKey = registerKpiDrilldown('ผู้ป่วยทั้งหมดในทะเบียน (ตามช่วงที่เลือก)', filteredRecords);
-      const ddFtYesKey = registerKpiDrilldown('Stroke Fast Track (Yes)', ftYesRecords);
-      const ddFtNonKey = registerKpiDrilldown('ไม่เข้า Fast Track (non)', ftNonRecords);
-      const ddOnsetValidKey = registerKpiDrilldown('ผู้ป่วยที่มีข้อมูลเวลา Onset-to-Door', onsetValidRecords);
-      const ddReferValidKey = registerKpiDrilldown('ผู้ป่วยที่มีข้อมูลเวลา Door-to-Refer', referTimeValidRecords);
-      const ddOnset3Key = registerKpiDrilldown('Onset < 3 hr (<180 นาที)', onsetUnder3Records);
-      const ddEmsKey = registerKpiDrilldown('การนำส่งผู้ป่วย: EMS', emsRecords);
-      const ddWiKey = registerKpiDrilldown('การนำส่งผู้ป่วย: WI', wiRecords);
-      const ddReferTransferKey = registerKpiDrilldown('ส่งจากที่อื่นมารักษาต่อ', referTransferRecords);
-
-      const totalEl = document.getElementById('kpi-total');
-      totalEl.textContent = total;
-      totalEl.className = 'text-4xl font-bold text-slate-900 hover:text-medical-700 leading-none cursor-pointer transition';
-      totalEl.title = 'คลิกเพื่อดูรายชื่อผู้ป่วยทั้งหมด';
-      totalEl.onclick = () => openKpiDrilldown(ddAllKey);
-
-      const topTransportEl = document.getElementById('kpi-top-transport-cards');
-      if (topTransportEl) {
-        topTransportEl.innerHTML = `
-          <div onclick="openKpiDrilldown('${ddFtYesKey}')" title="คลิกเพื่อดูรายชื่อผู้ป่วย" class="px-1.5 py-2 rounded-xl bg-emerald-50/90 hover:bg-emerald-100/80 border border-emerald-200 text-center flex flex-col justify-between min-w-0 cursor-pointer transition">
-            <div class="text-[9.5px] font-bold text-emerald-700 leading-none uppercase tracking-tighter whitespace-nowrap">STROKE FAST TRACK</div>
-            <div class="text-2xl font-bold text-emerald-800 leading-none mt-1">${ftYes}</div>
-            <div class="text-[11px] font-semibold text-emerald-700 leading-none mt-0.5">(${formatPct(ftYes, eligibleTotal)})</div>
-          </div>
-          <div onclick="openKpiDrilldown('${ddOnsetValidKey}')" title="คลิกเพื่อดูรายชื่อผู้ป่วย" class="px-1.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-center flex flex-col justify-between min-w-0 cursor-pointer transition">
-            <div class="text-[9.5px] font-bold text-slate-700 leading-none uppercase tracking-tighter whitespace-nowrap">ONSET-TO-DOOR</div>
-            <div class="text-2xl font-bold text-slate-900 leading-none mt-1">${medianOnsetVal}</div>
-            <div class="text-[11px] font-semibold text-slate-600 leading-none mt-0.5">นาที</div>
-          </div>
-          <div onclick="openKpiDrilldown('${ddReferValidKey}')" title="คลิกเพื่อดูรายชื่อผู้ป่วย" class="px-1.5 py-2 rounded-xl bg-blue-50/90 hover:bg-blue-100/80 border border-blue-200 text-center flex flex-col justify-between min-w-0 cursor-pointer transition">
-            <div class="text-[9.5px] font-bold text-blue-700 leading-none uppercase tracking-tighter whitespace-nowrap">DOOR-TO-REFER</div>
-            <div class="text-2xl font-bold text-blue-700 leading-none mt-1">${medianReferVal}</div>
-            <div class="text-[11px] font-semibold text-blue-600 leading-none mt-0.5">นาที</div>
-          </div>
-        `;
-      }
-
-      // กราฟแนวโน้มจำนวนผู้ป่วยรายเดือน (เรียงตามปีงบประมาณ ต.ค. - ก.ย.)
-      const fyRecordsForTrend = records.filter(r => {
-        if (selectedFy === 'ALL') return true;
-        const ym = parseRecordYearMonth(r.date);
-        return ym && String(ym.fiscalYearBE) === String(selectedFy);
-      });
-
-      const monthlyCounts = THAI_MONTHS_FY.map(m => {
-        const isSelected = selectedDashboardMonths.has(m.num);
-        const cnt = isSelected
-          ? fyRecordsForTrend.filter(r => {
-              const ym = parseRecordYearMonth(r.date);
-              return ym && ym.month === m.num;
-            }).length
-          : 0;
-        return { ...m, count: cnt, isSelected };
-      });
-
-      const maxMonthObj = monthlyCounts.reduce(
-        (best, cur) => (cur.count > best.count ? cur : best),
-        monthlyCounts[0] || { short: '-', count: 0 }
-      );
-      const peakBadgeEl = document.getElementById('kpi-peak-month-badge');
-      if (peakBadgeEl) {
-        peakBadgeEl.textContent = maxMonthObj && maxMonthObj.count > 0
-          ? `สูงสุด: ${maxMonthObj.short} (${maxMonthObj.count} ราย)`
-          : 'สูงสุด: ไม่มีข้อมูล (0 ราย)';
-      }
-
-      const trendChartEl = document.getElementById('kpi-monthly-trend-chart');
-      if (trendChartEl) {
-        const svgW = 680;
-        const svgH = 148;
-        const padL = 28;
-        const padR = 28;
-        const padT = 26;
-        const padB = 26;
-        const plotW = svgW - padL - padR;
-        const plotH = svgH - padT - padB;
-        const maxVal = Math.max(2, ...monthlyCounts.map(m => m.count));
-
-        const pts = monthlyCounts.map((m, idx) => {
-          const x = padL + (plotW * idx) / (monthlyCounts.length - 1);
-          const y = padT + plotH - (m.count / maxVal) * plotH;
-          return { ...m, x, y };
-        });
-
-        const linePoints = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-        const areaPath = `M ${pts[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} ` +
-          pts.map(p => `L ${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ') +
-          ` L ${pts[pts.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
-
-        const gridLines = [0, 0.5, 1].map(ratio => {
-          const gy = (padT + plotH * ratio).toFixed(1);
-          return `<line x1="${padL}" y1="${gy}" x2="${svgW - padR}" y2="${gy}" stroke="#e2e8f0" stroke-dasharray="3 3" stroke-width="1" />`;
-        }).join('');
-
-        const nodesSvg = pts.map(p => {
-          const active = p.count > 0;
-          const dotFill = active ? '#0284c7' : '#cbd5e1';
-          const textFill = active ? '#0369a1' : '#94a3b8';
-          const labelFill = p.isSelected ? '#334155' : '#cbd5e1';
+      // Render Month chips
+      const monthSelectorEl = document.getElementById('kpi-month-selector');
+      if (monthSelectorEl) {
+        monthSelectorEl.innerHTML = FY_MONTHS_ORDER.map(item => {
+          const active = selectedDashboardMonths.has(item.m);
           return `
-            <g>
-              <text x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="${active ? '700' : '500'}" fill="${textFill}">${p.count}</text>
-              <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${active ? '4.5' : '3.5'}" fill="${dotFill}" stroke="#ffffff" stroke-width="1.5" />
-              <text x="${p.x.toFixed(1)}" y="${(svgH - 5).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="${active ? '600' : '500'}" fill="${labelFill}">${p.short}</text>
-            </g>
-          `;
-        }).join('');
-
-        trendChartEl.innerHTML = `
-          <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full min-w-[540px] h-36 select-none overflow-visible">
-            <defs>
-              <linearGradient id="strokeMonthlyAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#0284c7" stop-opacity="0.24" />
-                <stop offset="100%" stop-color="#0284c7" stop-opacity="0.01" />
-              </linearGradient>
-            </defs>
-            ${gridLines}
-            <path d="${areaPath}" fill="url(#strokeMonthlyAreaGrad)" />
-            <polyline fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${linePoints}" />
-            ${nodesSvg}
-          </svg>
-        `;
-      }
-
-      const trendBoxesEl = document.getElementById('kpi-monthly-trend-boxes');
-      if (trendBoxesEl) {
-        trendBoxesEl.innerHTML = monthlyCounts.map(m => {
-          const hasData = m.count > 0;
-          return `
-            <button type="button" onclick="toggleDashboardMonth(${m.num})" title="คลิกเพื่อเปิด/ปิดเดือน ${m.full}"
-              class="py-1 px-1.5 rounded-lg border text-center transition cursor-pointer ${
-                !m.isSelected
-                  ? 'bg-slate-50/40 border-slate-100 opacity-50'
-                  : hasData
-                    ? 'bg-sky-50/70 border-sky-300 shadow-2xs'
-                    : 'bg-slate-50/80 border-slate-200/80 hover:border-slate-300'
-              }">
-              <div class="text-[11px] font-semibold leading-tight ${hasData ? 'text-sky-700' : 'text-slate-600'}">${m.short}</div>
-              <div class="text-sm font-bold leading-tight ${hasData ? 'text-slate-900' : 'text-slate-600'}">${m.count}</div>
+            <button type="button" onclick="toggleDashboardMonth(${item.m})" class="px-2.5 py-1 rounded-lg text-xs font-medium border transition cursor-pointer ${active ? 'bg-medical-600 text-white border-medical-600 shadow-2xs' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">
+              ${item.short}
             </button>
           `;
         }).join('');
       }
 
-      // ช่องทางการนำส่งผู้ป่วย (EMS / WI / Refer)
-      const transportListEl = document.getElementById('kpi-transport-list');
-      if (transportListEl) {
-        transportListEl.innerHTML = `
-          <div onclick="openKpiDrilldown('${ddEmsKey}')" title="คลิกเพื่อดูรายชื่อผู้ป่วย" class="p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 text-center flex flex-col justify-between cursor-pointer transition">
-            <div class="min-h-[1.6rem] flex items-center justify-center text-xs font-bold text-emerald-700 leading-tight">EMS</div>
-            <div>
-              <div class="text-xl font-bold text-emerald-900 leading-none mt-0.5">${emsCount}</div>
-              <div class="text-xs text-emerald-700 font-semibold leading-none mt-1">${formatPct(emsCount, total)}</div>
-            </div>
-          </div>
-          <div onclick="openKpiDrilldown('${ddWiKey}')" title="คลิกเพื่อดูรายชื่อผู้ป่วย" class="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-center flex flex-col justify-between cursor-pointer transition">
-            <div class="min-h-[1.6rem] flex items-center justify-center text-xs font-bold text-slate-700 leading-tight">WI</div>
-            <div>
-              <div class="text-xl font-bold text-slate-900 leading-none mt-0.5">${wiCount}</div>
-              <div class="text-xs text-slate-700 font-semibold leading-none mt-1">${formatPct(wiCount, total)}</div>
-            </div>
-          </div>
-          <div onclick="openKpiDrilldown('${ddReferTransferKey}')" title="คลิกเพื่อดูรายชื่อผู้ป่วย" class="p-2 rounded-xl bg-blue-50 hover:bg-blue-100/80 border border-blue-200 text-center flex flex-col justify-between cursor-pointer transition">
-            <div class="min-h-[1.6rem] flex items-center justify-center text-[11px] font-bold text-blue-700 leading-tight">ส่งจากที่อื่นมารักษาต่อ</div>
-            <div>
-              <div class="text-xl font-bold text-blue-900 leading-none mt-0.5">${referCount}</div>
-              <div class="text-xs text-blue-700 font-semibold leading-none mt-1">${formatPct(referCount, total)}</div>
-            </div>
-          </div>
-        `;
+      // Filter records by FY (before month filter for monthly trend)
+      const fyRecords = records.filter(r => {
+        if (selectedFy === 'ALL') return true;
+        return String(getFiscalYearBE(r.date)) === selectedFy;
+      });
+
+      // Filter records by selected months
+      const filtered = fyRecords.filter(r => {
+        if (selectedDashboardMonths.size === 0) return true;
+        const m = String(r.date || '').match(/^(\d{4})-(\d{1,2})-/);
+        const monthNum = m ? parseInt(m[2], 10) : null;
+        return monthNum !== null && selectedDashboardMonths.has(monthNum);
+      });
+
+      // Update summary pill
+      const summaryPill = document.getElementById('kpi-filter-summary-pill');
+      if (summaryPill) {
+        const fyLabel = selectedFy === 'ALL' ? 'ทุกปีงบประมาณ' : `ปีงบ ${selectedFy}`;
+        const mLabel = selectedDashboardMonths.size === 0
+          ? 'ทุกเดือน'
+          : FY_MONTHS_ORDER.filter(x => selectedDashboardMonths.has(x.m)).map(x => x.short).join(', ');
+        summaryPill.textContent = `${fyLabel} • ${mLabel} (${filtered.length} ราย)`;
       }
 
-      // แยกตาม รพ.ที่ส่งต่อ (Refer) — คำนวณเฉพาะเคสที่รับรักษาในระบบ (ไม่รวมส่งจากที่อื่นมารักษาต่อ)
-      const referHospTotalEl = document.getElementById('kpi-refer-hosp-total');
-      const referHospListEl = document.getElementById('kpi-refer-hospital-list');
-      if (referHospListEl) {
-        const referRecords = eligibleFtRecords.filter(r => !!(r.referHospital || r.referHospitalOther));
-        const referBase = referRecords.length;
-        if (referHospTotalEl) {
-          referHospTotalEl.textContent = `รวม ${referBase} ราย`;
-        }
-        const referHospItems = [
-          { key: 'รพ.เถิน', label: 'รพ.เถิน' },
-          { key: 'รพ.เกาะคา', label: 'รพ.เกาะคา' },
-          { key: 'รพ.ลำปาง', label: 'รพ.ลำปาง' },
-          { key: 'อื่นๆ', label: 'อื่นๆ' }
+      const total = filtered.length;
+      const totalEl = document.getElementById('kpi-total');
+      if (totalEl) totalEl.textContent = String(total);
+
+      // ฟังก์ชันคำนวณค่ามัธยฐาน (Median) จากอาร์เรย์ของตัวเลข
+      const calcMedian = (nums) => {
+        if (!nums.length) return null;
+        const sorted = nums.slice().sort((a, b) => a - b);
+        const mid = Math.floor(sorted.length / 2);
+        const med = sorted.length % 2 !== 0
+          ? sorted[mid]
+          : (sorted[mid - 1] + sorted[mid]) / 2;
+        return Number.isInteger(med) ? med : Number(med.toFixed(1));
+      };
+
+      // Top Fast Track & Time KPI cards (เฉพาะเคสที่รับบริการที่ รพ.สบปราบ คือไม่ใช่ Refer ส่งมารักษาต่อ)
+      const localCases = filtered.filter(r => r.transport !== 'Refer');
+      const ftYesList = localCases.filter(r => r.fastTrack === 'Yes');
+
+      const onsetValidList = localCases.filter(r => r.onsetToDoor !== '' && r.onsetToDoor !== null && r.onsetToDoor !== undefined && !isNaN(Number(r.onsetToDoor)));
+      const onsetMedian = calcMedian(onsetValidList.map(r => Number(r.onsetToDoor)));
+
+      const referValidList = localCases.filter(r => r.doorToRefer !== '' && r.doorToRefer !== null && r.doorToRefer !== undefined && !isNaN(Number(r.doorToRefer)));
+      const referMedian = calcMedian(referValidList.map(r => Number(r.doorToRefer)));
+
+      const topCardsEl = document.getElementById('kpi-top-transport-cards');
+      if (topCardsEl) {
+        const ftPct = total > 0 ? ((ftYesList.length / total) * 100).toFixed(1) : '0.0';
+        const topCards = [
+          {
+            header: 'STROKE FAST TRACK',
+            value: String(ftYesList.length),
+            sub: `(${ftPct}%)`,
+            title: 'ผู้ป่วยเข้าเกณฑ์ Stroke Fast Track (Yes)',
+            list: ftYesList,
+            cardCls: 'bg-emerald-50/70 border-emerald-200',
+            headerCls: 'text-emerald-800',
+            valCls: 'text-emerald-900',
+            subCls: 'text-emerald-700 font-semibold'
+          },
+          {
+            header: 'ONSET-TO-DOOR',
+            value: onsetMedian !== null ? String(onsetMedian) : '-',
+            sub: 'นาที',
+            title: `ระยะเวลา Onset-to-Door (ค่า Median จาก ${onsetValidList.length} ราย)`,
+            list: onsetValidList,
+            cardCls: 'bg-slate-50 border-slate-200',
+            headerCls: 'text-slate-700',
+            valCls: 'text-slate-900',
+            subCls: 'text-slate-600 font-medium'
+          },
+          {
+            header: 'DOOR-TO-REFER',
+            value: referMedian !== null ? String(referMedian) : '-',
+            sub: 'นาที',
+            title: `ระยะเวลา Door-to-Refer (ค่า Median จาก ${referValidList.length} ราย)`,
+            list: referValidList,
+            cardCls: 'bg-blue-50/60 border-blue-200',
+            headerCls: 'text-blue-800',
+            valCls: 'text-blue-700',
+            subCls: 'text-blue-700 font-medium'
+          }
         ];
-        referHospListEl.innerHTML = referHospItems
-          .map(item => {
-            const matched = referRecords.filter(r => {
-              const h = (r.referHospital || '').trim();
-              if (item.key === 'อื่นๆ') {
-                return h === 'อื่นๆ' || (!h && (r.referHospitalOther || '').trim() !== '');
-              }
-              return h === item.key;
-            });
-            return renderBarRow(item.label, matched, referBase || eligibleTotal, 'bg-blue-600', `รพ.ที่ส่งต่อ (Refer): ${item.label}`);
-          })
-          .join('');
-      }
-      // Onset < 3 hr & เหตุผลที่ไม่เข้า Fast Track (ฐานคำนวณเฉพาะเคส EMS/WI ไม่รวมส่งจากที่อื่นมารักษาต่อ)
-      const reasons = [
-        { key: 'time', label: 'non เหตุผล: time' },
-        { key: 'nihss', label: 'non เหตุผล: nihss' },
-        { key: 'trauma', label: 'non เหตุผล: trauma' }
-      ];
-      document.getElementById('kpi-ft-detail-list').innerHTML = `
-        <div class="text-[11px] text-slate-500 font-medium leading-tight">
-          ฐานคำนวณ ${eligibleTotal} ราย (ไม่รวมส่งจากที่อื่นมารักษาต่อ ${referCount} ราย)
-        </div>
-        <div class="grid grid-cols-2 gap-2 pb-1">
-          <div onclick="openKpiDrilldown('${ddFtYesKey}')" title="คลิกเพื่อดูรายชื่อผู้ป่วย" class="p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 text-center cursor-pointer transition">
-            <div class="text-[11px] font-bold text-emerald-700 leading-tight">Stroke Fast Track (Yes)</div>
-            <div class="text-lg font-bold text-emerald-900 leading-none mt-0.5">${ftYes} ราย</div>
-            <div class="text-xs text-emerald-700 font-semibold leading-none mt-0.5">(${formatPct(ftYes, eligibleTotal)})</div>
-          </div>
-          <div onclick="openKpiDrilldown('${ddFtNonKey}')" title="คลิกเพื่อดูรายชื่อผู้ป่วย" class="p-2 rounded-xl bg-amber-50 hover:bg-amber-100/80 border border-amber-200 text-center cursor-pointer transition">
-            <div class="text-[11px] font-bold text-amber-700 leading-tight">ไม่เข้า Fast Track (non)</div>
-            <div class="text-lg font-bold text-amber-900 leading-none mt-0.5">${ftNon} ราย</div>
-            <div class="text-xs text-amber-700 font-semibold leading-none mt-0.5">(${formatPct(ftNon, eligibleTotal)})</div>
-          </div>
-        </div>
-        <div onclick="openKpiDrilldown('${ddOnset3Key}')" title="คลิกเพื่อดูรายชื่อผู้ป่วย" class="flex items-center justify-between py-1 px-2.5 rounded-lg bg-sky-50/80 hover:bg-sky-100 border border-sky-100 leading-tight cursor-pointer transition">
-          <span class="text-xs sm:text-[13px] font-semibold text-sky-900">Onset &lt; 3 hr (&lt;180 นาที)</span>
-          <span class="text-xs sm:text-[13px] font-bold text-sky-800 hover:underline">${onsetUnder3} ราย (${formatPct(onsetUnder3, eligibleTotal)})</span>
-        </div>
-        ${reasons.map(rs => {
-          const matched = eligibleFtRecords.filter(r => r.fastTrack === 'non' && r.nonReason === rs.key);
-          return renderBarRow(rs.label, matched, eligibleTotal, 'bg-amber-500');
-        }).join('')}
-      `;
-
-      // ETT (ใส่ท่อช่วยหายใจ) — คำนวณเฉพาะเคส EMS/WI ไม่รวมส่งจากที่อื่นมารักษาต่อ
-      const ettYesRecords = eligibleFtRecords.filter(r => r.ett === 'ใส่');
-      const ettNoRecords = eligibleFtRecords.filter(r => r.ett === 'ไม่ใส่');
-      const ddEttYesKey = registerKpiDrilldown('การใส่ท่อช่วยหายใจ: ใส่ ETT', ettYesRecords);
-      const ddEttNoKey = registerKpiDrilldown('การใส่ท่อช่วยหายใจ: ไม่ใส่ ETT', ettNoRecords);
-      document.getElementById('kpi-ett-list').innerHTML = `
-        <div onclick="openKpiDrilldown('${ddEttYesKey}')" title="คลิกเพื่อดูรายชื่อผู้ป่วย" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100/80 border border-rose-200 text-center cursor-pointer transition">
-          <div class="text-xs font-bold text-rose-700 leading-none">ใส่ ETT</div>
-          <div class="text-xl font-bold text-rose-900 leading-none mt-1">${ettYesRecords.length}</div>
-          <div class="text-xs text-rose-700 font-semibold leading-none mt-0.5">${formatPct(ettYesRecords.length, eligibleTotal)}</div>
-        </div>
-        <div onclick="openKpiDrilldown('${ddEttNoKey}')" title="คลิกเพื่อดูรายชื่อผู้ป่วย" class="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-center cursor-pointer transition">
-          <div class="text-xs font-bold text-slate-700 leading-none">ไม่ใส่ ETT</div>
-          <div class="text-xl font-bold text-slate-900 leading-none mt-1">${ettNoRecords.length}</div>
-          <div class="text-xs text-slate-700 font-semibold leading-none mt-0.5">${formatPct(ettNoRecords.length, eligibleTotal)}</div>
-        </div>
-      `;
-
-      // แยกตามพื้นที่สถานบริการ (รพ.สต.)
-      const areaListEl = document.getElementById('kpi-area-list');
-      if (areaListEl) {
-        const areas = [
-          'สบปราบ',
-          'จัวเหนือ',
-          'ปงกา',
-          'นายาง(หมู่ 4 5 6 7 9 10)',
-          'บ้านไร่(หมู่ 1 2 3 8)',
-          'นอกเขต'
-        ];
-        areaListEl.innerHTML = areas
-          .map(ar => {
-            const matched = filteredRecords.filter(r => normalizeAreaName(r.area) === ar);
-            return renderBarRow(ar, matched, total, 'bg-medical-600', `พื้นที่สถานบริการ: ${ar}`);
-          })
-          .join('');
-      }
-
-      // แยกตามเพศ
-      const genderListEl = document.getElementById('kpi-gender-list');
-      if (genderListEl) {
-        const maleRecords = filteredRecords.filter(r => r.gender === 'ชาย');
-        const femaleRecords = filteredRecords.filter(r => r.gender === 'หญิง');
-        const ddMaleKey = registerKpiDrilldown('เพศ: ชาย', maleRecords);
-        const ddFemaleKey = registerKpiDrilldown('เพศ: หญิง', femaleRecords);
-        genderListEl.innerHTML = `
-          <div onclick="openKpiDrilldown('${ddMaleKey}')" title="คลิกเพื่อดูรายชื่อผู้ป่วย" class="p-2 rounded-xl bg-sky-50 hover:bg-sky-100/80 border border-sky-200 text-center cursor-pointer transition">
-            <div class="text-xs font-bold text-sky-700 leading-none">ชาย</div>
-            <div class="text-xl font-bold text-sky-900 leading-none mt-1">${maleRecords.length}</div>
-            <div class="text-xs text-sky-700 font-semibold leading-none mt-0.5">${formatPct(maleRecords.length, total)}</div>
-          </div>
-          <div onclick="openKpiDrilldown('${ddFemaleKey}')" title="คลิกเพื่อดูรายชื่อผู้ป่วย" class="p-2 rounded-xl bg-pink-50 hover:bg-pink-100/80 border border-pink-200 text-center cursor-pointer transition">
-            <div class="text-xs font-bold text-pink-700 leading-none">หญิง</div>
-            <div class="text-xl font-bold text-pink-900 leading-none mt-1">${femaleRecords.length}</div>
-            <div class="text-xs text-pink-700 font-semibold leading-none mt-0.5">${formatPct(femaleRecords.length, total)}</div>
-          </div>
-        `;
-      }
-
-      // ช่วงอายุ
-      const ageGroups = ['<50', '50-59', '60-69', '70-79', '≥80'];
-      document.getElementById('kpi-age-list').innerHTML = ageGroups
-        .map(ag => {
-          const matched = filteredRecords.filter(r => r.ageGroup === ag);
-          const ddAgeKey = registerKpiDrilldown(`ช่วงอายุ ${ag} ปี`, matched);
+        topCardsEl.innerHTML = topCards.map((c, idx) => {
+          const key = registerDrilldownGroup(`top-kpi-${idx}`, c.title, c.list);
           return `
-            <div onclick="openKpiDrilldown('${ddAgeKey}')" title="คลิกเพื่อดูรายชื่อผู้ป่วย" class="flex items-center justify-between py-1 px-2 -mx-2 rounded-lg hover:bg-slate-50 border-b border-slate-50 last:border-0 leading-tight cursor-pointer transition">
-              <span class="text-xs sm:text-[13px] font-medium text-slate-800">ช่วงอายุ ${escapeHtml(ag)} ปี</span>
-              <span class="px-2 py-0.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold leading-none">${matched.length} ราย (${formatPct(matched.length, total)})</span>
+            <div onclick="openKpiDrilldownModal('${key}')" class="p-2.5 rounded-xl border ${c.cardCls} text-center cursor-pointer hover:shadow-xs transition flex flex-col items-center justify-center">
+              <div class="text-[9.5px] font-bold tracking-tight ${c.headerCls} whitespace-nowrap">${c.header}</div>
+              <div class="text-xl sm:text-2xl font-extrabold my-0.5 leading-none ${c.valCls}">${c.value}</div>
+              <div class="text-[11px] leading-tight ${c.subCls}">${c.sub}</div>
             </div>
           `;
         }).join('');
+      }
+
+      // Monthly Trend Chart & Boxes
+      const monthlyCounts = FY_MONTHS_ORDER.map(item => {
+        const list = fyRecords.filter(r => {
+          const m = String(r.date || '').match(/^(\d{4})-(\d{1,2})-/);
+          return m && parseInt(m[2], 10) === item.m;
+        });
+        return { ...item, count: list.length, list };
+      });
+
+      const maxMonthCount = Math.max(1, ...monthlyCounts.map(x => x.count));
+      const peakItem = monthlyCounts.reduce((best, cur) => (cur.count > best.count ? cur : best), { short: '-', count: 0 });
+      const peakBadge = document.getElementById('kpi-peak-month-badge');
+      if (peakBadge) {
+        peakBadge.textContent = peakItem.count > 0 ? `สูงสุด: ${peakItem.short} (${peakItem.count} ราย)` : 'สูงสุด: -';
+      }
+
+      const chartEl = document.getElementById('kpi-monthly-trend-chart');
+      if (chartEl) {
+        const W = 680;
+        const H = 110;
+        const padX = 28;
+        const padTop = 22;
+        const padBottom = 18;
+        const plotW = W - padX * 2;
+        const plotH = H - padTop - padBottom;
+
+        const pts = monthlyCounts.map((d, i) => {
+          const x = padX + (i / (monthlyCounts.length - 1)) * plotW;
+          const y = padTop + plotH - (d.count / maxMonthCount) * plotH;
+          return { x, y, ...d };
+        });
+
+        const polylinePoints = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const areaPoints = `${pts[0].x.toFixed(1)},${(padTop + plotH).toFixed(1)} ${polylinePoints} ${pts[pts.length - 1].x.toFixed(1)},${(padTop + plotH).toFixed(1)}`;
+
+        chartEl.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" class="w-full h-24 overflow-visible">
+            <defs>
+              <linearGradient id="strokeTrendGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0284c7" stop-opacity="0.25" />
+                <stop offset="100%" stop-color="#0284c7" stop-opacity="0.02" />
+              </linearGradient>
+            </defs>
+            <polygon points="${areaPoints}" fill="url(#strokeTrendGrad)" />
+            <polyline fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}" />
+            ${pts.map(p => `
+              <g>
+                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#ffffff" stroke="#0284c7" stroke-width="2.2" />
+                <text x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">${p.count}</text>
+              </g>
+            `).join('')}
+          </svg>
+        `;
+      }
+
+      const boxesEl = document.getElementById('kpi-monthly-trend-boxes');
+      if (boxesEl) {
+        boxesEl.innerHTML = monthlyCounts.map((item) => {
+          const isSelected = selectedDashboardMonths.has(item.m);
+          const boxCls = isSelected
+            ? 'bg-medical-600 text-white border-medical-600 shadow-2xs ring-2 ring-medical-300'
+            : 'bg-slate-50 hover:bg-sky-50 text-slate-800 border-slate-200/80';
+          const labelCls = isSelected ? 'text-sky-100' : 'text-slate-500';
+          const countCls = isSelected ? 'text-white' : 'text-slate-800';
+          return `
+            <button type="button" onclick="toggleDashboardMonth(${item.m})" title="${isSelected ? 'คลิกเพื่อยกเลิกเลือกเดือน' : 'คลิกเพื่อเลือกกรองเดือน'}${escapeHtml(item.full)}" aria-pressed="${isSelected}" class="text-center p-1 rounded-lg border cursor-pointer transition ${boxCls}">
+              <div class="text-[10px] font-medium ${labelCls}">${item.short}</div>
+              <div class="text-xs font-bold ${countCls}">${item.count}</div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // Area List
+      const areas = ['สบปราบ', 'จัวเหนือ', 'ปงกา', 'นายาง(หมู่ 4 5 6 7 9 10)', 'บ้านไร่(หมู่ 1 2 3 8)', 'นอกเขต'];
+      renderProgressBarList('kpi-area-list', areas.map(a => ({
+        label: a,
+        title: `พื้นที่สถานบริการ: ${a}`,
+        list: filtered.filter(r => normalizeAreaName(r.area) === a)
+      })), total, 'bg-medical-600', 'area');
+
+      // Scheme List
+      const schemeEl = document.getElementById('kpi-scheme-list');
+      if (schemeEl) {
+        const schemes = ['UC', 'ขรก', 'อสม', 'ปกส', 'อื่นๆ'];
+        schemeEl.innerHTML = schemes.map((s, idx) => {
+          const list = filtered.filter(r => r.scheme === s);
+          const pct = total > 0 ? ((list.length / total) * 100).toFixed(1) : '0.0';
+          const key = registerDrilldownGroup(`scheme-${idx}`, `สิทธิการรักษา: ${s}`, list);
+          return `
+            <button type="button" onclick="openKpiDrilldownModal('${key}')" class="px-2.5 py-1 rounded-xl bg-amber-50/70 hover:bg-amber-100 border border-amber-200 text-amber-950 font-medium transition cursor-pointer">
+              ${escapeHtml(s)}: <strong>${list.length}</strong> (${pct}%)
+            </button>
+          `;
+        }).join('');
+      }
+
+      // Gender List
+      const genderEl = document.getElementById('kpi-gender-list');
+      if (genderEl) {
+        const genders = [
+          { label: 'ชาย', cls: 'bg-sky-50 border-sky-200 text-sky-900' },
+          { label: 'หญิง', cls: 'bg-pink-50 border-pink-200 text-pink-900' }
+        ];
+        genderEl.innerHTML = genders.map((g, idx) => {
+          const list = filtered.filter(r => r.gender === g.label);
+          const pct = total > 0 ? ((list.length / total) * 100).toFixed(1) : '0.0';
+          const key = registerDrilldownGroup(`gender-${idx}`, `เพศ${g.label}`, list);
+          return `
+            <div onclick="openKpiDrilldownModal('${key}')" class="p-2.5 rounded-xl border ${g.cls} cursor-pointer hover:shadow-xs transition">
+              <div class="text-xs font-semibold">${g.label}</div>
+              <div class="text-lg font-bold mt-0.5">${list.length} <span class="text-xs font-normal">ราย (${pct}%)</span></div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Age Group List
+      const ageGroups = ['<50', '50-59', '60-69', '70-79', '≥80'];
+      renderProgressBarList('kpi-age-list', ageGroups.map(ag => ({
+        label: `${ag} ปี`,
+        title: `ช่วงอายุ ${ag} ปี`,
+        list: filtered.filter(r => r.ageGroup === ag)
+      })), total, 'bg-indigo-600', 'age');
+
+      // Transport List
+      const transEl = document.getElementById('kpi-transport-list');
+      if (transEl) {
+        const transports = [
+          { val: 'EMS', label: 'EMS', cls: 'bg-emerald-50 border-emerald-200 text-emerald-900' },
+          { val: 'WI', label: 'WI', cls: 'bg-slate-100 border-slate-300 text-slate-900' },
+          { val: 'Refer', label: 'ส่งต่อมา', cls: 'bg-blue-50 border-blue-200 text-blue-900' }
+        ];
+        transEl.innerHTML = transports.map((t, idx) => {
+          const list = filtered.filter(r => r.transport === t.val);
+          const pct = total > 0 ? ((list.length / total) * 100).toFixed(1) : '0.0';
+          const key = registerDrilldownGroup(`trans-${idx}`, `การนำส่ง: ${t.label}`, list);
+          return `
+            <div onclick="openKpiDrilldownModal('${key}')" class="p-2 rounded-xl border ${t.cls} cursor-pointer hover:shadow-xs transition">
+              <div class="text-xs font-semibold">${t.label}</div>
+              <div class="text-base font-bold mt-0.5">${list.length} <span class="text-[11px] font-normal">(${pct}%)</span></div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Fast Track & non details
+      const ftNonList = localCases.filter(r => r.fastTrack === 'non');
+      renderProgressBarList('kpi-ft-detail-list', [
+        { label: 'Fast Track: Yes', list: ftYesList, color: 'bg-emerald-500' },
+        { label: 'Fast Track: non', list: ftNonList, color: 'bg-amber-500' },
+        { label: 'เหตุผล non: time (เกินเวลา)', list: ftNonList.filter(r => r.nonReason === 'time'), color: 'bg-amber-400' },
+        { label: 'เหตุผล non: nihss', list: ftNonList.filter(r => r.nonReason === 'nihss'), color: 'bg-amber-400' },
+        { label: 'เหตุผล non: trauma', list: ftNonList.filter(r => r.nonReason === 'trauma'), color: 'bg-amber-400' }
+      ], localCases.length, 'bg-sky-600', 'ft');
+
+      // ETT List
+      const ettEl = document.getElementById('kpi-ett-list');
+      if (ettEl) {
+        const etts = [
+          { val: 'ใส่', label: 'ใส่ ETT', cls: 'bg-rose-50 border-rose-200 text-rose-900' },
+          { val: 'ไม่ใส่', label: 'ไม่ใส่ ETT', cls: 'bg-slate-50 border-slate-200 text-slate-800' }
+        ];
+        ettEl.innerHTML = etts.map((e, idx) => {
+          const list = localCases.filter(r => r.ett === e.val);
+          const pct = localCases.length > 0 ? ((list.length / localCases.length) * 100).toFixed(1) : '0.0';
+          const key = registerDrilldownGroup(`ett-${idx}`, e.label, list);
+          return `
+            <div onclick="openKpiDrilldownModal('${key}')" class="p-2.5 rounded-xl border ${e.cls} cursor-pointer hover:shadow-xs transition">
+              <div class="text-xs font-semibold">${e.label}</div>
+              <div class="text-base font-bold mt-0.5">${list.length} <span class="text-xs font-normal">ราย (${pct}%)</span></div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Refer Hospital List
+      const referHosps = ['รพ.เถิน', 'รพ.เกาะคา', 'รพ.ลำปาง', 'อื่นๆ'];
+      const referWithHosp = localCases.filter(r => r.referHospital);
+      const referTotalEl = document.getElementById('kpi-refer-hosp-total');
+      if (referTotalEl) referTotalEl.textContent = `รวม ${referWithHosp.length} ราย`;
+      renderProgressBarList('kpi-refer-hospital-list', referHosps.map(h => ({
+        label: h,
+        title: `รพ.ที่ส่งต่อ: ${h}`,
+        list: localCases.filter(r => r.referHospital === h)
+      })), referWithHosp.length || localCases.length, 'bg-blue-600', 'ref-hosp');
 
       // Type Diagnosis
-      const diags = [
-        { val: 'Ischemic', label: 'Ischemic', color: 'bg-indigo-600' },
-        { val: 'Hemorrhage', label: 'Hemorrhage', color: 'bg-rose-600' }
-      ];
-      document.getElementById('kpi-diag-list').innerHTML = diags
-        .map(d => renderBarRow(d.label, filteredRecords.filter(r => r.typeDiagnosis === d.val), total, d.color, `Type Diagnosis: ${d.label}`))
-        .join('');
+      const diags = ['Ischemic', 'Hemorrhage'];
+      renderProgressBarList('kpi-diag-list', diags.map(d => ({
+        label: d,
+        title: `Type Diagnosis: ${d}`,
+        list: filtered.filter(r => r.typeDiagnosis === d),
+        color: d === 'Hemorrhage' ? 'bg-rose-500' : 'bg-indigo-600'
+      })), total, 'bg-indigo-600', 'diag');
 
-      // สิทธิการรักษา
-      const schemes = ['UC', 'ขรก', 'อสม', 'ปกส', 'อื่นๆ'];
-      document.getElementById('kpi-scheme-list').innerHTML = schemes
-        .map(sc => {
-          const matched = filteredRecords.filter(r => r.scheme === sc);
-          const ddScKey = registerKpiDrilldown(`สิทธิการรักษา: ${sc}`, matched);
-          return `<button type="button" onclick="openKpiDrilldown('${ddScKey}')" title="คลิกเพื่อดูรายชื่อผู้ป่วย" class="px-3 py-1 rounded-xl bg-slate-100 hover:bg-amber-50 hover:text-amber-900 border border-transparent hover:border-amber-200 text-slate-800 text-sm font-medium leading-tight cursor-pointer transition">${escapeHtml(sc)}: <strong>${matched.length}</strong> (${formatPct(matched.length, total)})</button>`;
-        }).join('');
+      // Treatments
+      const rxList = ['rt-PA', 'MT', 'ischemic guideline', 'Craniotomy', 'conservative'];
+      renderProgressBarList('kpi-treatment-list', rxList.map(rx => ({
+        label: rx,
+        title: `การรักษา: ${rx}`,
+        list: filtered.filter(r => (r.treatments || []).includes(rx))
+      })), total, 'bg-emerald-600', 'rx');
 
-      // แนวทางและการติดตามการรักษา
-      const rxs = ['rt-PA', 'MT', 'ischemic guideline', 'Craniotomy', 'conservative'];
-      document.getElementById('kpi-treatment-list').innerHTML = rxs
-        .map(rx => renderBarRow(rx, filteredRecords.filter(r => (r.treatments || []).includes(rx)), total, 'bg-emerald-600', `แนวทางการรักษา: ${rx}`))
-        .join('');
+      // Admit Hospitals
+      const admitHosps = ['รพ.สบปราบ', 'รพ.เถิน', 'รพ.เกาะคา', 'รพ.ลำปาง', 'อื่นๆ'];
+      const admitWithHosp = filtered.filter(r => r.admitHospital);
+      const admitTotalEl = document.getElementById('kpi-admit-hosp-total');
+      if (admitTotalEl) admitTotalEl.textContent = `รวม ${admitWithHosp.length} ราย`;
+      renderProgressBarList('kpi-admit-hospital-list', admitHosps.map(h => ({
+        label: h,
+        title: `Admit รพ.: ${h}`,
+        list: filtered.filter(r => r.admitHospital === h)
+      })), admitWithHosp.length || total, 'bg-indigo-600', 'adm-hosp');
 
-      // แยกตาม Admit รพ.
-      const admitHospTotalEl = document.getElementById('kpi-admit-hosp-total');
-      const admitHospListEl = document.getElementById('kpi-admit-hospital-list');
-      if (admitHospListEl) {
-        const admitRecords = filteredRecords.filter(r => !!(r.admitHospital || r.admitHospitalOther));
-        const admitBase = admitRecords.length;
-        if (admitHospTotalEl) {
-          admitHospTotalEl.textContent = `ระบุ ${admitBase} ราย`;
-        }
-        const admitHospItems = [
-          { key: 'รพ.สบปราบ', label: 'รพ.สบปราบ' },
-          { key: 'รพ.เถิน', label: 'รพ.เถิน' },
-          { key: 'รพ.เกาะคา', label: 'รพ.เกาะคา' },
-          { key: 'รพ.ลำปาง', label: 'รพ.ลำปาง' },
-          { key: 'อื่นๆ', label: 'อื่นๆ' }
-        ];
-        admitHospListEl.innerHTML = admitHospItems
-          .map(item => {
-            const matched = admitRecords.filter(r => {
-              const h = (r.admitHospital || '').trim();
-              if (item.key === 'อื่นๆ') {
-                return h === 'อื่นๆ' || (!h && (r.admitHospitalOther || '').trim() !== '');
-              }
-              return h === item.key;
-            });
-            return renderBarRow(item.label, matched, admitBase || total, 'bg-indigo-600', `Admit รพ.: ${item.label}`);
-          })
-          .join('');
-      }
+      // Outcomes (alive, Dead, Follow-up 90d Dead, Palliative, Bedridden, IMC)
+      const imcList = filtered.filter(r => !!r.imcCheck || (String(r.imc || '').startsWith('IMC') && !r.notImcCheck && !r.naImcCheck));
+      const dead90DaysList = filtered.filter(r => r.followUp90Status === 'เสียชีวิต');
 
-      // ผลลัพธ์ (Dead, Palliative, ติดเตียง, IMC, Barthel Index ดีขึ้น, เสียชีวิตภายใน 90 วัน)
-      const deadRecords = filteredRecords.filter(r => r.latestStatus === 'Dead');
-      const aliveRecords = filteredRecords.filter(r => (r.latestStatus || 'alive') === 'alive');
-      const dead90Records = filteredRecords.filter(r => r.followUp90Status === 'เสียชีวิต');
-      const pallRecords = filteredRecords.filter(r => !!r.palliative);
-      const bedRecords = filteredRecords.filter(r => !!r.bedridden);
-      const isImcPatient = (r) => Boolean(
-        r.imcCheck ||
-        (r.imc && String(r.imc).trim() !== '') ||
-        (r.biAdmission !== '' && r.biAdmission !== null && r.biAdmission !== undefined) ||
-        (r.bi3Month !== '' && r.bi3Month !== null && r.bi3Month !== undefined) ||
-        (r.bi6Month !== '' && r.bi6Month !== null && r.bi6Month !== undefined)
-      );
-      const imcRecords = filteredRecords.filter(isImcPatient);
-      const imcCount = imcRecords.length;
-      const biImprovedRecords = imcRecords.filter(r => {
-        if (r.biAdmission === '' || r.biAdmission === null || r.biAdmission === undefined) return false;
-        const adm = Number(r.biAdmission);
-        if (isNaN(adm)) return false;
-        const followUps = [r.bi3Month, r.bi6Month]
-          .filter(v => v !== '' && v !== null && v !== undefined)
-          .map(Number)
-          .filter(n => !isNaN(n));
-        if (!followUps.length) return false;
-        return Math.max(...followUps) >= adm;
-      });
-      document.getElementById('kpi-outcome-list').innerHTML = [
-        renderBarRow('alive (มีชีวิต)', aliveRecords, total, 'bg-emerald-500'),
-        renderBarRow('Dead (เสียชีวิต)', deadRecords, total, 'bg-rose-600'),
-        renderBarRow('เสียชีวิตภายใน 90 วันหลังรักษา', dead90Records, total, 'bg-rose-700'),
-        renderBarRow('Palliative Care', pallRecords, total, 'bg-purple-600'),
-        renderBarRow('ภาวะพิการ: ติดเตียง', bedRecords, total, 'bg-amber-500'),
-        renderBarRow('IMC (Intermediate Care)', imcRecords, total, 'bg-teal-600'),
-        renderBarRow('Barthel Index (BI) ดีขึ้น', biImprovedRecords, imcCount || total, 'bg-sky-600')
-      ].join('');
+      renderProgressBarList('kpi-outcome-list', [
+        { label: 'alive (มีชีวิต)', list: filtered.filter(r => r.latestStatus !== 'Dead'), color: 'bg-emerald-500' },
+        { label: 'Dead (เสียชีวิต)', list: filtered.filter(r => r.latestStatus === 'Dead'), color: 'bg-rose-500' },
+        { label: 'เสียชีวิตภายใน 90 วันหลังรักษา', list: dead90DaysList, color: 'bg-rose-700' },
+        { label: 'Palliative Care', list: filtered.filter(r => !!r.palliative), color: 'bg-purple-500' },
+        { label: 'ภาวะพิการ: ติดเตียง', list: filtered.filter(r => !!r.bedridden), color: 'bg-amber-500' },
+        { label: 'เข้าเกณฑ์ IMC', list: imcList, color: 'bg-teal-600' }
+      ], total, 'bg-emerald-600', 'outcome');
 
-      // ภาวะแทรกซ้อน
-      const comps = [
-        { val: 'bedsore', label: 'bedsore (แผลกดทับ)' },
-        { val: 'UTI', label: 'UTI' },
-        { val: 'pneumonia', label: 'pneumonia' },
-        { val: 'พลัดตกหกล้ม', label: 'พลัดตกหกล้ม' }
-      ];
-      document.getElementById('kpi-complication-list').innerHTML = comps
-        .map(cp => renderBarRow(cp.label, filteredRecords.filter(r => (r.complications || []).includes(cp.val)), total, 'bg-rose-500', `ภาวะแทรกซ้อน: ${cp.label}`))
-        .join('');
+      // Complications
+      const comps = ['bedsore', 'UTI', 'pneumonia', 'พลัดตกหกล้ม'];
+      renderProgressBarList('kpi-complication-list', comps.map(c => ({
+        label: c,
+        title: `ภาวะแทรกซ้อน: ${c}`,
+        list: filtered.filter(r => (r.complications || []).includes(c))
+      })), total, 'bg-amber-500', 'comp');
 
-      // ปัจจัยเสี่ยงและโรคประจำตัว
-      const ncdLossRecords = filteredRecords.filter(r => !!r.ncdLossFu);
-      const ddNcdLossKey = registerKpiDrilldown('กลุ่ม NCD loss F/U', ncdLossRecords);
+      // NCD loss F/U badge
+      const lossList = filtered.filter(r => !!r.ncdLossFu);
       const lossBadgeEl = document.getElementById('kpi-ncd-loss-badge');
       if (lossBadgeEl) {
-        lossBadgeEl.innerHTML = `<button type="button" onclick="openKpiDrilldown('${ddNcdLossKey}')" title="คลิกเพื่อดูรายชื่อผู้ป่วย" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-bold leading-none cursor-pointer transition">กลุ่ม NCD loss F/U: ${ncdLossRecords.length} ราย (${formatPct(ncdLossRecords.length, total)})</button>`;
+        const lossPct = total > 0 ? ((lossList.length / total) * 100).toFixed(1) : '0.0';
+        const key = registerDrilldownGroup('ncd-loss', 'กลุ่ม NCD loss F/U', lossList);
+        lossBadgeEl.innerHTML = `<button type="button" onclick="openKpiDrilldownModal('${key}')" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">กลุ่ม NCD loss F/U: <strong>${lossList.length} ราย</strong> (${lossPct}%)</button>`;
       }
 
-      const classifyCvdRisk = (val) => {
-        const s = String(val || '').trim();
-        if (!s) return '';
-        if (s.includes('สูงมาก') || s.includes('≥30') || s.includes('>=30')) return 'very_high';
-        if (s.includes('ปานกลาง') || s.includes('<20')) return 'moderate';
-        if (s.includes('สูง') || s.includes('20%–30%') || s.includes('20%-30%') || s.includes('20-30')) return 'high';
-        const numMatch = s.match(/(\d+(?:\.\d+)?)/);
-        if (numMatch) {
-          const pct = parseFloat(numMatch[1]);
-          if (pct >= 30) return 'very_high';
-          if (pct >= 20) return 'high';
-          return 'moderate';
-        }
-        return '';
-      };
+      // CVD Risk
+      const cvdRisks = ['เสี่ยงปานกลาง (<20%)', 'เสี่ยงสูง (20%–30%)', 'เสี่ยงสูงมาก (≥30%)'];
+      renderProgressBarList('kpi-cvdrisk-list', cvdRisks.map(cr => ({
+        label: cr,
+        title: `CVD Risk: ${cr}`,
+        list: filtered.filter(r => (r.cvdRisk || '').includes(cr.split(' ')[0])),
+        color: cr.includes('สูงมาก') ? 'bg-rose-500' : (cr.includes('สูง') ? 'bg-amber-500' : 'bg-sky-500')
+      })), total, 'bg-sky-500', 'cvdrisk');
 
-      const cvdRiskLevels = [
-        { key: 'moderate', label: 'เสี่ยงปานกลาง (<20%)', color: 'bg-sky-500' },
-        { key: 'high', label: 'เสี่ยงสูง (20%–30%)', color: 'bg-amber-500' },
-        { key: 'very_high', label: 'เสี่ยงสูงมาก (≥30%)', color: 'bg-rose-600' }
-      ];
-      const cvdRiskListEl = document.getElementById('kpi-cvdrisk-list');
-      if (cvdRiskListEl) {
-        cvdRiskListEl.innerHTML = cvdRiskLevels
-          .map(lvl => renderBarRow(lvl.label, filteredRecords.filter(r => classifyCvdRisk(r.cvdRisk) === lvl.key), total, lvl.color, `CVD Risk: ${lvl.label}`))
-          .join('');
-      }
-
+      // NCDs
       const ncdItems = [
         { val: 'HT', label: 'HT (ความดันโลหิตสูง)' },
         { val: 'DM', label: 'DM (เบาหวาน)' },
@@ -3972,429 +3615,349 @@ function doPost(e) {
         { val: 'CKD', label: 'CKD (โรคไตเรื้อรัง)' },
         { val: 'WC เกิน', label: 'ภาวะโภชนาการเกิน (WC/BMI เกิน)' }
       ];
-      const ncdListEl = document.getElementById('kpi-ncd-list');
-      if (ncdListEl) {
-        ncdListEl.innerHTML = ncdItems
-          .map(item => renderBarRow(item.label, filteredRecords.filter(r => (r.ncds || []).includes(item.val)), total, 'bg-teal-600', `โรคประจำตัว NCDs: ${item.label}`))
-          .join('');
-      }
+      renderProgressBarList('kpi-ncd-list', ncdItems.map(n => ({
+        label: n.label,
+        list: filtered.filter(r => (r.ncds || []).includes(n.val))
+      })), total, 'bg-teal-600', 'ncd');
 
+      // CVDs
       const cvdItems = [
         { val: 'CVA/TIA', label: 'CVA/TIA (ประวัติหลอดเลือดสมองเดิม)' },
         { val: 'AF', label: 'AF (หัวใจเต้นผิดจังหวะ)' },
         { val: 'CAD', label: 'CAD (โรคหลอดเลือดหัวใจ)' }
       ];
-      const cvdListEl = document.getElementById('kpi-cvd-list');
-      if (cvdListEl) {
-        cvdListEl.innerHTML = cvdItems
-          .map(item => renderBarRow(item.label, filteredRecords.filter(r => (r.cvds || []).includes(item.val)), total, 'bg-rose-600', `โรคประจำตัว CVDs: ${item.label}`))
-          .join('');
-      }
+      renderProgressBarList('kpi-cvd-list', cvdItems.map(c => ({
+        label: c.label,
+        list: filtered.filter(r => (r.cvds || []).includes(c.val))
+      })), total, 'bg-rose-600', 'cvd');
 
+      // Risk Group & Other
       const riskItems = [
-        { val: 'High BP', label: 'High BP (กลุ่มเสี่ยงความดันฯ)', color: 'bg-amber-500' },
-        { val: 'IFG', label: 'IFG (กลุ่มเสี่ยงเบาหวาน)', color: 'bg-amber-500' },
-        { val: 'ปกติ/no Hx', label: 'ปกติ / no Hx (ไม่มีประวัติโรค)', color: 'bg-emerald-600' }
+        { val: 'High BP', label: 'High BP' },
+        { val: 'IFG', label: 'IFG' },
+        { val: 'ปกติ/no Hx', label: 'ปกติ/no Hx' }
       ];
-      const otherDiseaseRecords = filteredRecords.filter(r => !!r.otherDiseaseCheck || (r.otherDiseaseText && r.otherDiseaseText.trim() !== ''));
-      const riskListEl = document.getElementById('kpi-riskgroup-list');
-      if (riskListEl) {
-        riskListEl.innerHTML = [
-          ...riskItems.map(item => renderBarRow(item.label, filteredRecords.filter(r => (r.riskGroup || []).includes(item.val)), total, item.color, `กลุ่มเสี่ยง: ${item.label}`)),
-          renderBarRow('โรคประจำตัวอื่นๆ', otherDiseaseRecords, total, 'bg-slate-600')
-        ].join('');
-      }
+      renderProgressBarList('kpi-riskgroup-list', [
+        ...riskItems.map(rg => ({
+          label: rg.label,
+          list: filtered.filter(r => (r.riskGroup || []).includes(rg.val))
+        })),
+        {
+          label: 'โรคประจำตัวอื่นๆ',
+          list: filtered.filter(r => !!r.otherDiseaseCheck || !!(r.otherDiseaseText || '').trim())
+        }
+      ], total, 'bg-amber-500', 'risk');
 
       if (window.lucide) lucide.createIcons();
     }
 
     // =========================================================================
-    // 7. Export Excel (.xlsx) & CSV (โครงสร้าง 75 คอลัมน์ A - BW)
+    // 7. Export Excel / CSV (75 คอลัมน์ A–BW + คอลัมน์เสริม)
     // =========================================================================
     function mapRecordTo75Cols(rec) {
-      const ncds = rec.ncds || [];
-      const cvds = rec.cvds || [];
-      const riskGroup = rec.riskGroup || [];
-      const treatments = rec.treatments || [];
-      const complications = rec.complications || [];
+      const cols = new Array(75).fill('');
+      const has = (arr, val) => (Array.isArray(arr) && arr.includes(val) ? 1 : '');
 
-      return [
-        // A - Y (25 cols)
-        rec.no ?? '',
-        rec.date || '',
-        rec.hn || '',
-        rec.name || '',
-        rec.cid || '',
-        rec.age !== '' && rec.age !== undefined ? rec.age : '',
-        rec.ageGroup === '<50' ? 1 : 0,
-        rec.ageGroup === '50-59' ? 1 : 0,
-        rec.ageGroup === '60-69' ? 1 : 0,
-        rec.ageGroup === '70-79' ? 1 : 0,
-        rec.ageGroup === '≥80' ? 1 : 0,
-        rec.gender === 'ชาย' ? 1 : 0,
-        rec.gender === 'หญิง' ? 1 : 0,
-        rec.address || '',
-        rec.area === 'สบปราบ' ? 1 : 0,
-        rec.area === 'จัวเหนือ' ? 1 : 0,
-        rec.area === 'ปงกา' ? 1 : 0,
-        rec.area === 'นายาง(หมู่ 4 5 6 7 9 10)' ? 1 : 0,
-        rec.area === 'บ้านไร่(หมู่ 1 2 3 8)' ? 1 : 0,
-        rec.area === 'นอกเขต' ? 1 : 0,
-        rec.scheme === 'ขรก' ? 1 : 0,
-        rec.scheme === 'UC' ? 1 : 0,
-        rec.scheme === 'อสม' ? 1 : 0,
-        rec.scheme === 'ปกส' ? 1 : 0,
-        rec.scheme === 'อื่นๆ' ? 1 : 0,
+      cols[0] = rec.no || '';
+      cols[1] = formatIsoToThaiDate(rec.date);
+      cols[2] = rec.hn || '';
+      cols[3] = rec.name || '';
+      cols[4] = rec.cid || '';
+      cols[5] = rec.age !== '' ? rec.age : '';
+      cols[6] = rec.ageGroup === '<50' ? 1 : '';
+      cols[7] = rec.ageGroup === '50-59' ? 1 : '';
+      cols[8] = rec.ageGroup === '60-69' ? 1 : '';
+      cols[9] = rec.ageGroup === '70-79' ? 1 : '';
+      cols[10] = rec.ageGroup === '≥80' ? 1 : '';
+      cols[11] = rec.gender === 'ชาย' ? 1 : '';
+      cols[12] = rec.gender === 'หญิง' ? 1 : '';
+      cols[13] = rec.address || '';
 
-        // Z - AN (15 cols)
-        rec.cvdRisk || '',
-        ncds.includes('HT') ? 1 : 0,
-        ncds.includes('DM') ? 1 : 0,
-        ncds.includes('DLP') ? 1 : 0,
-        ncds.includes('CKD') ? 1 : 0,
-        ncds.includes('WC เกิน') ? 1 : 0,
-        cvds.includes('CVA/TIA') ? 1 : 0,
-        cvds.includes('AF') ? 1 : 0,
-        cvds.includes('CAD') ? 1 : 0,
-        riskGroup.includes('High BP') ? 1 : 0,
-        riskGroup.includes('IFG') ? 1 : 0,
-        riskGroup.includes('ปกติ/no Hx') ? 1 : 0,
-        rec.otherDiseaseCheck ? 1 : 0,
-        rec.otherDiseaseText || '',
-        rec.ncdLossFu ? 1 : 0,
+      const area = normalizeAreaName(rec.area);
+      cols[14] = area === 'สบปราบ' ? 1 : '';
+      cols[15] = area === 'จัวเหนือ' ? 1 : '';
+      cols[16] = area === 'ปงกา' ? 1 : '';
+      cols[17] = area === 'นายาง(หมู่ 4 5 6 7 9 10)' ? 1 : '';
+      cols[18] = area === 'บ้านไร่(หมู่ 1 2 3 8)' ? 1 : '';
+      cols[19] = area === 'นอกเขต' ? 1 : '';
 
-        // AO - AZ (12 cols)
-        rec.transport === 'EMS' ? 1 : 0,
-        rec.transport === 'WI' ? 1 : 0,
-        rec.transport === 'Refer' ? 1 : 0,
-        rec.onsetUnder3Hr ? 1 : 0,
-        rec.fastTrack === 'Yes' ? 1 : 0,
-        rec.fastTrack === 'non' ? 1 : 0,
-        (rec.fastTrack === 'non' && rec.nonReason === 'time') ? 1 : 0,
-        (rec.fastTrack === 'non' && rec.nonReason === 'nihss') ? 1 : 0,
-        (rec.fastTrack === 'non' && rec.nonReason === 'trauma') ? 1 : 0,
-        rec.onsetToDoor !== '' && rec.onsetToDoor !== undefined ? rec.onsetToDoor : '',
-        rec.doorToRefer !== '' && rec.doorToRefer !== undefined ? rec.doorToRefer : '',
-        rec.ett || '',
+      cols[20] = rec.scheme === 'ขรก' ? 1 : '';
+      cols[21] = rec.scheme === 'UC' ? 1 : '';
+      cols[22] = rec.scheme === 'อสม' ? 1 : '';
+      cols[23] = rec.scheme === 'ปกส' ? 1 : '';
+      cols[24] = rec.scheme === 'อื่นๆ' ? 1 : '';
 
-        // BA - BK (11 cols)
-        rec.typeDiagnosis === 'Ischemic' ? 1 : 0,
-        rec.typeDiagnosis === 'Hemorrhage' ? 1 : 0,
-        rec.typeDiagnosis === 'ผิด' ? 1 : 0,
-        rec.noteDiagnosis || '',
-        treatments.includes('rt-PA') ? 1 : 0,
-        treatments.includes('MT') ? 1 : 0,
-        treatments.includes('ischemic guideline') ? 1 : 0,
-        treatments.includes('Craniotomy') ? 1 : 0,
-        treatments.includes('conservative') ? 1 : 0,
-        '',
-        '',
+      cols[25] = rec.cvdRisk || '';
+      cols[26] = has(rec.ncds, 'HT');
+      cols[27] = has(rec.ncds, 'DM');
+      cols[28] = has(rec.ncds, 'DLP');
+      cols[29] = has(rec.ncds, 'CKD');
+      cols[30] = has(rec.ncds, 'WC เกิน');
 
-        // BL - BW (12 cols)
-        rec.bedridden ? 1 : 0,
-        rec.disabilityOther || '',
-        complications.includes('bedsore') ? 1 : 0,
-        complications.includes('UTI') ? 1 : 0,
-        complications.includes('pneumonia') ? 1 : 0,
-        complications.includes('พลัดตกหกล้ม') ? 1 : 0,
-        rec.palliative ? 1 : 0,
-        (rec.latestStatus || 'alive') === 'alive' ? 1 : 0,
-        rec.latestStatus === 'Dead' ? 1 : 0,
-        rec.imc || '',
-        rec.hhc || '',
-        rec.remark || '',
-        rec.referHospital || '',
-        rec.referHospitalOther || '',
-        rec.admitHospital || '',
-        rec.admitHospitalOther || '',
-        rec.biAdmission !== '' && rec.biAdmission !== undefined ? rec.biAdmission : '',
-        rec.bi3Month !== '' && rec.bi3Month !== undefined ? rec.bi3Month : '',
-        rec.bi6Month !== '' && rec.bi6Month !== undefined ? rec.bi6Month : '',
-        rec.followUp90Status || '',
-        rec.fromHospital || ''
-      ];
+      cols[31] = has(rec.cvds, 'CVA/TIA');
+      cols[32] = has(rec.cvds, 'AF');
+      cols[33] = has(rec.cvds, 'CAD');
+
+      cols[34] = has(rec.riskGroup, 'High BP');
+      cols[35] = has(rec.riskGroup, 'IFG');
+      cols[36] = has(rec.riskGroup, 'ปกติ/no Hx');
+
+      cols[37] = rec.otherDiseaseCheck ? 1 : '';
+      cols[38] = rec.otherDiseaseText || '';
+      cols[39] = rec.ncdLossFu ? 1 : '';
+
+      cols[40] = rec.transport === 'EMS' ? 1 : '';
+      cols[41] = rec.transport === 'WI' ? 1 : '';
+      cols[42] = rec.transport === 'Refer' ? 1 : '';
+      cols[43] = rec.onsetUnder3Hr ? 1 : '';
+      cols[44] = rec.fastTrack === 'Yes' ? 1 : '';
+      cols[45] = rec.fastTrack === 'non' ? 1 : '';
+      cols[46] = rec.nonReason === 'time' ? 1 : '';
+      cols[47] = rec.nonReason === 'nihss' ? 1 : '';
+      cols[48] = rec.nonReason === 'trauma' ? 1 : '';
+      cols[49] = rec.onsetToDoor !== '' ? rec.onsetToDoor : '';
+      cols[50] = rec.doorToRefer !== '' ? rec.doorToRefer : '';
+      cols[51] = rec.ett || '';
+
+      cols[52] = rec.typeDiagnosis === 'Ischemic' ? 1 : '';
+      cols[53] = rec.typeDiagnosis === 'Hemorrhage' ? 1 : '';
+      cols[54] = rec.typeDiagnosis === 'ผิด' ? 1 : '';
+      cols[55] = rec.noteDiagnosis || '';
+
+      cols[56] = has(rec.treatments, 'rt-PA');
+      cols[57] = has(rec.treatments, 'MT');
+      cols[58] = has(rec.treatments, 'ischemic guideline');
+      cols[59] = has(rec.treatments, 'Craniotomy');
+      cols[60] = has(rec.treatments, 'conservative');
+      cols[61] = '';
+      cols[62] = '';
+
+      cols[63] = rec.bedridden ? 1 : '';
+      cols[64] = rec.disabilityOther || '';
+      cols[65] = has(rec.complications, 'bedsore');
+      cols[66] = has(rec.complications, 'UTI');
+      cols[67] = has(rec.complications, 'pneumonia');
+      cols[68] = has(rec.complications, 'พลัดตกหกล้ม');
+      cols[69] = rec.palliative ? 1 : '';
+      cols[70] = rec.latestStatus !== 'Dead' ? 1 : '';
+      cols[71] = rec.latestStatus === 'Dead' ? 1 : '';
+      cols[72] = rec.naImcCheck ? 'N/A' : (rec.notImcCheck ? 'ไม่เข้า IMC' : (rec.imc || (rec.imcCheck ? 'IMC' : '')));
+      cols[73] = rec.hhc || '';
+      cols[74] = rec.remark || '';
+
+      return cols;
     }
 
-    function exportToExcel() {
-      try {
-        if (!window.XLSX) {
-          showToast('ไม่พบไลบรารี XLSX สำหรับสร้างไฟล์ Excel', 'error');
-          return;
-        }
-        const rows = records.map(mapRecordTo75Cols);
-        const wsData = [[...EXCEL_75_HEADERS, ...EXTRA_EXPORT_HEADERS], ...rows];
-        const ws = XLSX.utils.aoa_to_sheet(wsData);
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'ทะเบียน Stroke');
-        const fileName = `ทะเบียน_Stroke_ปีงบ70_${new Date().toISOString().slice(0, 10)}.xlsx`;
-        XLSX.writeFile(wb, fileName);
-        showToast(`ส่งออกไฟล์ ${fileName} เรียบร้อยแล้ว`, 'success');
-      } catch (err) {
-        console.error('Export Excel error:', err);
-        showToast('เกิดข้อผิดพลาดในการส่งออกไฟล์ Excel', 'error');
+    function exportToExcel(targetList = null) {
+      const list = Array.isArray(targetList) ? targetList : records;
+      if (!list.length) {
+        showToast('ไม่มีข้อมูลสำหรับส่งออก', 'warning');
+        return;
       }
-    }
-
-    function exportToCSV() {
-      try {
-        const rows = records.map(mapRecordTo75Cols);
-        const allRows = [[...EXCEL_75_HEADERS, ...EXTRA_EXPORT_HEADERS], ...rows];
-        const csvContent = '\uFEFF' + allRows.map(r =>
-          r.map(cell => {
-            const s = String(cell ?? '');
-            return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-          }).join(',')
-        ).join('\r\n');
-
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `ทะเบียน_Stroke_ปีงบ70_${new Date().toISOString().slice(0, 10)}.csv`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('ส่งออกไฟล์ CSV เรียบร้อยแล้ว', 'success');
-      } catch (err) {
-        console.error('Export CSV error:', err);
-        showToast('เกิดข้อผิดพลาดในการส่งออกไฟล์ CSV', 'error');
-      }
-    }
-
-    // =========================================================================
-    // 8. Google Sheets GAS Functions
-    // =========================================================================
-    function getGasUrl() {
-      const saved = localStorage.getItem(GAS_URL_KEY);
-      const oldDefaults = [
-        'https://script.google.com/macros/s/AKfycbym1ZqPTaOzwlck5mFBhu5ibtS8ecZL0FGyITIwWfBavekkGjCis71mSF_K4VYBMDLJ/exec',
-        'https://script.google.com/macros/s/AKfycbxUpzshm9dFeQrwiirIAduBpp60X4wDGrUQO_0mhRe9SpM5MRdhQkeSJtSJvaEpSw8q5w/exec',
-        'https://script.google.com/macros/s/AKfycbx9Dm4H0LD6Rb-SiVIPQilHA644rvM75LM1WRN9YPZgAWbbbahrKYi7XYtDxMrLvx_lVA/exec'
-      ];
-      if (!saved || saved.trim() === '' || oldDefaults.includes(saved.trim())) {
-        return DEFAULT_GAS_URL;
-      }
-      return saved.trim();
-    }
-
-    function loadGasUrl() {
-      const activeUrl = getGasUrl();
-      localStorage.setItem(GAS_URL_KEY, activeUrl);
-      const inputEl = document.getElementById('gas-url-input');
-      if (inputEl) inputEl.value = activeUrl;
-      updateGasStatusBadge(!!activeUrl);
-    }
-
-    function updateGasStatusBadge(connected, labelOverride = '') {
-      const dot = document.getElementById('gas-status-dot');
-      const text = document.getElementById('gas-status-text');
-      if (!dot || !text) return;
-
-      if (labelOverride) {
-        text.textContent = labelOverride;
-        dot.className = 'w-2 h-2 rounded-full bg-sky-300 animate-pulse';
+      if (typeof XLSX === 'undefined') {
+        showToast('ไม่พบไลบรารี XLSX กรุณารีเฟรชหน้าเว็บ', 'error');
         return;
       }
 
-      if (connected) {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        text.textContent = 'เชื่อมต่อ Google Sheets แล้ว';
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        text.textContent = 'Offline (LocalStorage)';
+      const headers = EXCEL_75_HEADERS.concat(EXTRA_EXPORT_HEADERS);
+      const rows = list.map(rec => {
+        const base75 = mapRecordTo75Cols(rec);
+        const extra = [
+          rec.referHospital || '',
+          rec.referHospitalOther || '',
+          rec.admitHospital || '',
+          rec.admitHospitalOther || '',
+          rec.biAdmission !== '' ? rec.biAdmission : '',
+          rec.bi3Month !== '' ? rec.bi3Month : '',
+          rec.bi6Month !== '' ? rec.bi6Month : '',
+          rec.followUp90Status || '',
+          rec.fromHospital || ''
+        ];
+        return base75.concat(extra);
+      });
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      XLSX.utils.book_append_sheet(wb, ws, 'ทะเบียน Stroke');
+      const stamp = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(wb, `Stroke_Registry_75Cols_${stamp}.xlsx`);
+      showToast(`ส่งออกไฟล์ Excel (${list.length} ราย) เรียบร้อยแล้ว`, 'success');
+    }
+
+    function exportToCSV() {
+      if (!records.length) {
+        showToast('ไม่มีข้อมูลสำหรับส่งออก', 'warning');
+        return;
       }
+      const headers = EXCEL_75_HEADERS.concat(EXTRA_EXPORT_HEADERS);
+      const escapeCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [headers.map(escapeCsv).join(',')];
+
+      records.forEach(rec => {
+        const row = mapRecordTo75Cols(rec).concat([
+          rec.referHospital || '',
+          rec.referHospitalOther || '',
+          rec.admitHospital || '',
+          rec.admitHospitalOther || '',
+          rec.biAdmission !== '' ? rec.biAdmission : '',
+          rec.bi3Month !== '' ? rec.bi3Month : '',
+          rec.bi6Month !== '' ? rec.bi6Month : '',
+          rec.followUp90Status || '',
+          rec.fromHospital || ''
+        ]);
+        lines.push(row.map(escapeCsv).join(','));
+      });
+
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Stroke_Registry_75Cols_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('ส่งออกไฟล์ CSV เรียบร้อยแล้ว', 'success');
+    }
+
+    // =========================================================================
+    // 8. Google Sheets Sync (JSONP GET + POST)
+    // =========================================================================
+    function getGasUrl() {
+      return (localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_URL || '').trim();
+    }
+
+    function updateGasStatusBadge(connected, labelText) {
+      const dot = document.getElementById('gas-status-dot');
+      const text = document.getElementById('gas-status-text');
+      if (dot) {
+        dot.className = connected
+          ? 'w-2 h-2 rounded-full bg-emerald-400'
+          : 'w-2 h-2 rounded-full bg-amber-400';
+      }
+      if (text) {
+        text.textContent = labelText || (connected ? 'เชื่อมต่อ Google Sheets แล้ว' : 'Offline (LocalStorage)');
+      }
+    }
+
+    function loadGasUrl() {
+      const url = getGasUrl();
+      const inputEl = document.getElementById('gas-url-input');
+      if (inputEl) inputEl.value = url;
+      updateGasStatusBadge(!!url, url ? 'พร้อมซิงค์ Google Sheets' : 'Offline (LocalStorage)');
     }
 
     function saveGasUrl() {
       const inputEl = document.getElementById('gas-url-input');
       const url = (inputEl ? inputEl.value : '').trim();
-      if (url && !url.startsWith('https://script.google.com/')) {
-        showToast('กรุณากรอก URL ของ Google Apps Script ให้ถูกต้อง', 'warning');
-        return;
-      }
       localStorage.setItem(GAS_URL_KEY, url);
-      updateGasStatusBadge(!!url);
-      showToast(url ? 'บันทึก URL ของ Google Sheets แล้ว' : 'ยกเลิกการเชื่อมต่อ Google Sheets แล้ว', 'success');
+      updateGasStatusBadge(!!url, url ? 'บันทึก URL แล้ว' : 'Offline (LocalStorage)');
+      showToast('บันทึก Google Apps Script URL เรียบร้อยแล้ว', 'success');
     }
 
-    function requestGasViaJsonp(baseUrl, timeoutMs = 10000) {
+    function fetchJsonp(url) {
       return new Promise((resolve, reject) => {
-        const callbackName = 'strokeGasCb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+        const cbName = 'gasCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
         const script = document.createElement('script');
-        let settled = false;
+        const timeout = setTimeout(() => {
+          cleanup();
+          reject(new Error('Request timeout'));
+        }, 12000);
 
-        const cleanup = () => {
-          if (window[callbackName]) {
-            try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
-          }
-          if (script && script.parentNode) {
-            script.parentNode.removeChild(script);
-          }
-        };
+        function cleanup() {
+          clearTimeout(timeout);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
 
-        const timer = setTimeout(() => {
-          if (!settled) {
-            settled = true;
-            cleanup();
-            reject(new Error('JSONP timeout'));
-          }
-        }, timeoutMs);
-
-        window[callbackName] = (data) => {
-          if (!settled) {
-            settled = true;
-            clearTimeout(timer);
-            cleanup();
-            resolve(data);
-          }
+        window[cbName] = (data) => {
+          cleanup();
+          resolve(data);
         };
 
         script.onerror = () => {
-          if (!settled) {
-            settled = true;
-            clearTimeout(timer);
-            cleanup();
-            reject(new Error('JSONP script load failed'));
-          }
+          cleanup();
+          reject(new Error('JSONP script load error'));
         };
 
-        const sep = baseUrl.includes('?') ? '&' : '?';
-        script.src = `${baseUrl}${sep}callback=${encodeURIComponent(callbackName)}&_t=${Date.now()}`;
+        const sep = url.includes('?') ? '&' : '?';
+        script.src = `${url}${sep}callback=${cbName}`;
         document.body.appendChild(script);
       });
     }
 
-    async function fetchGasData(url) {
-      try {
-        const res = await fetch(url, { method: 'GET', cache: 'no-store' });
-        const rawText = await res.text();
-        try {
-          return JSON.parse(rawText);
-        } catch (parseErr) {
-          console.warn('GAS returned non-JSON via fetch, attempting JSONP fallback:', rawText.slice(0, 200));
-          return await requestGasViaJsonp(url);
-        }
-      } catch (fetchErr) {
-        console.warn('Direct fetch failed (likely sandbox/CORS), attempting JSONP fallback:', fetchErr);
-        return await requestGasViaJsonp(url);
-      }
-    }
-
     async function testGasConnection() {
-      const url = getGasUrl();
+      const url = (document.getElementById('gas-url-input')?.value || getGasUrl()).trim();
       if (!url) {
-        showToast('กรุณากรอก Web App URL ก่อนทดสอบ', 'warning');
+        showToast('กรุณากรอก URL ของ Google Apps Script ก่อนทดสอบ', 'warning');
         return;
       }
-      updateGasStatusBadge(true, 'กำลังทดสอบ...');
       try {
-        const data = await fetchGasData(url);
-        const extracted = extractRecordsFromGasPayload(data);
-        if (extracted.valid) {
-          updateGasStatusBadge(true);
-          showToast(`เชื่อมต่อ Google Apps Script สำเร็จ (${extracted.records.length} รายการ)`, 'success');
+        const res = await fetchJsonp(url);
+        if (res && res.status === 'ok') {
+          updateGasStatusBadge(true, 'เชื่อมต่อ Google Sheets แล้ว');
+          showToast('เชื่อมต่อ Google Sheets สำเร็จ!', 'success');
         } else {
-          updateGasStatusBadge(false);
-          showToast(`รูปแบบการตอบกลับจาก Google Sheet ไม่ถูกต้อง${data && data.message ? ': ' + data.message : ''}`, 'error');
+          showToast('การเชื่อมต่อไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Web App', 'error');
         }
       } catch (err) {
-        console.warn('Test GAS connection fallback failed:', err);
-        updateGasStatusBadge(false);
-        showToast('ไม่สามารถเชื่อมต่อ Google Sheets ได้ในสภาพแวดล้อมนี้ (ทำงานต่อแบบ Offline / LocalStorage ได้ปกติ)', 'warning');
-      }
-    }
-
-    function extractRecordsFromGasPayload(data) {
-      if (!data) return { valid: false, records: [] };
-      if (Array.isArray(data)) {
-        return { valid: true, records: data };
-      }
-      if (data.status === 'error') {
-        return { valid: false, records: [] };
-      }
-      if (Array.isArray(data.records)) {
-        return { valid: true, records: data.records };
-      }
-      if (Array.isArray(data.data)) {
-        return { valid: true, records: data.data };
-      }
-      if (data.status === 'ok' && (data.records === undefined || data.records === null)) {
-        return { valid: true, records: [] };
-      }
-      return { valid: false, records: [] };
-    }
-
-    async function syncPushToSheets(silent = false) {
-      const url = getGasUrl();
-      if (!url) {
-        if (!silent) showToast('กรุณาตั้งค่า Web App URL ก่อนส่งข้อมูล', 'warning');
-        return;
-      }
-      updateGasStatusBadge(true, 'กำลังซิงค์ขึ้น Sheets...');
-      try {
-        const payload = {
-          action: 'syncAll',
-          headers: [...EXCEL_75_HEADERS, ...EXTRA_EXPORT_HEADERS],
-          rows: records.map(rec => ({
-            cols: mapRecordTo75Cols(rec),
-            raw: rec
-          }))
-        };
-
-        await fetch(url, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-
-        updateGasStatusBadge(true);
-        if (!silent) {
-          showToast(`ส่งข้อมูล ${records.length} รายการขึ้น Google Sheets แล้ว`, 'success');
-        }
-      } catch (err) {
-        console.warn('Push error (blocked or offline):', err);
-        updateGasStatusBadge(false);
-        if (!silent) showToast('ไม่สามารถส่งข้อมูลขึ้น Google Sheets ได้ในสภาพแวดล้อมปัจจุบัน (บันทึกในเครื่องแล้ว)', 'warning');
+        updateGasStatusBadge(false, 'เชื่อมต่อไม่สำเร็จ');
+        showToast('ไม่สามารถเชื่อมต่อ Google Sheets ได้', 'error');
       }
     }
 
     async function syncPullFromSheets(silent = false) {
       const url = getGasUrl();
       if (!url) {
-        if (!silent) showToast('กรุณาตั้งค่า Web App URL ก่อนดึงข้อมูล', 'warning');
+        if (!silent) showToast('ยังไม่ได้ตั้งค่า Google Apps Script URL', 'warning');
         return;
       }
-      updateGasStatusBadge(true, 'กำลังดึงจาก Sheets...');
       try {
-        const data = await fetchGasData(url);
-        const extracted = extractRecordsFromGasPayload(data);
-        if (!extracted.valid) {
-          updateGasStatusBadge(false);
-          if (!silent) {
-            showToast(`รูปแบบการดึงข้อมูลจาก Google Sheet ไม่ถูกต้อง${data && data.message ? ': ' + data.message : ''}`, 'error');
+        const res = await fetchJsonp(url);
+        if (res && res.status === 'ok' && Array.isArray(res.records)) {
+          updateGasStatusBadge(true, 'เชื่อมต่อ Google Sheets แล้ว');
+          if (res.records.length > 0) {
+            records = res.records.map(normalizeRecord);
+            saveRecordsToStorage();
+            resetForm();
+            if (!document.getElementById('tab-table')?.classList.contains('hidden')) renderTable();
+            if (!document.getElementById('tab-dashboard')?.classList.contains('hidden')) renderDashboard();
           }
-          return;
-        }
-
-        if (extracted.records.length > 0) {
-          records = extracted.records.map(normalizeRecord);
-          saveRecordsToStorage();
-          renderTable();
-          renderDashboard();
-          if (!silent) {
-            showToast(`ดึงข้อมูลจาก Google Sheets สำเร็จ (${records.length} รายการ)`, 'success');
-          }
+          if (!silent) showToast(`ดึงข้อมูลจาก Google Sheets สำเร็จ (${res.records.length} ราย)`, 'success');
         } else if (!silent) {
-          showToast('เชื่อมต่อสำเร็จ แต่ใน Google Sheets ยังไม่มีข้อมูลผู้ป่วย', 'info');
+          showToast('ไม่พบข้อมูลใน Google Sheets หรือเกิดข้อผิดพลาด', 'warning');
         }
-
-        updateGasStatusBadge(true);
       } catch (err) {
-        console.warn('Pull from Sheets failed (sandboxed/offline):', err);
-        updateGasStatusBadge(false);
-        if (!silent) {
-          showToast('ไม่สามารถดึงข้อมูลจาก Google Sheet ได้ในสภาพแวดล้อมปัจจุบัน (ใช้ข้อมูลในเครื่องแทน)', 'warning');
-        }
+        updateGasStatusBadge(false, 'Offline (ซิงค์ไม่สำเร็จ)');
+        if (!silent) showToast('ไม่สามารถดึงข้อมูลจาก Google Sheets ได้', 'error');
+      }
+    }
+
+    async function syncPushToSheets(silent = false) {
+      const url = getGasUrl();
+      if (!url) {
+        if (!silent) showToast('ยังไม่ได้ตั้งค่า Google Apps Script URL', 'warning');
+        return;
+      }
+      try {
+        const payload = {
+          action: 'syncAll',
+          headers: EXCEL_75_HEADERS,
+          rows: records.map(rec => ({
+            cols: mapRecordTo75Cols(rec),
+            raw: rec
+          }))
+        };
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        updateGasStatusBadge(true, 'ซิงค์ขึ้น Google Sheets แล้ว');
+        if (!silent) showToast(`ส่งข้อมูลขึ้น Google Sheets เรียบร้อยแล้ว (${records.length} ราย)`, 'success');
+      } catch (err) {
+        if (!silent) showToast('เกิดข้อผิดพลาดในการส่งข้อมูลขึ้น Google Sheets', 'error');
       }
     }
 
