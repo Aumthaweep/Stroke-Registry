@@ -1076,6 +1076,7 @@
 
           <div class="flex flex-wrap items-center gap-2" onclick="event.stopPropagation()">
             <select id="kpi-fy-filter" onchange="renderDashboard()" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-medical-500 outline-none">
+              <option value="2570" selected>ปีงบประมาณ 2570</option>
               <option value="ALL">ทุกปีงบประมาณ</option>
             </select>
             <button type="button" onclick="toggleMonthFilterPanel()" id="kpi-filter-toggle-btn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition cursor-pointer">
@@ -1413,6 +1414,16 @@
           <pre id="gas-code-block" class="flex-1 bg-slate-950/90 border border-slate-800 rounded-xl p-4 text-xs font-mono text-emerald-300 overflow-x-auto leading-relaxed select-all max-h-[430px] overflow-y-auto">// วางโค้ดนี้ใน Google Apps Script (Code.gs) แล้วกด Deploy > Manage deployments > แก้ไข (Edit) > เลือก New version > Deploy
 const SHEET_NAME = 'ทะเบียน Stroke';
 
+// หัวตารางแบบย่อ 26 คอลัมน์ (A - Z) สำหรับ Google Sheets
+const SHEET_26_HEADERS = [
+  'No.', 'วันที่รับบริการ', 'HN', 'ชื่อ-สกุล', 'เลขบัตรประชาชน',
+  'อายุ (ปี)', 'ช่วงอายุ', 'เพศ', 'ที่อยู่', 'พื้นที่สถานบริการ',
+  'สิทธิการรักษา', 'CVD Risk', 'โรคประจำตัว (NCDs/CVDs/เสี่ยง)', 'โรคอื่นๆ', 'NCD loss F/U',
+  'การนำส่ง', 'ชื่อ รพ.ที่ส่งมา', 'Onset-to-Door (นาที)', 'Door-to-Refer (นาที)', 'รพ.ที่ส่งต่อ (Refer)',
+  'Fast Track / เหตุผล', 'ETT', 'Type Diagnosis / Note', 'การรักษา / Admit รพ.', 'ผลลัพธ์ / ภาวะแทรกซ้อน / BI / 90วัน',
+  'HHC / หมายเหตุ'
+];
+
 function getTargetSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   return ss.getSheetByName(SHEET_NAME) || ss.getSheetByName('stroke') || ss.getSheets()[0];
@@ -1420,7 +1431,9 @@ function getTargetSheet_() {
 
 function buildJsonResponse_(payload, e) {
   const jsonStr = JSON.stringify(payload);
-  const callback = e && e.parameter && e.parameter.callback ? String(e.parameter.callback).replace(/[^a-zA-Z0-9_$.]/g, '') : '';
+  const callback = e && e.parameter && e.parameter.callback
+    ? String(e.parameter.callback).replace(/[^a-zA-Z0-9_$.]/g, '')
+    : '';
   if (callback) {
     return ContentService.createTextOutput(callback + '(' + jsonStr + ')')
       .setMimeType(ContentService.MimeType.JAVASCRIPT);
@@ -1429,88 +1442,94 @@ function buildJsonResponse_(payload, e) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-function parseRowFrom75Cols_(row) {
-  const pickOne = (pairs) => {
-    for (let i = 0; i < pairs.length; i++) {
-      if (String(row[pairs[i][0]] || '').trim() === '1') return pairs[i][1];
-    }
-    return '';
-  };
-  const pickMany = (pairs) => {
-    const res = [];
-    for (let i = 0; i < pairs.length; i++) {
-      if (String(row[pairs[i][0]] || '').trim() === '1') res.push(pairs[i][1]);
-    }
-    return res;
-  };
-  const fmtDate = (val) => {
-    if (!val) return '';
-    if (Object.prototype.toString.call(val) === '[object Date]' && !isNaN(val)) {
-      return Utilities.formatDate(val, Session.getScriptTimeZone(), 'yyyy-MM-dd');
-    }
-    return String(val).trim();
+// แปลงข้อมูล Object ของผู้ป่วย 1 ราย ให้เป็นแถวข้อมูล 26 คอลัมน์ (A - Z)
+function mapRawTo26Cols_(raw) {
+  const fmtThaiDate = (iso) => {
+    if (!iso) return '';
+    const m = String(iso).match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (!m) return String(iso);
+    const y = parseInt(m[1], 10);
+    const yBE = y < 2400 ? y + 543 : y;
+    return String(m[3]).padStart(2, '0') + '/' + String(m[2]).padStart(2, '0') + '/' + yBE;
   };
 
-  const transport = pickOne([[40, 'EMS'], [41, 'WI'], [42, 'Refer']]);
-  return {
-    id: 'gs-' + (row[2] || '') + '-' + Math.random().toString(36).slice(2, 7),
-    isSample: false,
-    caseFlag: transport === 'Refer' ? 'blue' : (transport === 'EMS' ? 'green' : 'normal'),
-    no: Number(row[0]) || '',
-    date: fmtDate(row[1]),
-    hn: String(row[2] || '').trim(),
-    name: String(row[3] || '').trim(),
-    cid: String(row[4] || '').trim(),
-    age: row[5] !== '' ? Number(row[5]) : '',
-    ageGroup: pickOne([[6, '<50'], [7, '50-59'], [8, '60-69'], [9, '70-79'], [10, '≥80']]),
-    gender: pickOne([[11, 'ชาย'], [12, 'หญิง']]),
-    address: String(row[13] || '').trim(),
-    area: pickOne([
-      [14, 'สบปราบ'], [15, 'จัวเหนือ'], [16, 'ปงกา'],
-      [17, 'นายาง(หมู่ 4 5 6 7 9 10)'], [18, 'บ้านไร่(หมู่ 1 2 3 8)'], [19, 'นอกเขต']
-    ]),
-    scheme: pickOne([[20, 'ขรก'], [21, 'UC'], [22, 'อสม'], [23, 'ปกส'], [24, 'อื่นๆ']]),
-    cvdRisk: String(row[25] || '').trim(),
-    ncds: pickMany([[26, 'HT'], [27, 'DM'], [28, 'DLP'], [29, 'CKD'], [30, 'WC เกิน']]),
-    cvds: pickMany([[31, 'CVA/TIA'], [32, 'AF'], [33, 'CAD']]),
-    riskGroup: pickMany([[34, 'High BP'], [35, 'IFG'], [36, 'ปกติ/no Hx']]),
-    otherDiseaseCheck: String(row[37] || '').trim() === '1' || String(row[38] || '').trim() !== '',
-    otherDiseaseText: String(row[38] || '').trim(),
-    ncdLossFu: String(row[39] || '').trim() === '1',
-    transport: transport,
-    onsetUnder3Hr: String(row[43] || '').trim() === '1',
-    fastTrack: pickOne([[44, 'Yes'], [45, 'non']]),
-    nonReason: pickOne([[46, 'time'], [47, 'nihss'], [48, 'trauma']]),
-    onsetToDoor: row[49] !== '' ? Number(row[49]) : '',
-    doorToRefer: row[50] !== '' ? Number(row[50]) : '',
-    ett: String(row[51] || '').trim(),
-    typeDiagnosis: pickOne([[52, 'Ischemic'], [53, 'Hemorrhage'], [54, 'ผิด']]),
-    noteDiagnosis: String(row[55] || '').trim(),
-    treatments: pickMany([
-      [56, 'rt-PA'], [57, 'MT'], [58, 'ischemic guideline'], [59, 'Craniotomy'], [60, 'conservative']
-    ]),
-    bedridden: String(row[63] || '').trim() === '1',
-    disabilityOther: String(row[64] || '').trim(),
-    complications: pickMany([[65, 'bedsore'], [66, 'UTI'], [67, 'pneumonia'], [68, 'พลัดตกหกล้ม']]),
-    palliative: String(row[69] || '').trim() === '1',
-    latestStatus: pickOne([[70, 'alive'], [71, 'Dead']]) || 'alive',
-    imc: String(row[72] || '').trim(),
-    imcCheck: String(row[72] || '').trim() !== '' && String(row[72] || '').trim() !== 'ไม่เข้า IMC' && !String(row[72] || '').trim().startsWith('N/A'),
-    notImcCheck: String(row[72] || '').trim() === 'ไม่เข้า IMC' || String(row[72] || '').trim().startsWith('ไม่เข้า IMC'),
-    naImcCheck: String(row[72] || '').trim() === 'N/A' || String(row[72] || '').trim().startsWith('N/A'),
-    biAdmission: row[79] !== undefined && row[79] !== '' ? Number(row[79]) : '',
-    bi3Month: row[80] !== undefined && row[80] !== '' ? (String(row[80]).trim() === 'N/A' ? 'N/A' : Number(row[80])) : '',
-    bi6Month: row[81] !== undefined && row[81] !== '' ? (String(row[81]).trim() === 'N/A' ? 'N/A' : Number(row[81])) : '',
-    followUp90Status: row[82] !== undefined ? String(row[82]).trim() : '',
-    hhc: String(row[73] || '').trim(),
-    remark: String(row[74] || '').trim(),
-    referHospital: String(row[75] || '').trim(),
-    referHospitalOther: String(row[76] || '').trim(),
-    admitHospital: String(row[77] || '').trim(),
-    admitHospitalOther: String(row[78] || '').trim()
-  };
+  // รวมโรคประจำตัวทั้งหมดไว้ในคอลัมน์ M
+  const diseases = []
+    .concat(Array.isArray(raw.ncds) ? raw.ncds : [])
+    .concat(Array.isArray(raw.cvds) ? raw.cvds : [])
+    .concat(Array.isArray(raw.riskGroup) ? raw.riskGroup : [])
+    .join(', ');
+
+  // รพ.ที่ส่งต่อ (Refer)
+  const referHosp = raw.referHospital === 'อื่นๆ'
+    ? ('อื่นๆ' + (raw.referHospitalOther ? ' (' + raw.referHospitalOther + ')' : ''))
+    : (raw.referHospital || '');
+
+  // Fast Track / เหตุผล non
+  const ftText = raw.transport === 'Refer'
+    ? 'ส่งมารักษาต่อ'
+    : (raw.fastTrack === 'non'
+      ? ('non' + (raw.nonReason ? ' (' + raw.nonReason + ')' : ''))
+      : (raw.fastTrack || ''));
+
+  // Type Diagnosis / Note
+  const diagText = [raw.typeDiagnosis, raw.noteDiagnosis].filter(Boolean).join(' : ');
+
+  // การรักษา / Admit รพ.
+  const rxList = Array.isArray(raw.treatments) ? raw.treatments.join(', ') : '';
+  const admitHosp = raw.admitHospital === 'อื่นๆ'
+    ? ('อื่นๆ' + (raw.admitHospitalOther ? ' (' + raw.admitHospitalOther + ')' : ''))
+    : (raw.admitHospital || '');
+  const rxAdmitText = [rxList, admitHosp ? 'Admit: ' + admitHosp : ''].filter(Boolean).join(' | ');
+
+  // ผลลัพธ์ / ภาวะแทรกซ้อน / IMC / BI / 90 วัน
+  const outcomeParts = [];
+  if (raw.latestStatus) outcomeParts.push('สถานะ: ' + raw.latestStatus);
+  if (raw.palliative) outcomeParts.push('Palliative');
+  if (raw.bedridden) outcomeParts.push('ติดเตียง');
+  if (raw.disabilityOther) outcomeParts.push('พิการ: ' + raw.disabilityOther);
+  if (Array.isArray(raw.complications) && raw.complications.length > 0) {
+    outcomeParts.push('แทรกซ้อน: ' + raw.complications.join(', '));
+  }
+  if (raw.naImcCheck) outcomeParts.push('IMC: N/A');
+  else if (raw.notImcCheck) outcomeParts.push('ไม่เข้า IMC');
+  else if (raw.imc) outcomeParts.push(raw.imc);
+  if (raw.followUp90Status) outcomeParts.push('90วัน: ' + raw.followUp90Status);
+
+  // HHC / หมายเหตุ
+  const remarkText = [raw.hhc ? 'HHC: ' + raw.hhc : '', raw.remark].filter(Boolean).join(' | ');
+
+  return [
+    raw.no || '',                                           // A (1)
+    fmtThaiDate(raw.date),                                  // B (2)
+    raw.hn || '',                                           // C (3)
+    raw.name || '',                                         // D (4)
+    raw.cid || '',                                          // E (5)
+    raw.age !== '' && raw.age !== undefined ? raw.age : '', // F (6)
+    raw.ageGroup || '',                                     // G (7)
+    raw.gender || '',                                       // H (8)
+    raw.address || '',                                      // I (9)
+    raw.area || '',                                         // J (10)
+    raw.scheme || '',                                       // K (11)
+    raw.cvdRisk || '',                                      // L (12)
+    diseases,                                               // M (13)
+    raw.otherDiseaseText || '',                             // N (14)
+    raw.ncdLossFu ? 'loss F/U' : '',                        // O (15)
+    raw.transport || '',                                    // P (16)
+    raw.fromHospital || '',                                 // Q (17)
+    raw.onsetToDoor !== '' && raw.onsetToDoor !== undefined ? raw.onsetToDoor : '', // R (18)
+    raw.doorToRefer !== '' && raw.doorToRefer !== undefined ? raw.doorToRefer : '', // S (19)
+    referHosp,                                              // T (20)
+    ftText,                                                 // U (21)
+    raw.ett || '',                                          // V (22)
+    diagText,                                               // W (23)
+    rxAdmitText,                                            // X (24)
+    outcomeParts.join(' | '),                               // Y (25)
+    remarkText                                              // Z (26)
+  ];
 }
 
+// ดึงข้อมูลจาก Google Sheets กลับไปยังเว็บแอป (GET / JSONP)
 function doGet(e) {
   try {
     const sheet = getTargetSheet_();
@@ -1521,6 +1540,7 @@ function doGet(e) {
     if (data.length <= 1) {
       return buildJsonResponse_({ status: 'ok', records: [] }, e);
     }
+
     const headers = data[0].map(h => String(h).trim());
     const jsonColIndex = headers.indexOf('RAW_JSON');
     const records = [];
@@ -1530,11 +1550,7 @@ function doGet(e) {
       if (jsonColIndex !== -1 && row[jsonColIndex]) {
         try {
           records.push(JSON.parse(row[jsonColIndex]));
-          continue;
         } catch (err) {}
-      }
-      if (String(row[2] || '').trim() !== '' || String(row[3] || '').trim() !== '') {
-        records.push(parseRowFrom75Cols_(row));
       }
     }
     return buildJsonResponse_({ status: 'ok', records: records }, e);
@@ -1543,6 +1559,7 @@ function doGet(e) {
   }
 }
 
+// รับข้อมูลจากเว็บแอปบันทึกลง Google Sheets แบบ 26 คอลัมน์ (A-Z) + คอลัมน์ซ่อน RAW_JSON (AA)
 function doPost(e) {
   try {
     const payload = JSON.parse(e.postData.contents);
@@ -1551,22 +1568,36 @@ function doPost(e) {
 
     if (payload.action === 'syncAll' && Array.isArray(payload.rows)) {
       sheet.clearContents();
-      const headers = payload.headers.concat(['RAW_JSON']);
+
+      // สร้างหัวตาราง 26 คอลัมน์ (A-Z) + RAW_JSON ในคอลัมน์ AA (คอลัมน์ที่ 27)
+      const headers = SHEET_26_HEADERS.concat(['RAW_JSON']);
       sheet.appendRow(headers);
 
+      // จัดรูปแบบหัวตารางให้อ่านง่าย
+      const headerRange = sheet.getRange(1, 1, 1, 26);
+      headerRange.setFontWeight('bold').setBackground('#e0f2fe');
+
       payload.rows.forEach((item, idx) => {
-        const rowValues = item.cols.concat([JSON.stringify(item.raw)]);
+        const raw = item.raw || {};
+        const cols26 = mapRawTo26Cols_(raw);
+        const rowValues = cols26.concat([JSON.stringify(raw)]);
         sheet.appendRow(rowValues);
+
+        // จัดสีตัวอักษรตามช่องทางการนำส่งในคอลัมน์ A - Z
         const rowNum = idx + 2;
-        const range = sheet.getRange(rowNum, 1, 1, 75);
-        if (item.raw.transport === 'Refer' || item.raw.caseFlag === 'blue') {
-          range.setFontColor('#1d4ed8');
-        } else if (item.raw.transport === 'EMS' || item.raw.caseFlag === 'green') {
-          range.setFontColor('#15803d');
+        const range = sheet.getRange(rowNum, 1, 1, 26);
+        if (raw.transport === 'Refer' || raw.caseFlag === 'blue') {
+          range.setFontColor('#1d4ed8'); // สีน้ำเงิน: ส่งจากที่อื่นมารักษาต่อ
+        } else if (raw.transport === 'EMS' || raw.caseFlag === 'green') {
+          range.setFontColor('#15803d'); // สีเขียว: EMS
         } else {
-          range.setFontColor('#000000');
+          range.setFontColor('#000000'); // สีดำ: WI
         }
       });
+
+      // ซ่อนคอลัมน์ AA (RAW_JSON) เพื่อไม่ให้รกสายตาเวลาเปิดดูใน Google Sheets
+      sheet.hideColumns(27);
+
       return ContentService.createTextOutput(JSON.stringify({ status: 'ok', count: payload.rows.length }))
         .setMimeType(ContentService.MimeType.JSON);
     }
@@ -2381,19 +2412,6 @@ function doPost(e) {
         document.querySelectorAll('input[name="fastTrack"]').forEach(r => { r.required = true; });
         document.querySelectorAll('input[name="ett"]').forEach(r => { r.required = true; });
         toggleFastTrackReason();
-      }
-    }
-
-    function toggleReferHospitalOther(shouldFocus = false) {
-      const selected = getRadioValue('referHospital');
-      const inputEl = document.getElementById('f-referHospitalOther');
-      if (!inputEl) return;
-      if (selected === 'อื่นๆ') {
-        inputEl.required = true;
-        if (shouldFocus) inputEl.focus();
-      } else {
-        inputEl.required = false;
-        if (selected) inputEl.value = '';
       }
     }
 
@@ -3226,9 +3244,9 @@ function doPost(e) {
     function renderDashboard() {
       dashboardDrilldownGroups = {};
 
-      // Populate Fiscal Year selector
+      // Populate Fiscal Year selector (ค่าเริ่มต้นเป็น ปีงบประมาณ 2570)
       const fySelect = document.getElementById('kpi-fy-filter');
-      const currentFyVal = fySelect ? fySelect.value : 'ALL';
+      const currentFyVal = fySelect && fySelect.value ? fySelect.value : '2570';
       const fySet = new Set([2570]);
       records.forEach(r => {
         const fy = getFiscalYearBE(r.date);
@@ -3236,10 +3254,11 @@ function doPost(e) {
       });
       const sortedFys = Array.from(fySet).sort((a, b) => b - a);
       if (fySelect) {
-        fySelect.innerHTML = `<option value="ALL">ทุกปีงบประมาณ</option>` +
-          sortedFys.map(fy => `<option value="${fy}" ${String(fy) === currentFyVal ? 'selected' : ''}>ปีงบประมาณ ${fy}</option>`).join('');
+        fySelect.innerHTML =
+          sortedFys.map(fy => `<option value="${fy}" ${String(fy) === currentFyVal ? 'selected' : ''}>ปีงบประมาณ ${fy}</option>`).join('') +
+          `<option value="ALL" ${currentFyVal === 'ALL' ? 'selected' : ''}>ทุกปีงบประมาณ</option>`;
       }
-      const selectedFy = fySelect ? fySelect.value : 'ALL';
+      const selectedFy = fySelect ? fySelect.value : '2570';
 
       // Render Month chips
       const monthSelectorEl = document.getElementById('kpi-month-selector');
@@ -4082,6 +4101,15 @@ function doPost(e) {
         clone.querySelectorAll('.lg\\:col-span-8').forEach(el => {
           el.style.gridColumn = 'span 8 / span 8';
         });
+        clone.querySelectorAll('.lg\\:grid-cols-3').forEach(el => {
+          el.style.display = 'grid';
+          el.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))';
+        });
+        clone.querySelectorAll('.lg\\:grid-cols-4').forEach(el => {
+          el.style.display = 'grid';
+          el.style.gridTemplateColumns = 'repeat(4, minmax(0, 1fr))';
+        });
+
         // เพิ่มขนาดตัวหนังสือในไฟล์รูปภาพให้ใหญ่ขึ้น อ่านชัดเจน โดยไม่ทับซ้อนกับเส้นกราฟ
         clone.querySelectorAll('h3').forEach(el => {
           el.style.fontSize = '17px';
