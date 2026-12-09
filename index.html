@@ -1267,12 +1267,12 @@
           </div>
         </div>
 
-        <!-- ผลลัพธ์การรักษา (Dead, Palliative, ติดเตียง, ภาวะแทรกซ้อน) -->
+        <!-- ผลลัพธ์การรักษา (Dead, Palliative, ภาวะแทรกซ้อน) -->
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
           <div>
             <h3 class="text-[13px] font-bold text-slate-800 mb-1.5 flex items-center gap-1.5 leading-tight whitespace-nowrap tracking-tight">
               <i data-lucide="heart-pulse" class="w-4 h-4 text-rose-600 shrink-0"></i>
-              <span>ผลลัพธ์การรักษา (สถานะ / Palliative / ติดเตียง)</span>
+              <span>ผลลัพธ์การรักษา (สถานะ / Palliative / IMC)</span>
             </h3>
             <div id="kpi-outcome-list" class="space-y-1 text-xs sm:text-sm font-body"></div>
           </div>
@@ -3527,8 +3527,10 @@ function doPost(e) {
       }
 
       // Fast Track & non details
+      const onsetUnder3HrList = localCases.filter(r => !!r.onsetUnder3Hr);
       const ftNonList = localCases.filter(r => r.fastTrack === 'non');
       renderProgressBarList('kpi-ft-detail-list', [
+        { label: 'Onset < 3 hr (<180 นาที)', title: 'ผู้ป่วยที่มาถึงภายใน 3 ชั่วโมง (Onset < 3 hr)', list: onsetUnder3HrList, color: 'bg-sky-600' },
         { label: 'Fast Track: Yes', list: ftYesList, color: 'bg-emerald-500' },
         { label: 'Fast Track: non', list: ftNonList, color: 'bg-amber-500' },
         { label: 'เหตุผล non: time (เกินเวลา)', list: ftNonList.filter(r => r.nonReason === 'time'), color: 'bg-amber-400' },
@@ -3596,6 +3598,7 @@ function doPost(e) {
       })), admitWithHosp.length || total, 'bg-indigo-600', 'adm-hosp');
 
       // Outcomes (alive, Dead, Follow-up 90d Dead, Palliative, Bedridden, IMC)
+      // Outcomes (alive, Dead, Follow-up 90d Dead, Palliative, IMC)
       const imcList = filtered.filter(r => !!r.imcCheck || (String(r.imc || '').startsWith('IMC') && !r.notImcCheck && !r.naImcCheck));
       const dead90DaysList = filtered.filter(r => r.followUp90Status === 'เสียชีวิต');
 
@@ -3604,7 +3607,6 @@ function doPost(e) {
         { label: 'Dead (เสียชีวิต)', list: filtered.filter(r => r.latestStatus === 'Dead'), color: 'bg-rose-500' },
         { label: 'เสียชีวิตภายใน 90 วันหลังรักษา', list: dead90DaysList, color: 'bg-rose-700' },
         { label: 'Palliative Care', list: filtered.filter(r => !!r.palliative), color: 'bg-purple-500' },
-        { label: 'ภาวะพิการ: ติดเตียง', list: filtered.filter(r => !!r.bedridden), color: 'bg-amber-500' },
         { label: 'เข้าเกณฑ์ IMC', list: imcList, color: 'bg-teal-600' }
       ], total, 'bg-emerald-600', 'outcome');
 
