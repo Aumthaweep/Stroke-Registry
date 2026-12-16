@@ -928,6 +928,10 @@
             <i data-lucide="filter-x" class="w-3.5 h-3.5"></i>
             <span id="clear-drilldown-filter-label">ล้างตัวกรองจากแดชบอร์ด</span>
           </button>
+          <button type="button" onclick="cleanDuplicateRecords(false)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50/70 text-amber-800 hover:bg-amber-100 text-xs font-semibold transition cursor-pointer">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>ล้างข้อมูลซ้ำ</span>
+          </button>
           <button onclick="clearSampleData()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs font-medium transition">
             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
             <span>ล้างข้อมูลตัวอย่าง</span>
@@ -1001,6 +1005,8 @@
               <option value="">ทุกสถานะ</option>
               <option value="alive">alive</option>
               <option value="Dead">Dead</option>
+              <option value="KPI_ON">นับ KPI (เปิด)</option>
+              <option value="KPI_OFF">ไม่นับ KPI (ปิด)</option>
             </select>
           </div>
         </div>
@@ -1034,6 +1040,7 @@
                 <th class="py-3.5 px-4">Fast Track / เวลา</th>
                 <th class="py-3.5 px-4">Diagnosis / Rx</th>
                 <th class="py-3.5 px-4">สถานะ</th>
+                <th class="py-3.5 px-4 text-center">คำนวณ KPI</th>
                 <th class="py-3.5 px-4 text-right">จัดการ</th>
               </tr>
             </thead>
@@ -1075,6 +1082,14 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2" onclick="event.stopPropagation()">
+            <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 border border-slate-200" role="group" aria-label="เลือกเวอร์ชันแดชบอร์ด">
+              <button type="button" id="dashboard-ver-btn-1" onclick="switchDashboardVersion(1)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-medical-800 shadow-2xs transition cursor-pointer">
+                Version 1: KPI ละเอียด
+              </button>
+              <button type="button" id="dashboard-ver-btn-2" onclick="switchDashboardVersion(2)" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                Version 2: อินโฟกราฟิก
+              </button>
+            </div>
             <select id="kpi-fy-filter" onchange="renderDashboard()" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-medical-500 outline-none">
               <option value="2570" selected>ปีงบประมาณ 2570</option>
               <option value="ALL">ทุกปีงบประมาณ</option>
@@ -1155,10 +1170,10 @@
           </div>
 
           <!-- กราฟเส้น SVG รายเดือน -->
-          <div id="kpi-monthly-trend-chart" class="w-full overflow-x-auto">
+          <div id="kpi-monthly-trend-chart" class="w-full overflow-hidden">
             <!-- SVG line chart injected by JS -->
           </div>
-          <div id="kpi-monthly-trend-boxes" class="grid grid-cols-6 sm:grid-cols-12 gap-1 pt-2 border-t border-slate-100">
+          <div id="kpi-monthly-trend-boxes" class="grid grid-cols-6 sm:grid-cols-12 gap-1.5 pt-2 border-t border-slate-100">
             <!-- Monthly summary boxes injected by JS -->
           </div>
         </div>
@@ -1323,6 +1338,311 @@
         </div>
       </div>
       </div><!-- /#dashboard-capture-area -->
+
+      <!-- =================================================================== -->
+      <!-- DASHBOARD VERSION 2: อินโฟกราฟิกภาคีเครือข่าย & BEFAST / 1669         -->
+      <!-- =================================================================== -->
+      <div id="dashboard-v2-capture-area" class="hidden space-y-4">
+        <!-- แถวบน: จำนวนผู้ป่วยทั้งหมด + กราฟเส้นจำนวนผู้ป่วยรายเดือน -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <!-- จำนวนผู้ป่วยทั้งหมด + แยกเพศ + อายุ > 60 ปี -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="text-sm font-bold text-slate-800 leading-tight">จำนวนผู้ป่วยทั้งหมดในทะเบียน</span>
+                <div class="flex items-baseline gap-2 mt-1.5">
+                  <span class="text-4xl font-extrabold text-[#0b3564] leading-none" id="v2-total-count">0</span>
+                  <span class="text-sm font-semibold text-slate-600">ราย</span>
+                </div>
+                <p id="v2-total-subtext" class="text-xs text-slate-500 font-body mt-1">รับบริการในพื้นที่ 0 ราย • ส่งต่อมารักษาต่อ 0 ราย</p>
+              </div>
+              <div class="p-2.5 bg-sky-50 text-sky-700 rounded-xl border border-sky-200 shrink-0">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <!-- ข้อมูลแยกเพศ และ อายุ > 60 ปี -->
+            <div class="pt-3 border-t border-slate-100 space-y-2.5">
+              <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <i data-lucide="user-check" class="w-3.5 h-3.5 text-teal-600"></i>
+                <span>ข้อมูลแยกเพศ และกลุ่มอายุ &gt; 60 ปี</span>
+              </div>
+              <div id="v2-gender-age-cards" class="grid grid-cols-3 gap-2">
+                <!-- Injected by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- กราฟเส้นจำนวนผู้ป่วยรายเดือน -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-2.5">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5 leading-tight">
+                  <i data-lucide="trending-up" class="w-4 h-4 text-sky-600"></i>
+                  <span>กราฟเส้นจำนวนผู้ป่วยรายเดือน (ต.ค. – ก.ย.)</span>
+                </h3>
+                <p class="text-xs text-slate-500 font-body mt-0.5">แสดงแนวโน้มจำนวนผู้ป่วยแต่ละเดือนตามปีงบประมาณ</p>
+              </div>
+              <span id="v2-peak-month-badge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+                สูงสุด: -
+              </span>
+            </div>
+
+            <div id="v2-monthly-trend-chart" class="w-full overflow-hidden">
+              <!-- SVG line chart injected by JS -->
+            </div>
+            <div id="v2-monthly-trend-boxes" class="grid grid-cols-12 gap-1 pt-2 border-t border-slate-100">
+              <!-- Monthly summary boxes injected by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- แถวกลาง: ข้อมูลแยกตามพื้นที่สถานบริการ (รพ.สต.) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h3 class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <i data-lucide="map-pin" class="w-4 h-4 text-medical-600"></i>
+              <span>ข้อมูลแยกตามพื้นที่สถานบริการ (รพ.สต. / เขต)</span>
+            </h3>
+            <span class="text-[11px] text-slate-500 font-body">คลิกเพื่อดูรายชื่อผู้ป่วย</span>
+          </div>
+          <div id="v2-area-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+
+        <!-- แถวกลาง-ล่าง: Type Diagnosis (กราฟวงกลม) + เสียชีวิต 90 วัน + ปัจจัยเสี่ยง/โรค -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <!-- Type Diagnosis (กราฟวงกลม) + เสียชีวิตภายใน 90 วัน -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5 mb-2.5">
+                <i data-lucide="pie-chart" class="w-4 h-4 text-indigo-600"></i>
+                <span>Type Diagnosis (ชนิดโรคหลอดเลือดสมอง)</span>
+              </h3>
+              <div id="v2-diagnosis-pie-container" class="flex flex-col sm:flex-row items-center gap-4">
+                <!-- SVG Donut/Pie Chart & Legend injected by JS -->
+              </div>
+            </div>
+
+            <!-- การ์ดเสียชีวิตภายใน 90 วันหลังรักษา -->
+            <div id="v2-dead90-card" class="pt-3 border-t border-slate-100">
+              <!-- Injected by JS -->
+            </div>
+          </div>
+
+          <!-- ข้อมูลปัจจัยเสี่ยง / โรคประจำตัว -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="activity-square" class="w-4 h-4 text-teal-600"></i>
+                <span>ข้อมูลปัจจัยเสี่ยงและโรคประจำตัวที่สำคัญ</span>
+              </h3>
+              <span class="text-xs text-slate-500 font-body">คลิกเพื่อดูรายชื่อผู้ป่วย</span>
+            </div>
+
+            <!-- 4 โรคหลัก (ไม่แสดงจำนวนและ %) -->
+            <div>
+              <div class="text-[11px] font-bold text-slate-600 mb-2">โรคประจำตัวหลักที่พบในผู้ป่วยโรคหลอดเลือดสมอง</div>
+              <div id="v2-risk-diseases-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <!-- Injected by JS -->
+              </div>
+            </div>
+
+            <!-- ภาวะโภชนาการเกิน & CVD Risk > 20% (แสดง %) -->
+            <div class="pt-2.5 border-t border-slate-100">
+              <div class="text-[11px] font-bold text-slate-600 mb-2">กลุ่มเสี่ยงสำคัญ (ร้อยละของผู้ป่วยทั้งหมด)</div>
+              <div id="v2-risk-pct-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <!-- Injected by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- แถวล่าง: อินโฟกราฟิก BEFAST & 1669 + 6 ภาคีเครือข่าย -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <!-- คอลัมน์ซ้าย (7 ส่วน): กล่องข้อความ + ปัญหาที่ต้องเร่งแก้ไข BEFAST & 1669 -->
+          <div class="lg:col-span-7 flex flex-col gap-3.5">
+            <!-- กล่องคำพูดสรุปสถานการณ์อำเภอสบปราบ -->
+            <div class="bg-[#0b3564] text-white rounded-2xl p-4 sm:p-5 shadow-sm border border-sky-900/40 relative">
+              <p class="text-sm sm:text-base font-bold leading-relaxed text-center">
+                <span class="text-amber-400 text-xl font-extrabold mr-1">“</span>
+                Stroke เป็นปัญหาสำคัญของอำเภอสบปราบ และส่งผลต่อการเสียชีวิตและความพิการของประชาชน รักษาได้ หากประชาชนรู้จักอาการ สังเกตอาการ BEFAST เข้าถึงบริการได้เร็ว และทุกภาคส่วนร่วมกันสร้างความรอบรู้ในชุมชน
+                <span class="text-amber-400 text-xl font-extrabold ml-1">”</span>
+              </p>
+            </div>
+
+            <!-- แถบหัวข้อ ปัญหาที่ต้องเร่งแก้ไข -->
+            <div class="bg-gradient-to-r from-purple-500 to-fuchsia-500 text-white px-5 py-2.5 rounded-2xl shadow-xs flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base sm:text-lg font-bold">ปัญหาที่ต้องเร่งแก้ไข : การเข้าถึงบริการ</h3>
+              <span id="v2-case-base-badge" class="text-xs font-semibold bg-white/20 px-2.5 py-1 rounded-full">ฐานข้อมูล: 0 ราย</span>
+            </div>
+
+            <!-- กล่องเส้นทาง BEFAST -> 1669 -> รพ. -> Fast Track -> Refer + 4 ตัวเลข KPI จริง -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex-1 flex flex-col justify-between space-y-4">
+              <!-- แผนภาพ BEFAST & Pathway -->
+              <div class="bg-slate-50/90 rounded-xl border border-slate-200/80 p-3">
+                <div class="text-center text-xs font-extrabold text-slate-800 mb-2">รู้ <span class="text-rose-600">BEFAST</span> &amp; เส้นทางส่งต่อผู้ป่วยฉุกเฉิน</div>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 items-center text-center">
+                  <!-- BEFAST -->
+                  <div class="sm:col-span-2 bg-white rounded-xl p-2 border border-slate-200 shadow-2xs">
+                    <div class="grid grid-cols-6 gap-1">
+                      <div>
+                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-rose-600 text-white font-bold text-xs">B</span>
+                        <div class="text-[10px] font-bold text-slate-800 mt-0.5">Balance</div>
+                        <div class="text-[9px] text-slate-500 leading-tight">เสียการทรงตัว</div>
+                      </div>
+                      <div>
+                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500 text-white font-bold text-xs">E</span>
+                        <div class="text-[10px] font-bold text-slate-800 mt-0.5">Eyes</div>
+                        <div class="text-[9px] text-slate-500 leading-tight">ตามัว</div>
+                      </div>
+                      <div>
+                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-orange-500 text-white font-bold text-xs">F</span>
+                        <div class="text-[10px] font-bold text-slate-800 mt-0.5">Face</div>
+                        <div class="text-[9px] text-slate-500 leading-tight">หน้าเบี้ยว</div>
+                      </div>
+                      <div>
+                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-600 text-white font-bold text-xs">A</span>
+                        <div class="text-[10px] font-bold text-slate-800 mt-0.5">Arms</div>
+                        <div class="text-[9px] text-slate-500 leading-tight">แขนขาอ่อนแรง</div>
+                      </div>
+                      <div>
+                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-sky-600 text-white font-bold text-xs">S</span>
+                        <div class="text-[10px] font-bold text-slate-800 mt-0.5">Speech</div>
+                        <div class="text-[9px] text-slate-500 leading-tight">พูดไม่ชัด</div>
+                      </div>
+                      <div>
+                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-purple-600 text-white font-bold text-xs">T</span>
+                        <div class="text-[10px] font-bold text-slate-800 mt-0.5">Time</div>
+                        <div class="text-[9px] text-slate-500 leading-tight">รีบโทร 1669</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- โทร 1669 -->
+                  <div class="bg-white rounded-xl p-2.5 border border-rose-200 flex flex-col items-center justify-center">
+                    <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-1">
+                      <i data-lucide="ambulance" class="w-4 h-4"></i>
+                    </div>
+                    <div class="text-xs font-bold text-rose-700">โทร 1669</div>
+                    <div class="text-[10px] text-slate-500">ระบบการแพทย์ฉุกเฉิน</div>
+                  </div>
+
+                  <!-- โรงพยาบาล / Fast Track -->
+                  <div class="bg-white rounded-xl p-2.5 border border-sky-200 flex flex-col items-center justify-center">
+                    <div class="w-8 h-8 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center mb-1">
+                      <i data-lucide="timer" class="w-4 h-4"></i>
+                    </div>
+                    <div class="text-xs font-bold text-sky-800">Fast Track</div>
+                    <div class="text-[10px] text-slate-500">รพ.สบปราบ</div>
+                  </div>
+
+                  <!-- ส่งต่อ (Refer) -->
+                  <div class="bg-white rounded-xl p-2.5 border border-indigo-200 flex flex-col items-center justify-center">
+                    <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center mb-1">
+                      <i data-lucide="hospital" class="w-4 h-4"></i>
+                    </div>
+                    <div class="text-xs font-bold text-indigo-800">ส่งต่อ (Refer)</div>
+                    <div class="text-[10px] text-slate-500">รักษาเฉพาะทาง</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- การ์ดตัวเลข KPI 4 ช่องคำนวณจากข้อมูลจริง -->
+              <div id="v2-kpi-cards-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <!-- Injected by JS -->
+              </div>
+
+              <!-- แถบแจ้งเตือนสีแดงด้านล่าง -->
+              <div class="bg-rose-700 text-white px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-center shadow-2xs">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-300 shrink-0"></i>
+                <span>ผู้ป่วยส่วนใหญ่ยังไม่ใช้ระบบ 1669 และมาถึงโรงพยาบาลไม่ทันช่วงเวลาทองของการรักษา</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- คอลัมน์ขวา (5 ส่วน): ทุกภาคส่วนร่วมกัน ลดความเสี่ยง ลดป่วย ลดพิการ -->
+          <div class="lg:col-span-5 flex flex-col gap-3.5">
+            <div class="bg-[#0d4d9c] text-white px-5 py-3 rounded-2xl shadow-xs text-center">
+              <h3 class="text-base sm:text-lg font-bold">ทุกภาคส่วนร่วมกัน ลดความเสี่ยง ลดป่วย ลดพิการ</h3>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex-1 flex flex-col justify-start gap-2.5">
+              <!-- บทบาท 6 ภาคีเครือข่าย -->
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200/80 text-center flex flex-col items-center justify-center">
+                  <div class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center mb-1.5">
+                    <i data-lucide="landmark" class="w-5 h-5"></i>
+                  </div>
+                  <div class="text-xs font-bold text-slate-900">ที่ว่าการอำเภอ</div>
+                  <div class="text-[11px] font-medium text-sky-800 mt-0.5">ขับเคลื่อนนโยบาย</div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-teal-50/70 border border-teal-200/80 text-center flex flex-col items-center justify-center">
+                  <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center mb-1.5">
+                    <i data-lucide="building-2" class="w-5 h-5"></i>
+                  </div>
+                  <div class="text-xs font-bold text-slate-900">อปท.</div>
+                  <div class="text-[11px] font-medium text-teal-800 mt-0.5">สนับสนุนการรณรงค์</div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-center flex flex-col items-center justify-center">
+                  <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-1.5">
+                    <i data-lucide="heart-pulse" class="w-5 h-5"></i>
+                  </div>
+                  <div class="text-xs font-bold text-slate-900">รพ.สต.</div>
+                  <div class="text-[11px] font-medium text-emerald-800 mt-0.5">คัดกรองกลุ่มเสี่ยง</div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200/80 text-center flex flex-col items-center justify-center">
+                  <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center mb-1.5">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                  </div>
+                  <div class="text-xs font-bold text-slate-900">อสม.</div>
+                  <div class="text-[11px] font-medium text-indigo-800 mt-0.5">ให้ความรู้</div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 text-center flex flex-col items-center justify-center">
+                  <div class="w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center mb-1.5">
+                    <i data-lucide="megaphone" class="w-5 h-5"></i>
+                  </div>
+                  <div class="text-xs font-bold text-slate-900">กำนัน ผู้ใหญ่บ้าน</div>
+                  <div class="text-[11px] font-medium text-amber-800 mt-0.5">สื่อสารในชุมชน</div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-purple-50/70 border border-purple-200/80 text-center flex flex-col items-center justify-center">
+                  <div class="w-9 h-9 rounded-xl bg-purple-600 text-white flex items-center justify-center mb-1.5">
+                    <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                  </div>
+                  <div class="text-xs font-bold text-slate-900">โรงเรียน</div>
+                  <div class="text-[11px] font-medium text-purple-800 mt-0.5">ถ่ายทอดความรู้สู่ครอบครัว</div>
+                </div>
+              </div>
+
+              <!-- แถวล่าง: ประชาชน โทร 1669 + รู้เร็ว รักษาไว (ขยับขึ้นชิดด้านบน) -->
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-2.5 border-t border-slate-100 items-stretch">
+                <div class="sm:col-span-5 p-3 rounded-xl bg-rose-50 border border-rose-200 flex flex-col items-center justify-center text-center">
+                  <div class="w-8 h-8 rounded-full bg-rose-600 text-white flex items-center justify-center mb-1">
+                    <i data-lucide="phone-call" class="w-4 h-4"></i>
+                  </div>
+                  <div class="text-xs font-bold text-slate-900">ประชาชน</div>
+                  <div class="text-[11px] font-bold text-rose-700">โทร 1669 เมื่อสงสัย Stroke</div>
+                </div>
+                <div class="sm:col-span-7 p-3.5 rounded-xl bg-gradient-to-r from-sky-50 to-indigo-50 border-2 border-sky-300 flex items-center justify-between gap-3">
+                  <div>
+                    <div class="text-base sm:text-lg font-extrabold text-[#0b3564] leading-tight">รู้เร็ว รักษาไว</div>
+                    <div class="text-xs sm:text-sm font-bold text-sky-800 mt-0.5">ลดโอกาสพิการและเสียชีวิต</div>
+                  </div>
+                  <div class="w-11 h-11 rounded-2xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <i data-lucide="brain" class="w-6 h-6"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /#dashboard-v2-capture-area -->
     </section>
 
     <!-- =================================================================== -->
@@ -1958,6 +2278,7 @@ function doPost(e) {
         ...rec,
         area,
         caseFlag,
+        excludeFromKpi: !!rec.excludeFromKpi,
         ncds: Array.isArray(rec.ncds) ? rec.ncds : [],
         cvds: Array.isArray(rec.cvds) ? rec.cvds : [],
         riskGroup: Array.isArray(rec.riskGroup) ? rec.riskGroup : [],
@@ -2621,6 +2942,62 @@ function doPost(e) {
       updateBadges();
     }
 
+    function deduplicateRecordsList(list) {
+      const seenKeys = new Set();
+      const unique = [];
+      for (const item of list) {
+        if (!item || typeof item !== 'object') continue;
+        const norm = normalizeRecord(item);
+        const hnKey = String(norm.hn || '').trim();
+        const nameKey = String(norm.name || '').trim();
+        const dateKey = String(norm.date || '').trim();
+        const compositeKey = (hnKey && dateKey)
+          ? `hn:${hnKey}|date:${dateKey}`
+          : (hnKey && nameKey)
+            ? `hn:${hnKey}|name:${nameKey}`
+            : `id:${norm.id}`;
+
+        if (seenKeys.has(compositeKey)) {
+          continue;
+        }
+        seenKeys.add(compositeKey);
+        unique.push(norm);
+      }
+
+      unique.sort((a, b) => {
+        const dA = String(a.date || '');
+        const dB = String(b.date || '');
+        if (dA !== dB) return dA.localeCompare(dB);
+        return (Number(a.no) || 0) - (Number(b.no) || 0);
+      });
+
+      unique.forEach((rec, idx) => {
+        rec.no = idx + 1;
+      });
+      return unique;
+    }
+
+    function cleanDuplicateRecords(silent = false) {
+      const beforeCount = records.length;
+      records = deduplicateRecordsList(records);
+      const removedCount = beforeCount - records.length;
+      saveRecordsToStorage();
+      resetForm();
+      renderTable();
+      if (!document.getElementById('tab-dashboard')?.classList.contains('hidden')) {
+        renderDashboard();
+      }
+      if (!silent) {
+        if (removedCount > 0) {
+          showToast(`ลบข้อมูลที่ซ้ำกันออก ${removedCount} ราย เหลือข้อมูลสุทธิ ${records.length} ราย`, 'success');
+          if (getGasUrl()) syncPushToSheets(true);
+        } else {
+          showToast(`ตรวจสอบแล้วไม่พบข้อมูลซ้ำ (ยอดรวม ${records.length} ราย)`, 'info');
+        }
+      }
+      return removedCount;
+    }
+
     function updateBadges() {
       const navBadge = document.getElementById('nav-total-badge');
       if (navBadge) navBadge.textContent = String(records.length);
@@ -2696,10 +3073,12 @@ function doPost(e) {
 
       const otherText = (document.getElementById('f-otherDiseaseText')?.value || '').trim();
       const otherCheck = !!document.getElementById('f-otherDiseaseCheck')?.checked || otherText !== '';
+      const prevRec = existingId ? records.find(r => r.id === existingId) : null;
 
       const recObj = normalizeRecord({
         id: existingId || ('rec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
         isSample: false,
+        excludeFromKpi: prevRec ? !!prevRec.excludeFromKpi : false,
         no: Number(document.getElementById('f-no')?.value) || getNextNo(),
         date: document.getElementById('f-date')?.value || '',
         hn: (document.getElementById('f-hn')?.value || '').trim(),
@@ -2925,8 +3304,10 @@ function doPost(e) {
         if (transportFilter && rec.transport !== transportFilter) {
           return false;
         }
-        if (statusFilter && rec.latestStatus !== statusFilter) {
-          return false;
+        if (statusFilter) {
+          if (statusFilter === 'KPI_ON' && rec.excludeFromKpi) return false;
+          else if (statusFilter === 'KPI_OFF' && !rec.excludeFromKpi) return false;
+          else if (statusFilter !== 'KPI_ON' && statusFilter !== 'KPI_OFF' && rec.latestStatus !== statusFilter) return false;
         }
         if (imcFilter) {
           const isImc = !!rec.imcCheck || (String(rec.imc || '').startsWith('IMC') && !rec.notImcCheck && !rec.naImcCheck);
@@ -2954,6 +3335,25 @@ function doPost(e) {
       const btn = document.getElementById('clear-drilldown-filter-btn');
       if (btn) btn.classList.add('hidden');
       renderTable();
+    }
+
+    function toggleRecordKpiInclusion(id) {
+      const idx = records.findIndex(r => r.id === id);
+      if (idx === -1) return;
+      const currentExcluded = !!records[idx].excludeFromKpi;
+      records[idx].excludeFromKpi = !currentExcluded;
+      saveRecordsToStorage();
+      renderTable();
+      if (!document.getElementById('tab-dashboard')?.classList.contains('hidden')) {
+        renderDashboard();
+      }
+      const nextStateLabel = records[idx].excludeFromKpi
+        ? `ปิดการนำ "${records[idx].name}" มาคำนวณแดชบอร์ด/KPI แล้ว`
+        : `เปิดการนำ "${records[idx].name}" มาคำนวณแดชบอร์ด/KPI แล้ว`;
+      showToast(nextStateLabel, records[idx].excludeFromKpi ? 'warning' : 'success');
+      if (getGasUrl()) {
+        syncPushToSheets(true);
+      }
     }
 
     function renderTable() {
@@ -3023,12 +3423,26 @@ function doPost(e) {
           ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Dead</span>`
           : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">alive</span>`;
 
+        const isExcluded = !!rec.excludeFromKpi;
+        const rowOpacityClass = isExcluded ? 'bg-slate-50/80 opacity-70' : 'hover:bg-slate-50/90';
+        const kpiSwitchHtml = `
+          <div class="inline-flex flex-col items-center gap-1">
+            <button type="button" onclick="toggleRecordKpiInclusion('${escapeHtml(rec.id)}')" role="switch" aria-checked="${!isExcluded}" title="${isExcluded ? 'ปิดอยู่: คลิกเพื่อเปิดนำมาคำนวณแดชบอร์ด/KPI' : 'เปิดอยู่: คลิกเพื่อปิดไม่นำมาคำนวณแดชบอร์ด/KPI'}" class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${!isExcluded ? 'bg-emerald-600' : 'bg-slate-300'}">
+              <span class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition duration-200 ease-in-out ${!isExcluded ? 'translate-x-4' : 'translate-x-0'}"></span>
+            </button>
+            <span class="text-[10px] font-semibold ${!isExcluded ? 'text-emerald-700' : 'text-slate-500'}">${!isExcluded ? 'เปิดนับ' : 'ปิดนับ'}</span>
+          </div>
+        `;
+
         return `
-          <tr class="hover:bg-slate-50/90 transition ${textColorClass}">
+          <tr class="transition ${rowOpacityClass} ${textColorClass}">
             <td class="py-3 px-4 font-semibold whitespace-nowrap">${escapeHtml(rec.no)}</td>
             <td class="py-3 px-4 whitespace-nowrap text-xs">${escapeHtml(formatIsoToThaiDate(rec.date))}</td>
             <td class="py-3 px-4">
-              <div class="font-bold">${escapeHtml(rec.name)}</div>
+              <div class="font-bold flex flex-wrap items-center gap-1.5">
+                <span>${escapeHtml(rec.name)}</span>
+                ${isExcluded ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-200 text-slate-700 font-sans">ไม่นับ KPI</span>' : ''}
+              </div>
               <div class="text-xs opacity-80 font-mono">HN: ${escapeHtml(rec.hn)} ${rec.isSample ? '<span class="ml-1 px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 font-sans text-[10px]">ตัวอย่าง</span>' : ''}</div>
             </td>
             <td class="py-3 px-4 whitespace-nowrap text-xs">
@@ -3053,6 +3467,9 @@ function doPost(e) {
             <td class="py-3 px-4 whitespace-nowrap space-y-1">
               <div>${statusBadge}</div>
               ${rec.palliative ? `<div><span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-100 text-purple-800">Palliative</span></div>` : ''}
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap text-center">
+              ${kpiSwitchHtml}
             </td>
             <td class="py-3 px-4 whitespace-nowrap text-right">
               <div class="inline-flex items-center gap-1.5">
@@ -3091,6 +3508,37 @@ function doPost(e) {
 
     let selectedDashboardMonths = new Set();
     let dashboardDrilldownGroups = {};
+    let activeDashboardVersion = 1;
+
+    function switchDashboardVersion(ver) {
+      activeDashboardVersion = ver === 2 ? 2 : 1;
+      const v1Area = document.getElementById('dashboard-capture-area');
+      const v2Area = document.getElementById('dashboard-v2-capture-area');
+      const btn1 = document.getElementById('dashboard-ver-btn-1');
+      const btn2 = document.getElementById('dashboard-ver-btn-2');
+
+      if (v1Area && v2Area) {
+        if (activeDashboardVersion === 1) {
+          v1Area.classList.remove('hidden');
+          v2Area.classList.add('hidden');
+        } else {
+          v1Area.classList.add('hidden');
+          v2Area.classList.remove('hidden');
+        }
+      }
+
+      if (btn1 && btn2) {
+        if (activeDashboardVersion === 1) {
+          btn1.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-medical-800 shadow-2xs transition cursor-pointer';
+          btn2.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        } else {
+          btn2.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-medical-800 shadow-2xs transition cursor-pointer';
+          btn1.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        }
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
 
     function getFiscalYearBE(dateIso) {
       const m = String(dateIso || '').match(/^(\d{4})-(\d{1,2})-/);
@@ -3259,33 +3707,22 @@ function doPost(e) {
           `<option value="ALL" ${currentFyVal === 'ALL' ? 'selected' : ''}>ทุกปีงบประมาณ</option>`;
       }
       const selectedFy = fySelect ? fySelect.value : '2570';
-
-      // Render Month chips
-      const monthSelectorEl = document.getElementById('kpi-month-selector');
-      if (monthSelectorEl) {
-        monthSelectorEl.innerHTML = FY_MONTHS_ORDER.map(item => {
-          const active = selectedDashboardMonths.has(item.m);
-          return `
-            <button type="button" onclick="toggleDashboardMonth(${item.m})" class="px-2.5 py-1 rounded-lg text-xs font-medium border transition cursor-pointer ${active ? 'bg-medical-600 text-white border-medical-600 shadow-2xs' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">
-              ${item.short}
-            </button>
-          `;
-        }).join('');
-      }
-
-      // Filter records by FY (before month filter for monthly trend)
-      const fyRecords = records.filter(r => {
+      // Filter records by FY (ตัดรายที่ปิดการคำนวณ KPI ออกก่อนคำนวณกราฟและตัวชี้วัด)
+      const fyAllRecords = records.filter(r => {
         if (selectedFy === 'ALL') return true;
         return String(getFiscalYearBE(r.date)) === selectedFy;
       });
+      const fyRecords = fyAllRecords.filter(r => !r.excludeFromKpi);
 
       // Filter records by selected months
-      const filtered = fyRecords.filter(r => {
+      const matchMonth = (r) => {
         if (selectedDashboardMonths.size === 0) return true;
         const m = String(r.date || '').match(/^(\d{4})-(\d{1,2})-/);
         const monthNum = m ? parseInt(m[2], 10) : null;
         return monthNum !== null && selectedDashboardMonths.has(monthNum);
-      });
+      };
+      const filtered = fyRecords.filter(matchMonth);
+      const excludedCount = fyAllRecords.filter(r => r.excludeFromKpi && matchMonth(r)).length;
 
       // Update summary pill
       const summaryPill = document.getElementById('kpi-filter-summary-pill');
@@ -3394,18 +3831,17 @@ function doPost(e) {
 
       const chartEl = document.getElementById('kpi-monthly-trend-chart');
       if (chartEl) {
-        const W = 680;
-        const H = 110;
-        const padX = 28;
-        const padTop = 22;
+        const W = 1200;
+        const H = 135;
+        const padTop = 28;
         const padBottom = 18;
-        const plotW = W - padX * 2;
         const plotH = H - padTop - padBottom;
+        const n = activeMonthlyCounts.length;
+        const colW = W / Math.max(1, n);
 
         const pts = activeMonthlyCounts.map((d, i) => {
-          const x = activeMonthlyCounts.length === 1
-            ? W / 2
-            : padX + (i / (activeMonthlyCounts.length - 1)) * plotW;
+          // วางจุดกึ่งกลางคอลัมน์ของแต่ละเดือนให้ตรงกับกล่องเดือนด้านล่าง 100%
+          const x = (i + 0.5) * colW;
           const y = padTop + plotH - (d.count / maxMonthCount) * plotH;
           return { x, y, ...d };
         });
@@ -3416,7 +3852,7 @@ function doPost(e) {
           : '';
 
         chartEl.innerHTML = `
-          <svg viewBox="0 0 ${W} ${H}" class="w-full h-24 overflow-visible">
+          <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="w-full h-24 block">
             <defs>
               <linearGradient id="strokeTrendGrad" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="#0284c7" stop-opacity="0.25" />
@@ -3424,11 +3860,12 @@ function doPost(e) {
               </linearGradient>
             </defs>
             ${pts.length > 1 ? `<polygon points="${areaPoints}" fill="url(#strokeTrendGrad)" />` : ''}
-            ${pts.length > 1 ? `<polyline fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}" />` : ''}
+            ${pts.length > 1 ? `<polyline fill="none" stroke="#0284c7" stroke-width="3.5" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}" />` : ''}
             ${pts.map(p => `
               <g>
-                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="#ffffff" stroke="#0284c7" stroke-width="2.4" />
-                <text x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">${p.count}${selectedDashboardMonths.size > 0 ? ' (' + p.short + ')' : ''}</text>
+                <line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${(padTop + plotH).toFixed(1)}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" vector-effect="non-scaling-stroke" />
+                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="6" fill="#ffffff" stroke="#0284c7" stroke-width="3" />
+                <text x="${p.x.toFixed(1)}" y="${(p.y - 11).toFixed(1)}" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">${p.count}${selectedDashboardMonths.size > 0 ? ' (' + p.short + ')' : ''}</text>
               </g>
             `).join('')}
           </svg>
@@ -3437,6 +3874,7 @@ function doPost(e) {
 
       const boxesEl = document.getElementById('kpi-monthly-trend-boxes');
       if (boxesEl) {
+        boxesEl.style.gridTemplateColumns = 'repeat(12, minmax(0, 1fr))';
         boxesEl.innerHTML = allMonthlyCounts.map((item) => {
           const isSelected = selectedDashboardMonths.has(item.m);
           const boxCls = isSelected
@@ -3445,9 +3883,9 @@ function doPost(e) {
           const labelCls = isSelected ? 'text-sky-100' : 'text-slate-500';
           const countCls = isSelected ? 'text-white' : 'text-slate-800';
           return `
-            <button type="button" onclick="toggleDashboardMonth(${item.m})" title="${isSelected ? 'คลิกเพื่อยกเลิกเลือกเดือน' : 'คลิกเพื่อเลือกกรองเดือน'}${escapeHtml(item.full)}" aria-pressed="${isSelected}" class="text-center p-1 rounded-lg border cursor-pointer transition ${boxCls}">
-              <div class="text-[10px] font-medium ${labelCls}">${item.short}</div>
-              <div class="text-xs font-bold ${countCls}">${item.count}</div>
+            <button type="button" onclick="toggleDashboardMonth(${item.m})" title="${isSelected ? 'คลิกเพื่อยกเลิกเลือกเดือน' : 'คลิกเพื่อเลือกกรองเดือน'}${escapeHtml(item.full)}" aria-pressed="${isSelected}" class="text-center py-1 px-0.5 rounded-lg border cursor-pointer transition min-w-0 ${boxCls}">
+              <div class="text-[10px] font-medium leading-tight ${labelCls}">${item.short}</div>
+              <div class="text-xs font-bold leading-tight ${countCls}">${item.count}</div>
             </button>
           `;
         }).join('');
@@ -3676,6 +4114,428 @@ function doPost(e) {
           list: filtered.filter(r => !!r.otherDiseaseCheck || !!(r.otherDiseaseText || '').trim())
         }
       ], total, 'bg-amber-500', 'risk');
+
+      // อัปเดตข้อมูลจริงให้แดชบอร์ด Version 2 (อินโฟกราฟิกภาคีเครือข่าย & BEFAST / 1669)
+      const v2TotalEl = document.getElementById('v2-total-count');
+      if (v2TotalEl) v2TotalEl.textContent = String(total);
+
+      const v2TotalSubEl = document.getElementById('v2-total-subtext');
+      if (v2TotalSubEl) {
+        const referInCount = filtered.filter(r => r.transport === 'Refer').length;
+        v2TotalSubEl.textContent = `รับบริการในพื้นที่ ${localCases.length} ราย • ส่งต่อมารักษาต่อ ${referInCount} ราย`;
+      }
+
+      // การ์ดแยกเพศ และ อายุ > 60 ปี ใน Version 2
+      const v2GenderAgeEl = document.getElementById('v2-gender-age-cards');
+      if (v2GenderAgeEl) {
+        const maleList = filtered.filter(r => r.gender === 'ชาย');
+        const femaleList = filtered.filter(r => r.gender === 'หญิง');
+        const over60List = filtered.filter(r => r.age !== '' && r.age !== null && r.age !== undefined && Number(r.age) > 60);
+
+        const gaCards = [
+          {
+            label: 'เพศชาย',
+            list: maleList,
+            title: 'ผู้ป่วยเพศชาย',
+            cardCls: 'bg-sky-50/80 border-sky-200 text-sky-900',
+            valCls: 'text-sky-700'
+          },
+          {
+            label: 'เพศหญิง',
+            list: femaleList,
+            title: 'ผู้ป่วยเพศหญิง',
+            cardCls: 'bg-pink-50/80 border-pink-200 text-pink-900',
+            valCls: 'text-pink-700'
+          },
+          {
+            label: 'อายุ > 60 ปี',
+            list: over60List,
+            title: 'ผู้ป่วยอายุมากกว่า 60 ปี (> 60 ปี)',
+            cardCls: 'bg-indigo-50/80 border-indigo-200 text-indigo-900',
+            valCls: 'text-indigo-700'
+          }
+        ];
+
+        v2GenderAgeEl.innerHTML = gaCards.map((item, idx) => {
+          const pct = total > 0 ? ((item.list.length / total) * 100).toFixed(1) : '0.0';
+          const key = registerDrilldownGroup(`v2-ga-${idx}`, item.title, item.list);
+          return `
+            <div onclick="openKpiDrilldownModal('${key}')" class="p-2.5 rounded-xl border ${item.cardCls} text-center cursor-pointer hover:shadow-xs transition">
+              <div class="text-xs font-bold leading-tight">${item.label}</div>
+              <div class="text-lg font-extrabold ${item.valCls} mt-1 leading-none">${item.list.length} <span class="text-xs font-semibold">ราย</span></div>
+              <div class="text-[11px] opacity-80 mt-0.5">(${pct}%)</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // กราฟเส้นจำนวนผู้ป่วยรายเดือนใน Version 2
+      const v2PeakBadge = document.getElementById('v2-peak-month-badge');
+      if (v2PeakBadge) {
+        v2PeakBadge.textContent = peakItem.count > 0 ? `สูงสุด: ${peakItem.short} (${peakItem.count} ราย)` : 'สูงสุด: -';
+      }
+
+      const v2ChartEl = document.getElementById('v2-monthly-trend-chart');
+      if (v2ChartEl) {
+        const W = 1200;
+        const H = 135;
+        const padTop = 28;
+        const padBottom = 18;
+        const plotH = H - padTop - padBottom;
+        const n = activeMonthlyCounts.length;
+        const colW = W / Math.max(1, n);
+
+        const pts = activeMonthlyCounts.map((d, i) => {
+          const x = (i + 0.5) * colW;
+          const y = padTop + plotH - (d.count / maxMonthCount) * plotH;
+          return { x, y, ...d };
+        });
+
+        const polylinePoints = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const areaPoints = pts.length > 1
+          ? `${pts[0].x.toFixed(1)},${(padTop + plotH).toFixed(1)} ${polylinePoints} ${pts[pts.length - 1].x.toFixed(1)},${(padTop + plotH).toFixed(1)}`
+          : '';
+
+        v2ChartEl.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="w-full h-24 block">
+            <defs>
+              <linearGradient id="v2StrokeTrendGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0284c7" stop-opacity="0.25" />
+                <stop offset="100%" stop-color="#0284c7" stop-opacity="0.02" />
+              </linearGradient>
+            </defs>
+            ${pts.length > 1 ? `<polygon points="${areaPoints}" fill="url(#v2StrokeTrendGrad)" />` : ''}
+            ${pts.length > 1 ? `<polyline fill="none" stroke="#0284c7" stroke-width="3.5" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}" />` : ''}
+            ${pts.map(p => `
+              <g>
+                <line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${(padTop + plotH).toFixed(1)}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" vector-effect="non-scaling-stroke" />
+                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="6" fill="#ffffff" stroke="#0284c7" stroke-width="3" />
+                <text x="${p.x.toFixed(1)}" y="${(p.y - 11).toFixed(1)}" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">${p.count}${selectedDashboardMonths.size > 0 ? ' (' + p.short + ')' : ''}</text>
+              </g>
+            `).join('')}
+          </svg>
+        `;
+      }
+
+      const v2BoxesEl = document.getElementById('v2-monthly-trend-boxes');
+      if (v2BoxesEl) {
+        v2BoxesEl.style.gridTemplateColumns = 'repeat(12, minmax(0, 1fr))';
+        v2BoxesEl.innerHTML = allMonthlyCounts.map((item) => {
+          const isSelected = selectedDashboardMonths.has(item.m);
+          const boxCls = isSelected
+            ? 'bg-medical-600 text-white border-medical-600 shadow-2xs ring-2 ring-medical-300'
+            : 'bg-slate-50 hover:bg-sky-50 text-slate-800 border-slate-200/80';
+          const labelCls = isSelected ? 'text-sky-100' : 'text-slate-500';
+          const countCls = isSelected ? 'text-white' : 'text-slate-800';
+          return `
+            <button type="button" onclick="toggleDashboardMonth(${item.m})" title="${isSelected ? 'คลิกเพื่อยกเลิกเลือกเดือน' : 'คลิกเพื่อเลือกกรองเดือน'}${escapeHtml(item.full)}" aria-pressed="${isSelected}" class="text-center py-1 px-0.5 rounded-lg border cursor-pointer transition min-w-0 ${boxCls}">
+              <div class="text-[10px] font-medium leading-tight ${labelCls}">${item.short}</div>
+              <div class="text-xs font-bold leading-tight ${countCls}">${item.count}</div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // ข้อมูลแยกตามพื้นที่สถานบริการใน Version 2 (แบบกะทัดรัด ดูง่าย ลดพื้นที่การแสดงผล)
+      const v2AreaGridEl = document.getElementById('v2-area-grid');
+      if (v2AreaGridEl) {
+        const areaShortNames = {
+          'นายาง(หมู่ 4 5 6 7 9 10)': 'นายาง (ม.4-7,9-10)',
+          'บ้านไร่(หมู่ 1 2 3 8)': 'บ้านไร่ (ม.1-3,8)'
+        };
+        v2AreaGridEl.innerHTML = areas.map((a, idx) => {
+          const list = filtered.filter(r => normalizeAreaName(r.area) === a);
+          const pct = total > 0 ? ((list.length / total) * 100).toFixed(1) : '0.0';
+          const barW = total > 0 ? Math.min(100, (list.length / total) * 100) : 0;
+          const displayLabel = areaShortNames[a] || a;
+          const key = registerDrilldownGroup(`v2-area-${idx}`, `พื้นที่สถานบริการ: ${a}`, list);
+          return `
+            <div onclick="openKpiDrilldownModal('${key}')" title="${escapeHtml(a)}" class="px-2.5 py-2 rounded-xl bg-slate-50 hover:bg-sky-50/80 border border-slate-200/90 flex flex-col justify-between gap-1 cursor-pointer transition min-w-0">
+              <div class="flex items-start justify-between gap-1">
+                <span class="text-[11px] font-bold text-slate-700 leading-tight break-words">${escapeHtml(displayLabel)}</span>
+                <span class="text-[11px] font-semibold text-slate-500 shrink-0 leading-tight">${pct}%</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-extrabold text-medical-700 leading-none shrink-0">${list.length} <span class="text-[10px] font-medium text-slate-500">ราย</span></span>
+                <div class="flex-1 h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
+                  <div class="h-full bg-medical-600 rounded-full" style="width: ${barW}%"></div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // กราฟวงกลม Type Diagnosis ใน Version 2
+      const v2DiagPieEl = document.getElementById('v2-diagnosis-pie-container');
+      if (v2DiagPieEl) {
+        const ischList = filtered.filter(r => r.typeDiagnosis === 'Ischemic');
+        const hemoList = filtered.filter(r => r.typeDiagnosis === 'Hemorrhage');
+        const otherDiagList = filtered.filter(r => r.typeDiagnosis && r.typeDiagnosis !== 'Ischemic' && r.typeDiagnosis !== 'Hemorrhage');
+
+        const diagTotal = ischList.length + hemoList.length + otherDiagList.length;
+        const baseForPct = diagTotal > 0 ? diagTotal : total;
+
+        const segments = [
+          { label: 'Ischemic', sub: 'สมองขาดเลือด', list: ischList, color: '#4f46e5', badgeCls: 'bg-indigo-50 border-indigo-200 text-indigo-900', dotCls: 'bg-indigo-600' },
+          { label: 'Hemorrhage', sub: 'เลือดออกในสมอง', list: hemoList, color: '#e11d48', badgeCls: 'bg-rose-50 border-rose-200 text-rose-900', dotCls: 'bg-rose-600' }
+        ];
+        if (otherDiagList.length > 0) {
+          segments.push({ label: 'อื่นๆ / ผิด', sub: 'วินิจฉัยอื่น', list: otherDiagList, color: '#f59e0b', badgeCls: 'bg-amber-50 border-amber-200 text-amber-900', dotCls: 'bg-amber-500' });
+        }
+
+        const radius = 44;
+        const circumference = 2 * Math.PI * radius;
+        let cumulativeLen = 0;
+
+        const circlesSvg = diagTotal > 0
+          ? segments.map(seg => {
+              const frac = seg.list.length / diagTotal;
+              const dashLen = frac * circumference;
+              const dashOffset = -cumulativeLen;
+              cumulativeLen += dashLen;
+              return `<circle cx="60" cy="60" r="${radius}" fill="transparent" stroke="${seg.color}" stroke-width="20" stroke-dasharray="${dashLen.toFixed(2)} ${circumference.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}" transform="rotate(-90 60 60)" />`;
+            }).join('')
+          : `<circle cx="60" cy="60" r="${radius}" fill="transparent" stroke="#e2e8f0" stroke-width="20" />`;
+
+        const legendHtml = segments.map((seg, idx) => {
+          const pct = baseForPct > 0 ? ((seg.list.length / baseForPct) * 100).toFixed(1) : '0.0';
+          const key = registerDrilldownGroup(`v2-diag-${idx}`, `Type Diagnosis: ${seg.label}`, seg.list);
+          return `
+            <div onclick="openKpiDrilldownModal('${key}')" class="p-2 rounded-xl border ${seg.badgeCls} flex items-center justify-between gap-2 cursor-pointer hover:shadow-2xs transition">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-3 h-3 rounded-full ${seg.dotCls} shrink-0"></span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold leading-snug">${escapeHtml(seg.label)}</div>
+                  <div class="text-[10px] opacity-80 leading-snug">${escapeHtml(seg.sub)}</div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xs font-extrabold leading-snug">${seg.list.length} ราย</div>
+                <div class="text-[11px] font-semibold opacity-85 leading-snug">(${pct}%)</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        v2DiagPieEl.innerHTML = `
+          <div class="relative w-28 h-28 shrink-0 flex items-center justify-center">
+            <svg viewBox="0 0 120 120" class="w-28 h-28 overflow-visible">
+              ${circlesSvg}
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+              <span class="text-[10px] font-semibold text-slate-500 leading-none">วินิจฉัย</span>
+              <span class="text-base font-extrabold text-slate-900 leading-tight mt-0.5">${diagTotal}</span>
+              <span class="text-[9px] text-slate-400 leading-none">ราย</span>
+            </div>
+          </div>
+          <div class="flex-1 w-full space-y-1.5">
+            ${legendHtml}
+          </div>
+        `;
+      }
+
+      // การ์ดเสียชีวิต (ใช้ข้อมูลเสียชีวิตภายใน 90 วันหลังรักษา) ใน Version 2
+      const v2Dead90El = document.getElementById('v2-dead90-card');
+      if (v2Dead90El) {
+        const dead90Pct = total > 0 ? ((dead90DaysList.length / total) * 100).toFixed(1) : '0.0';
+        const key = registerDrilldownGroup('v2-dead90', 'เสียชีวิตภายใน 90 วันหลังรักษา', dead90DaysList);
+        v2Dead90El.innerHTML = `
+          <div onclick="openKpiDrilldownModal('${key}')" class="p-3 rounded-xl bg-rose-50/90 hover:bg-rose-100/70 border border-rose-200 flex items-center justify-between gap-3 cursor-pointer transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="heart-off" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-rose-950 leading-tight">เสียชีวิต (ภายใน 90 วันหลังรักษา)</div>
+                <div class="text-[11px] text-rose-700 font-body mt-0.5 leading-tight">อัตราการเสียชีวิตติดตามครบ 90 วัน</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-lg font-extrabold text-rose-700 leading-none">${dead90DaysList.length} <span class="text-xs font-semibold">ราย</span></div>
+              <div class="text-xs font-bold text-rose-800 mt-0.5">(${dead90Pct}%)</div>
+            </div>
+          </div>
+        `;
+      }
+
+      // ข้อมูลปัจจัยเสี่ยง / โรคประจำตัวใน Version 2
+      const v2RiskDiseasesEl = document.getElementById('v2-risk-diseases-grid');
+      if (v2RiskDiseasesEl) {
+        const diseaseCards = [
+          {
+            num: '1',
+            label: 'ความดันโลหิตสูง',
+            sub: 'Hypertension (HT)',
+            list: filtered.filter(r => (r.ncds || []).includes('HT')),
+            cardCls: 'bg-teal-50/80 border-teal-200 text-teal-950',
+            badgeCls: 'bg-teal-600 text-white'
+          },
+          {
+            num: '2',
+            label: 'ไขมันในเลือดสูง',
+            sub: 'Dyslipidemia (DLP)',
+            list: filtered.filter(r => (r.ncds || []).includes('DLP')),
+            cardCls: 'bg-sky-50/80 border-sky-200 text-sky-950',
+            badgeCls: 'bg-sky-600 text-white'
+          },
+          {
+            num: '3',
+            label: 'เบาหวาน',
+            sub: 'Diabetes Mellitus (DM)',
+            list: filtered.filter(r => (r.ncds || []).includes('DM')),
+            cardCls: 'bg-amber-50/80 border-amber-200 text-amber-950',
+            badgeCls: 'bg-amber-600 text-white'
+          },
+          {
+            num: '4',
+            label: 'โรคหัวใจเต้นผิดจังหวะ (AF)',
+            sub: 'Atrial Fibrillation',
+            list: filtered.filter(r => (r.cvds || []).includes('AF')),
+            cardCls: 'bg-rose-50/80 border-rose-200 text-rose-950',
+            badgeCls: 'bg-rose-600 text-white'
+          }
+        ];
+
+        // ไม่แสดงจำนวนและ % ตามที่กำหนด
+        v2RiskDiseasesEl.innerHTML = diseaseCards.map((d, idx) => {
+          const key = registerDrilldownGroup(`v2-disease-${idx}`, `${d.num}. ${d.label}`, d.list);
+          return `
+            <div onclick="openKpiDrilldownModal('${key}')" class="p-2.5 rounded-xl border ${d.cardCls} flex items-start gap-2 cursor-pointer hover:shadow-2xs transition">
+              <span class="w-5 h-5 rounded-md ${d.badgeCls} text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">${d.num}</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold leading-snug">${escapeHtml(d.label)}</div>
+                <div class="text-[10px] opacity-75 leading-tight mt-0.5">${escapeHtml(d.sub)}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ภาวะโภชนาการเกิน (WC/BMI เกิน) และ CVD Risk เสี่ยงสูง > 20% (แสดงจำนวน %)
+      const v2RiskPctEl = document.getElementById('v2-risk-pct-grid');
+      if (v2RiskPctEl) {
+        const overweightList = filtered.filter(r => (r.ncds || []).includes('WC เกิน'));
+        const cvdHighOver20List = filtered.filter(r => {
+          const raw = String(r.cvdRisk || '').trim();
+          if (!raw) return false;
+          if (raw.includes('เสี่ยงสูง')) return true; // ครอบคลุมทั้ง เสี่ยงสูง (20%–30%) และ เสี่ยงสูงมาก (≥30%)
+          const numMatch = raw.match(/(\d+(?:\.\d+)?)\s*%/);
+          if (numMatch && parseFloat(numMatch[1]) > 20) return true;
+          return false;
+        });
+
+        const pctCards = [
+          {
+            label: 'ภาวะโภชนาการเกิน (WC/BMI เกิน)',
+            sub: 'รอบเอวเกินเกณฑ์ หรือ BMI ≥ 23.0 กก./ม.²',
+            list: overweightList,
+            cardCls: 'bg-orange-50/80 border-orange-200 text-orange-950',
+            pctCls: 'text-orange-700',
+            barCls: 'bg-orange-500'
+          },
+          {
+            label: 'CVD Risk (ระดับความเสี่ยง) เสี่ยงสูง > 20%',
+            sub: 'กลุ่มเสี่ยงสูง (20%–30%) และเสี่ยงสูงมาก (≥30%)',
+            list: cvdHighOver20List,
+            cardCls: 'bg-purple-50/80 border-purple-200 text-purple-950',
+            pctCls: 'text-purple-700',
+            barCls: 'bg-purple-600'
+          }
+        ];
+
+        v2RiskPctEl.innerHTML = pctCards.map((item, idx) => {
+          const pct = total > 0 ? ((item.list.length / total) * 100).toFixed(1) : '0.0';
+          const barW = total > 0 ? Math.min(100, (item.list.length / total) * 100) : 0;
+          const key = registerDrilldownGroup(`v2-riskpct-${idx}`, item.label, item.list);
+          return `
+            <div onclick="openKpiDrilldownModal('${key}')" class="p-3 rounded-xl border ${item.cardCls} flex flex-col justify-between gap-2 cursor-pointer hover:shadow-2xs transition">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold leading-snug">${escapeHtml(item.label)}</div>
+                  <div class="text-[10px] opacity-75 leading-snug mt-0.5">${escapeHtml(item.sub)}</div>
+                </div>
+                <div class="text-xl font-extrabold ${item.pctCls} leading-none shrink-0">${pct}%</div>
+              </div>
+              <div class="w-full h-1.5 bg-white/80 rounded-full overflow-hidden border border-black/5">
+                <div class="h-full ${item.barCls} rounded-full" style="width: ${barW}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const v2BaseBadge = document.getElementById('v2-case-base-badge');
+      if (v2BaseBadge) {
+        v2BaseBadge.textContent = `เคสรับบริการในพื้นที่: ${localCases.length} ราย (ทั้งหมด ${total} ราย)`;
+      }
+
+      const v2CardsGrid = document.getElementById('v2-kpi-cards-grid');
+      if (v2CardsGrid) {
+        const baseN = localCases.length;
+        const emsList = localCases.filter(r => r.transport === 'EMS');
+        const wiList = localCases.filter(r => r.transport === 'WI');
+        const fmtPct = (n) => baseN > 0 ? ((n / baseN) * 100).toFixed(2) + '%' : '0.00%';
+
+        const v2Metrics = [
+          {
+            icon: 'phone-call',
+            label: 'โทร 1669 เพียง',
+            pct: fmtPct(emsList.length),
+            sub: `${emsList.length} จาก ${baseN} ราย`,
+            title: 'ผู้ป่วยนำส่งผ่านระบบ 1669 (EMS)',
+            list: emsList,
+            valCls: 'text-rose-600',
+            iconBg: 'bg-indigo-900 text-white'
+          },
+          {
+            icon: 'footprints',
+            label: 'เดินทางมาเอง',
+            pct: fmtPct(wiList.length),
+            sub: `${wiList.length} จาก ${baseN} ราย`,
+            title: 'ผู้ป่วยเดินทางมาโรงพยาบาลเอง (WI)',
+            list: wiList,
+            valCls: 'text-rose-600',
+            iconBg: 'bg-indigo-900 text-white'
+          },
+          {
+            icon: 'clock',
+            label: 'มาถึงภายใน 3 ชั่วโมง',
+            pct: fmtPct(onsetUnder3HrList.length),
+            sub: `${onsetUnder3HrList.length} จาก ${baseN} ราย`,
+            title: 'ผู้ป่วยมาถึงโรงพยาบาลภายใน 3 ชั่วโมง (Onset < 3 hr)',
+            list: onsetUnder3HrList,
+            valCls: 'text-rose-600',
+            iconBg: 'bg-indigo-900 text-white'
+          },
+          {
+            icon: 'gauge',
+            label: 'เข้า Stroke Fast Track',
+            pct: fmtPct(ftYesList.length),
+            sub: `${ftYesList.length} จาก ${baseN} ราย`,
+            title: 'ผู้ป่วยเข้าเกณฑ์ Stroke Fast Track',
+            list: ftYesList,
+            valCls: 'text-rose-600',
+            iconBg: 'bg-indigo-900 text-white'
+          }
+        ];
+
+        v2CardsGrid.innerHTML = v2Metrics.map((m, idx) => {
+          const key = registerDrilldownGroup(`v2-metric-${idx}`, m.title, m.list);
+          return `
+            <div onclick="openKpiDrilldownModal('${key}')" class="px-2.5 py-2 rounded-xl bg-slate-50 hover:bg-sky-50/70 border border-slate-200 flex items-center gap-2.5 text-left cursor-pointer transition min-w-0">
+              <div class="w-8 h-8 rounded-full ${m.iconBg} flex items-center justify-center shrink-0">
+                <i data-lucide="${m.icon}" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="text-[11px] font-bold text-slate-800 leading-tight truncate">${m.label}</div>
+                <div class="text-base sm:text-lg font-extrabold ${m.valCls} mt-0.5 leading-none">${m.pct}</div>
+                <div class="text-[10px] text-slate-500 mt-0.5 leading-tight">${m.sub}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
 
       if (window.lucide) lucide.createIcons();
     }
@@ -3946,13 +4806,13 @@ function doPost(e) {
         if (res && res.status === 'ok' && Array.isArray(res.records)) {
           updateGasStatusBadge(true, 'เชื่อมต่อ Google Sheets แล้ว');
           if (res.records.length > 0) {
-            records = res.records.map(normalizeRecord);
+            records = deduplicateRecordsList(res.records);
             saveRecordsToStorage();
             resetForm();
             if (!document.getElementById('tab-table')?.classList.contains('hidden')) renderTable();
             if (!document.getElementById('tab-dashboard')?.classList.contains('hidden')) renderDashboard();
           }
-          if (!silent) showToast(`ดึงข้อมูลจาก Google Sheets สำเร็จ (${res.records.length} ราย)`, 'success');
+          if (!silent) showToast(`ดึงข้อมูลจาก Google Sheets สำเร็จ (${records.length} ราย)`, 'success');
         } else if (!silent) {
           showToast('ไม่พบข้อมูลใน Google Sheets หรือเกิดข้อผิดพลาด', 'warning');
         }
@@ -4015,7 +4875,9 @@ function doPost(e) {
     // =========================================================================
     async function exportDashboardA4Image() {
       const btn = document.getElementById('export-dashboard-img-btn');
-      const captureEl = document.getElementById('dashboard-capture-area');
+      const isV2 = activeDashboardVersion === 2;
+      const targetId = isV2 ? 'dashboard-v2-capture-area' : 'dashboard-capture-area';
+      const captureEl = document.getElementById(targetId);
       if (!captureEl) return;
 
       if (typeof html2canvas === 'undefined') {
@@ -4037,7 +4899,7 @@ function doPost(e) {
         const A4_WIDTH = 1684;
         const A4_HEIGHT = 1190;
         const PADDING_X = 36;
-        const PADDING_Y = 28;
+        const PADDING_Y = 26;
 
         const periodText = document.getElementById('kpi-filter-summary-pill')?.textContent?.trim() || 'ทั้งหมด';
         const nowStr = new Date().toLocaleDateString('th-TH', {
@@ -4068,34 +4930,42 @@ function doPost(e) {
         headerEl.style.justifyContent = 'space-between';
         headerEl.style.background = 'linear-gradient(90deg, #0c4a6e 0%, #075985 55%, #115e59 100%)';
         headerEl.style.color = '#ffffff';
-        headerEl.style.padding = '14px 24px';
+        headerEl.style.padding = '13px 22px';
         headerEl.style.borderRadius = '16px';
-        headerEl.style.marginBottom = '12px';
+        headerEl.style.marginBottom = '10px';
         headerEl.style.flexShrink = '0';
         headerEl.innerHTML = `
           <div>
-            <div style="font-size: 23px; font-weight: 700; line-height: 1.25;">สรุปตัวชี้วัดทะเบียนผู้ป่วยโรคหลอดเลือดสมอง (Stroke Registry KPI)</div>
-            <div style="font-size: 15px; color: #e0f2fe; margin-top: 2px;">โรงพยาบาลสบปราบ และเครือข่าย รพ.สต. • ช่วงข้อมูล: ${escapeHtml(periodText)}</div>
+            <div style="font-size: 22px; font-weight: 700; line-height: 1.25;">สรุปตัวชี้วัดทะเบียนผู้ป่วยโรคหลอดเลือดสมอง (Stroke Registry KPI)</div>
+            <div style="font-size: 14px; color: #e0f2fe; margin-top: 2px;">โรงพยาบาลสบปราบ และเครือข่าย รพ.สต. • ช่วงข้อมูล: ${escapeHtml(periodText)}</div>
           </div>
           <div style="text-align: right;">
-            <div style="display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); padding: 5px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; line-height: 1.2;">
-              รายงานนำเสนอ
+            <div style="display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); padding: 4px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; line-height: 1.2;">
+              รายงานนำเสนอ${isV2 ? ' • Version 2' : ''}
             </div>
-            <div style="font-size: 13px; color: #bae6fd; margin-top: 4px;">วันที่ออกรายงาน: ${escapeHtml(nowStr)}</div>
+            <div style="font-size: 12.5px; color: #bae6fd; margin-top: 4px;">วันที่ออกรายงาน: ${escapeHtml(nowStr)}</div>
           </div>
         `;
         wrapper.appendChild(headerEl);
 
-        // โคลนเนื้อหาแดชบอร์ดและบังคับจัดวางแบบ Desktop 3 คอลัมน์เต็มหน้ากระดาษ
+        // โคลนเนื้อหาแดชบอร์ดและบังคับจัดวางแบบ Desktop เต็มหน้ากระดาษ
         const clone = captureEl.cloneNode(true);
         clone.removeAttribute('id');
-        clone.style.width = (A4_WIDTH - PADDING_X * 2) + 'px';
+        clone.classList.remove('hidden');
+        clone.style.display = 'flex';
+        clone.style.flexDirection = 'column';
         clone.style.transformOrigin = 'top left';
 
         // ปรับคลาส responsive grid ของ Tailwind ให้แสดงเป็นโครงสร้างแนวนอนครบทุกคอลัมน์
         clone.querySelectorAll('.lg\\:grid-cols-12').forEach(el => {
           el.style.display = 'grid';
           el.style.gridTemplateColumns = 'repeat(12, minmax(0, 1fr))';
+        });
+        clone.querySelectorAll('.lg\\:col-span-7').forEach(el => {
+          el.style.gridColumn = 'span 7 / span 7';
+        });
+        clone.querySelectorAll('.lg\\:col-span-5').forEach(el => {
+          el.style.gridColumn = 'span 5 / span 5';
         });
         clone.querySelectorAll('.lg\\:col-span-4').forEach(el => {
           el.style.gridColumn = 'span 4 / span 4';
@@ -4111,80 +4981,67 @@ function doPost(e) {
           el.style.display = 'grid';
           el.style.gridTemplateColumns = 'repeat(4, minmax(0, 1fr))';
         });
-
-        // เพิ่มขนาดตัวหนังสือในไฟล์รูปภาพให้ใหญ่ขึ้น อ่านชัดเจน โดยไม่ทับซ้อนกับเส้นกราฟ
-        clone.querySelectorAll('h3').forEach(el => {
-          el.style.fontSize = '17px';
-          el.style.whiteSpace = 'normal';
-        });
-        clone.querySelectorAll('h4').forEach(el => {
-          el.style.fontSize = '14.5px';
-        });
-        clone.querySelectorAll('.text-xs').forEach(el => {
-          el.style.fontSize = '15.5px';
-        });
-        clone.querySelectorAll('.text-sm').forEach(el => {
-          el.style.fontSize = '17px';
-        });
-        clone.querySelectorAll('.text-base').forEach(el => {
-          el.style.fontSize = '20px';
-        });
-        clone.querySelectorAll('.text-lg').forEach(el => {
-          el.style.fontSize = '23px';
-        });
-        clone.querySelectorAll('.text-xl, .sm\\:text-2xl').forEach(el => {
-          el.style.fontSize = '28px';
-        });
-        clone.querySelectorAll('.text-4xl').forEach(el => {
-          el.style.fontSize = '46px';
-        });
-        clone.querySelectorAll('.text-\\[11px\\]').forEach(el => {
-          el.style.fontSize = '14px';
-        });
-        clone.querySelectorAll('.text-\\[10\\.5px\\]').forEach(el => {
-          el.style.fontSize = '13.5px';
-          el.style.whiteSpace = 'normal';
-        });
-        clone.querySelectorAll('.text-\\[9\\.5px\\]').forEach(el => {
-          el.style.fontSize = '12.5px';
-        });
-        clone.querySelectorAll('.text-\\[10px\\]').forEach(el => {
-          el.style.fontSize = '13px';
+        clone.querySelectorAll('.lg\\:grid-cols-6').forEach(el => {
+          el.style.display = 'grid';
+          el.style.gridTemplateColumns = 'repeat(6, minmax(0, 1fr))';
         });
 
-        // ปรับตำแหน่งตัวเลขบนกราฟเส้นรายเดือนให้ยกสูงขึ้นเหนือจุดกราฟ
-        clone.querySelectorAll('svg text').forEach(el => {
-          el.setAttribute('font-size', '14.5');
-          const curY = parseFloat(el.getAttribute('y'));
-          if (!isNaN(curY)) {
-            el.setAttribute('y', String(curY - 4));
-          }
-        });
-
-        // ปรับระยะบรรทัดและเพิ่มช่องว่างระหว่างข้อความกับเส้น Progress Bar ไม่ให้ทับซ้อนกัน
-        clone.querySelectorAll('.leading-tight, .leading-none').forEach(el => {
-          el.style.lineHeight = '1.35';
-        });
-        clone.querySelectorAll('.truncate').forEach(el => {
-          el.style.overflow = 'visible';
-          el.style.textOverflow = 'clip';
-          el.style.whiteSpace = 'normal';
-        });
-        clone.querySelectorAll('.p-4').forEach(el => {
-          el.style.padding = '12px 14px';
-        });
-        clone.querySelectorAll('.mb-0\\.5').forEach(el => {
-          el.style.marginBottom = '6px';
-        });
-        clone.querySelectorAll('.h-1\\.5').forEach(el => {
-          el.style.marginTop = '4px';
-        });
-        clone.querySelectorAll('.space-y-1 > * + *').forEach(el => {
-          el.style.marginTop = '5px';
-        });
-        clone.querySelectorAll('svg[data-lucide="chevron-right"]').forEach(el => {
-          el.style.display = 'none';
-        });
+        if (!isV2) {
+          // เพิ่มขนาดตัวหนังสือใน Version 1 ให้ใหญ่ขึ้น อ่านชัดเจน โดยไม่ทับซ้อนกับเส้นกราฟ
+          clone.querySelectorAll('h3').forEach(el => {
+            el.style.fontSize = '17px';
+            el.style.whiteSpace = 'normal';
+          });
+          clone.querySelectorAll('h4').forEach(el => {
+            el.style.fontSize = '14.5px';
+          });
+          clone.querySelectorAll('.text-xs').forEach(el => {
+            el.style.fontSize = '15.5px';
+          });
+          clone.querySelectorAll('.text-sm').forEach(el => {
+            el.style.fontSize = '17px';
+          });
+          clone.querySelectorAll('.text-base').forEach(el => {
+            el.style.fontSize = '20px';
+          });
+          clone.querySelectorAll('.text-lg').forEach(el => {
+            el.style.fontSize = '23px';
+          });
+          clone.querySelectorAll('.text-xl, .sm\\:text-2xl').forEach(el => {
+            el.style.fontSize = '28px';
+          });
+          clone.querySelectorAll('.text-4xl').forEach(el => {
+            el.style.fontSize = '46px';
+          });
+          clone.querySelectorAll('.text-\\[11px\\]').forEach(el => {
+            el.style.fontSize = '14px';
+          });
+          clone.querySelectorAll('.text-\\[10\\.5px\\]').forEach(el => {
+            el.style.fontSize = '13.5px';
+            el.style.whiteSpace = 'normal';
+          });
+          clone.querySelectorAll('.text-\\[9\\.5px\\]').forEach(el => {
+            el.style.fontSize = '12.5px';
+          });
+          clone.querySelectorAll('.text-\\[10px\\]').forEach(el => {
+            el.style.fontSize = '13px';
+          });
+        } else {
+          // จับภาพแดชบอร์ด Version 2 ตามหน้าจอจริงที่ Zoom 100% (ความกว้างมาตรฐาน 1280px) และป้องกันข้อความถูกตัด (truncate)
+          clone.style.width = '1280px';
+          clone.querySelectorAll('.truncate').forEach(el => {
+            el.classList.remove('truncate');
+            el.style.overflow = 'visible';
+            el.style.textOverflow = 'clip';
+            el.style.whiteSpace = 'normal';
+          });
+          clone.querySelectorAll('.leading-tight, .leading-none').forEach(el => {
+            el.style.lineHeight = '1.3';
+          });
+          clone.querySelectorAll('svg[data-lucide="chevron-right"]').forEach(el => {
+            el.style.display = 'none';
+          });
+        }
 
         const bodyHost = document.createElement('div');
         bodyHost.style.flex = '1';
@@ -4195,47 +5052,59 @@ function doPost(e) {
 
         document.body.appendChild(wrapper);
 
-        // คำนวณอัตราส่วนย่อ/ขยายให้เนื้อหาแดชบอร์ดทั้งหมดพอดีกับพื้นที่หน้ากระดาษโดยไม่ล้นขอบล่าง
         const availableW = A4_WIDTH - PADDING_X * 2;
         const availableH = bodyHost.clientHeight;
-        const naturalW = clone.scrollWidth || availableW;
+        if (!isV2) {
+          clone.style.width = availableW + 'px';
+        }
+
+        await new Promise(resolve => setTimeout(resolve, 150));
+
+        const naturalW = isV2 ? 1280 : (clone.scrollWidth || availableW);
         const naturalH = clone.scrollHeight || availableH;
 
-        if (naturalH > 0 && naturalW > 0) {
-          const scale = Math.min(1, availableW / naturalW, availableH / naturalH);
+        if (isV2 && naturalW > 0 && naturalH > 0) {
+          // ย่อ/ขยายตามอัตราส่วนจริง (1:1 aspect ratio) จากความกว้างหน้าจอ 1280px (Zoom 100%) ให้พอดีหน้ากระดาษ A4 แนวนอน
+          const uniformScale = Math.min(availableW / naturalW, availableH / naturalH);
+          clone.style.width = naturalW + 'px';
+          clone.style.transform = `scale(${uniformScale.toFixed(4)})`;
+          const scaledW = naturalW * uniformScale;
+          const scaledH = naturalH * uniformScale;
+          clone.style.marginLeft = scaledW < availableW ? (((availableW - scaledW) / 2).toFixed(1) + 'px') : '0px';
+          clone.style.marginTop = scaledH < availableH ? (((availableH - scaledH) / 2).toFixed(1) + 'px') : '0px';
+        } else if (naturalH > 0 && naturalW > 0) {
+          const scale = Math.min(availableW / naturalW, availableH / naturalH);
           clone.style.transform = `scale(${scale})`;
-          if (scale < 1) {
-            const scaledW = naturalW * scale;
-            const offsetX = Math.max(0, (availableW - scaledW) / 2);
-            clone.style.marginLeft = `${offsetX}px`;
+          clone.style.width = naturalW + 'px';
+          const scaledW = naturalW * scale;
+          if (scaledW < availableW) {
+            clone.style.marginLeft = ((availableW - scaledW) / 2) + 'px';
           }
         }
 
-        // รอให้เบราว์เซอร์จัดเรียง Layout และฟอนต์เรียบร้อย
-        await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 120)));
+        await new Promise(resolve => setTimeout(resolve, 100));
 
         const canvas = await html2canvas(wrapper, {
           scale: 2,
           useCORS: true,
           backgroundColor: '#f8fafc',
           width: A4_WIDTH,
-          height: A4_HEIGHT,
-          windowWidth: A4_WIDTH,
-          windowHeight: A4_HEIGHT
+          height: A4_HEIGHT
         });
 
         const link = document.createElement('a');
-        const dateStamp = new Date().toISOString().slice(0, 10);
-        link.download = `Stroke_Registry_Dashboard_A4_${dateStamp}.png`;
-        link.href = canvas.toDataURL('image/png', 1.0);
+        const stamp = new Date().toISOString().slice(0, 10);
+        const verTag = isV2 ? 'Infographic_V2' : 'KPI_V1';
+        link.download = `Stroke_Dashboard_${verTag}_A4_${stamp}.png`;
+        link.href = canvas.toDataURL('image/png');
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
 
-        showToast('บันทึกภาพแดชบอร์ดขนาด A4 แนวนอนเรียบร้อยแล้ว', 'success');
+        showToast('บันทึกภาพแดชบอร์ดขนาด A4 เรียบร้อยแล้ว', 'success');
       } catch (err) {
-        console.error('Export A4 Image error:', err);
-        showToast('เกิดข้อผิดพลาดในการสร้างไฟล์รูปภาพ', 'error');
+        console.error('Export dashboard image error:', err);
+        showToast('เกิดข้อผิดพลาดในการสร้างไฟล์รูปภาพแดชบอร์ด', 'error');
       } finally {
         if (wrapper && wrapper.parentNode) {
           wrapper.parentNode.removeChild(wrapper);
@@ -4275,7 +5144,8 @@ function doPost(e) {
         if (savedJson) {
           const parsed = JSON.parse(savedJson);
           if (Array.isArray(parsed)) {
-            records = parsed.map(normalizeRecord);
+            records = deduplicateRecordsList(parsed);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
           } else {
             records = createSampleRecords();
           }
