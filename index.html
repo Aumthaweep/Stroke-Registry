@@ -726,9 +726,9 @@
           </div>
 
           <div class="p-5 space-y-5">
-            <!-- สถานะ + Palliative Care -->
+            <!-- สถานะ + PPS Score + Palliative Care -->
             <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-              <div class="md:col-span-6">
+              <div class="md:col-span-5">
                 <label class="block text-xs font-semibold text-slate-600 mb-1.5">สถานะ <span class="text-rose-500">*</span></label>
                 <div class="grid grid-cols-2 gap-2">
                   <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-slate-300 cursor-pointer has-[:checked]:bg-emerald-600 has-[:checked]:text-white has-[:checked]:border-emerald-600 text-sm font-semibold transition">
@@ -742,7 +742,24 @@
                 </div>
               </div>
 
-              <div class="md:col-span-6">
+              <div class="md:col-span-3">
+                <label for="f-ppsScore" class="block text-xs font-semibold text-slate-600 mb-1.5">PPS Score (10–100%)</label>
+                <select id="f-ppsScore" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none">
+                  <option value="">-- เลือกคะแนน --</option>
+                  <option value="10%">10%</option>
+                  <option value="20%">20%</option>
+                  <option value="30%">30%</option>
+                  <option value="40%">40%</option>
+                  <option value="50%">50%</option>
+                  <option value="60%">60%</option>
+                  <option value="70%">70%</option>
+                  <option value="80%">80%</option>
+                  <option value="90%">90%</option>
+                  <option value="100%">100%</option>
+                </select>
+              </div>
+
+              <div class="md:col-span-4">
                 <label class="block text-xs font-semibold text-slate-600 mb-1.5">Palliative Care</label>
                 <label class="flex items-center gap-2.5 p-2 rounded-xl border border-slate-300 bg-white cursor-pointer has-[:checked]:bg-purple-50 has-[:checked]:border-purple-500">
                   <input type="checkbox" id="f-palliative" class="w-4 h-4 rounded text-purple-600" />
@@ -1997,7 +2014,8 @@ function doPost(e) {
       'BI 3 เดือน',
       'BI 6 เดือน',
       'ติดตามสถานะ 90 วันหลังรักษา',
-      'ชื่อ รพ.ที่ส่งมา'
+      'ชื่อ รพ.ที่ส่งมา',
+      'PPS Score'
     ];
 
     const STORAGE_KEY = 'stroke_registry_records_v70';
@@ -3019,7 +3037,8 @@ function doPost(e) {
 
       setRadioValue('latestStatus', 'alive');
       setRadioValue('followUp90Status', '');
-
+      const ppsEl = document.getElementById('f-ppsScore');
+      if (ppsEl) ppsEl.value = '';
       const editBanner = document.getElementById('edit-mode-banner');
       if (editBanner) editBanner.classList.add('hidden');
 
@@ -3115,6 +3134,7 @@ function doPost(e) {
         bedridden: !!document.getElementById('f-bedridden')?.checked,
         disabilityOther: (document.getElementById('f-disabilityOther')?.value || '').trim(),
         complications: getCheckedValues('complications'),
+        ppsScore: document.getElementById('f-ppsScore')?.value || '',
         palliative: !!document.getElementById('f-palliative')?.checked,
         latestStatus: getRadioValue('latestStatus') || 'alive',
         imcCheck,
@@ -3197,6 +3217,8 @@ function doPost(e) {
       document.getElementById('f-admitHospitalOther').value = rec.admitHospitalOther || '';
 
       setRadioValue('latestStatus', rec.latestStatus || 'alive');
+      const ppsEditEl = document.getElementById('f-ppsScore');
+      if (ppsEditEl) ppsEditEl.value = rec.ppsScore || '';
       document.getElementById('f-palliative').checked = !!rec.palliative;
       setCheckedValues('complications', rec.complications || []);
       document.getElementById('f-bedridden').checked = !!rec.bedridden;
@@ -3466,6 +3488,7 @@ function doPost(e) {
             </td>
             <td class="py-3 px-4 whitespace-nowrap space-y-1">
               <div>${statusBadge}</div>
+              ${rec.ppsScore ? `<div><span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200">PPS: ${escapeHtml(rec.ppsScore)}</span></div>` : ''}
               ${rec.palliative ? `<div><span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-100 text-purple-800">Palliative</span></div>` : ''}
             </td>
             <td class="py-3 px-4 whitespace-nowrap text-center">
@@ -4660,7 +4683,8 @@ function doPost(e) {
           rec.bi3Month !== '' ? rec.bi3Month : '',
           rec.bi6Month !== '' ? rec.bi6Month : '',
           rec.followUp90Status || '',
-          rec.fromHospital || ''
+          rec.fromHospital || '',
+          rec.ppsScore || ''
         ];
         return base75.concat(extra);
       });
@@ -4692,7 +4716,8 @@ function doPost(e) {
           rec.bi3Month !== '' ? rec.bi3Month : '',
           rec.bi6Month !== '' ? rec.bi6Month : '',
           rec.followUp90Status || '',
-          rec.fromHospital || ''
+          rec.fromHospital || '',
+          rec.ppsScore || ''
         ]);
         lines.push(row.map(escapeCsv).join(','));
       });
