@@ -2682,6 +2682,9 @@ function doPost(e) {
         renderDashboard();
       } else if (tabName === 'old-registry') {
         renderOldRegistryTable();
+        if (getGasUrl()) {
+          syncPullOldFromSheets(true);
+        }
       } else if (tabName === 'settings') {
         loadGasUrl();
       }
@@ -4339,6 +4342,10 @@ function doPost(e) {
           ? `<div class="flex flex-wrap gap-1 mt-1">${statusExtraBadges.join('')}</div>`
           : '';
 
+        const ftBadge = r.fastTrack === 'Yes'
+          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">FT: Yes</span>'
+          : (r.fastTrack ? `<span>• FT: ${escapeHtml(r.fastTrack)}</span>` : '');
+
         return `
           <tr class="hover:bg-slate-50/80 transition ${textCls}">
             <td class="py-3 px-4 font-semibold">${escapeHtml(r.no)}</td>
@@ -4353,7 +4360,7 @@ function doPost(e) {
               <div class="text-xs opacity-80">${escapeHtml(r.scheme || '-')}</div>
             </td>
             <td class="py-3 px-4 text-xs">
-              <div class="font-semibold">${escapeHtml(r.transport || '-')} ${r.fastTrack ? `• FT: ${escapeHtml(r.fastTrack)}` : ''}</div>
+              <div class="font-semibold flex flex-wrap items-center gap-1.5"><span>${escapeHtml(r.transport || '-')}</span> ${ftBadge}</div>
               <div>${r.onsetToDoor !== '' && r.onsetToDoor !== undefined ? `Onset: ${escapeHtml(r.onsetToDoor)} น.` : ''}</div>
             </td>
             <td class="py-3 px-4 text-xs">
@@ -4694,7 +4701,16 @@ function doPost(e) {
       const wiList = countBy(r => r.transport === 'WI');
       const ftYesList = countBy(r => r.fastTrack === 'Yes');
       const onset3List = countBy(r => r.transport !== 'Refer' && r.onsetUnder3Hr);
-      const doorReferList = countBy(r => r.transport !== 'Refer' && r.doorToRefer !== '' && Number(r.doorToRefer) <= 30);
+      const doorReferList = countBy(r => r.transport !== 'Refer' && r.doorToRefer !== '' && r.doorToRefer !== null && r.doorToRefer !== undefined && !isNaN(Number(r.doorToRefer)));
+      const d2rSorted = doorReferList.map(r => Number(r.doorToRefer)).sort((a, b) => a - b);
+      let d2rMedianText = '-';
+      if (d2rSorted.length > 0) {
+        const mid = Math.floor(d2rSorted.length / 2);
+        const med = d2rSorted.length % 2 === 1
+          ? d2rSorted[mid]
+          : (d2rSorted[mid - 1] + d2rSorted[mid]) / 2;
+        d2rMedianText = `${Number.isInteger(med) ? med : med.toFixed(1)} นาที`;
+      }
 
       const inAreaCount = total - referList.length;
       const v2Sub = document.getElementById('v2-total-subtext');
@@ -4718,8 +4734,8 @@ function doPost(e) {
             <div class="text-[10px] text-sky-700">${onset3List.length} ราย</div>
           </div>
           <div data-v1-card="d2r" class="cursor-pointer hover:ring-2 hover:ring-indigo-400 transition p-2 rounded-xl bg-indigo-50 border border-indigo-200 text-center">
-            <div class="text-[10px] font-bold text-indigo-800">D2R ≤30น.</div>
-            <div class="text-sm font-extrabold text-indigo-900">${pct(doorReferList.length, Math.max(1, total - referList.length))}%</div>
+            <div class="text-[10px] font-bold text-indigo-800">D2R (Median)</div>
+            <div class="text-sm font-extrabold text-indigo-900">${d2rMedianText}</div>
             <div class="text-[10px] text-indigo-700">${doorReferList.length} ราย</div>
           </div>
         `;
@@ -4730,7 +4746,7 @@ function doPost(e) {
           openDrilldown('Onset < 3 ชั่วโมง', `สัดส่วน ${pct(onset3List.length, Math.max(1, total - referList.length))}% ของผู้ป่วยในพื้นที่`, onset3List)
         );
         topCardsEl.querySelector('[data-v1-card="d2r"]')?.addEventListener('click', () =>
-          openDrilldown('Door-to-Refer ≤ 30 นาที', `สัดส่วน ${pct(doorReferList.length, Math.max(1, total - referList.length))}% ของผู้ป่วยในพื้นที่`, doorReferList)
+          openDrilldown('Door-to-Refer (Median)', `ค่ามัธยฐาน ${d2rMedianText} จากผู้ป่วยที่บันทึกเวลา ${doorReferList.length} ราย`, doorReferList)
         );
       }
 
@@ -5360,35 +5376,43 @@ function doPost(e) {
     }
 
     function exportOldRegistryExcel() {
-      if (!oldRecords.length) {
-        showToast('ไม่มีข้อมูลในทะเบียน Stroke เดิมสำหรับส่งออก', 'warning');
+      const list = getFilteredOldRecords();
+      if (!list.length) {
+        showToast('ไม่มีข้อมูลในทะเบียน Stroke เดิมที่ตรงกับตัวกรองสำหรับส่งออก', 'warning');
         return;
       }
       if (typeof XLSX === 'undefined') {
         showToast('ไม่พบไลบรารี XLSX กรุณารีเฟรชหน้าเว็บ', 'error');
         return;
       }
+      const subdistrict = (document.getElementById('old-filter-subdistrict')?.value || '').trim();
+      const status = (document.getElementById('old-filter-status')?.value || '').trim();
       const headers = ['ลำดับ', 'HN', 'ชื่อ-สกุล', 'อายุ', 'ที่อยู่', 'ID', 'ปีที่เป็น', 'สถานะ', 'วันที่เสียชีวิต', 'หมายเหตุ'];
-      const rows = oldRecords.map((r, i) => [
+      const rows = list.map((r, i) => [
         i + 1, r.hn || '', r.name || '', r.age ?? '', r.address || '', r.cid || '',
         r.year || '', r.status || 'มีชีวิต', r.deathDate ? formatIsoToThaiDate(r.deathDate) : '', r.remark || ''
       ]);
       const wb = XLSX.utils.book_new();
       const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
       XLSX.utils.book_append_sheet(wb, ws, 'ทะเบียน Stroke เดิม');
-      XLSX.writeFile(wb, `Old_Stroke_Registry_${new Date().toISOString().slice(0, 10)}.xlsx`);
-      showToast(`ส่งออก Excel ทะเบียน Stroke เดิม (${oldRecords.length} ราย) สำเร็จ`, 'success');
+      const suffixParts = [subdistrict, status].filter(Boolean).map(s => s.replace(/\s+/g, '_'));
+      const filterSuffix = suffixParts.length ? `_${suffixParts.join('_')}` : '';
+      XLSX.writeFile(wb, `Old_Stroke_Registry${filterSuffix}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast(`ส่งออก Excel ทะเบียน Stroke เดิม (${list.length} ราย) สำเร็จ`, 'success');
     }
 
     function exportOldRegistryCSV() {
-      if (!oldRecords.length) {
-        showToast('ไม่มีข้อมูลในทะเบียน Stroke เดิมสำหรับส่งออก', 'warning');
+      const list = getFilteredOldRecords();
+      if (!list.length) {
+        showToast('ไม่มีข้อมูลในทะเบียน Stroke เดิมที่ตรงกับตัวกรองสำหรับส่งออก', 'warning');
         return;
       }
+      const subdistrict = (document.getElementById('old-filter-subdistrict')?.value || '').trim();
+      const status = (document.getElementById('old-filter-status')?.value || '').trim();
       const headers = ['ลำดับ', 'HN', 'ชื่อ-สกุล', 'อายุ', 'ที่อยู่', 'ID', 'ปีที่เป็น', 'สถานะ', 'วันที่เสียชีวิต', 'หมายเหตุ'];
       const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const lines = [headers.map(esc).join(',')];
-      oldRecords.forEach((r, i) => {
+      list.forEach((r, i) => {
         lines.push([
           i + 1, r.hn || '', r.name || '', r.age ?? '', r.address || '', r.cid || '',
           r.year || '', r.status || 'มีชีวิต', r.deathDate ? formatIsoToThaiDate(r.deathDate) : '', r.remark || ''
@@ -5397,13 +5421,15 @@ function doPost(e) {
       const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
+      const suffixParts = [subdistrict, status].filter(Boolean).map(s => s.replace(/\s+/g, '_'));
+      const filterSuffix = suffixParts.length ? `_${suffixParts.join('_')}` : '';
       a.href = url;
-      a.download = `Old_Stroke_Registry_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `Old_Stroke_Registry${filterSuffix}_${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('ส่งออก CSV ทะเบียน Stroke เดิมสำเร็จ', 'success');
+      showToast(`ส่งออก CSV ทะเบียน Stroke เดิม (${list.length} ราย) สำเร็จ`, 'success');
     }
 
     // =========================================================================
@@ -5466,6 +5492,7 @@ function doPost(e) {
 
       if (getGasUrl()) {
         syncPullFromSheets(true);
+        syncPullOldFromSheets(true);
       }
     });
   </script>
