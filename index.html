@@ -4701,6 +4701,16 @@ function doPost(e) {
       const wiList = countBy(r => r.transport === 'WI');
       const ftYesList = countBy(r => r.fastTrack === 'Yes');
       const onset3List = countBy(r => r.transport !== 'Refer' && r.onsetUnder3Hr);
+      const onsetToDoorList = countBy(r => r.transport !== 'Refer' && r.onsetToDoor !== '' && r.onsetToDoor !== null && r.onsetToDoor !== undefined && !isNaN(Number(r.onsetToDoor)));
+      const o2hSorted = onsetToDoorList.map(r => Number(r.onsetToDoor)).sort((a, b) => a - b);
+      let o2hMedianText = '-';
+      if (o2hSorted.length > 0) {
+        const mid = Math.floor(o2hSorted.length / 2);
+        const med = o2hSorted.length % 2 === 1
+          ? o2hSorted[mid]
+          : (o2hSorted[mid - 1] + o2hSorted[mid]) / 2;
+        o2hMedianText = `${Number.isInteger(med) ? med : med.toFixed(1)} นาที`;
+      }
       const doorReferList = countBy(r => r.transport !== 'Refer' && r.doorToRefer !== '' && r.doorToRefer !== null && r.doorToRefer !== undefined && !isNaN(Number(r.doorToRefer)));
       const d2rSorted = doorReferList.map(r => Number(r.doorToRefer)).sort((a, b) => a - b);
       let d2rMedianText = '-';
@@ -4728,10 +4738,10 @@ function doPost(e) {
             <div class="text-sm font-extrabold text-emerald-900">${pct(ftYesList.length, total)}%</div>
             <div class="text-[10px] text-emerald-700">${ftYesList.length} ราย</div>
           </div>
-          <div data-v1-card="onset3" class="cursor-pointer hover:ring-2 hover:ring-sky-400 transition p-2 rounded-xl bg-sky-50 border border-sky-200 text-center">
-            <div class="text-[10px] font-bold text-sky-800">Onset &lt;3ชม.</div>
-            <div class="text-sm font-extrabold text-sky-900">${pct(onset3List.length, Math.max(1, total - referList.length))}%</div>
-            <div class="text-[10px] text-sky-700">${onset3List.length} ราย</div>
+          <div data-v1-card="o2h" class="cursor-pointer hover:ring-2 hover:ring-sky-400 transition p-2 rounded-xl bg-sky-50 border border-sky-200 text-center">
+            <div class="text-[10px] font-bold text-sky-800">O2H(Median)</div>
+            <div class="text-sm font-extrabold text-sky-900">${o2hMedianText}</div>
+            <div class="text-[10px] text-sky-700">${onsetToDoorList.length} ราย</div>
           </div>
           <div data-v1-card="d2r" class="cursor-pointer hover:ring-2 hover:ring-indigo-400 transition p-2 rounded-xl bg-indigo-50 border border-indigo-200 text-center">
             <div class="text-[10px] font-bold text-indigo-800">D2R (Median)</div>
@@ -4742,8 +4752,8 @@ function doPost(e) {
         topCardsEl.querySelector('[data-v1-card="ft"]')?.addEventListener('click', () =>
           openDrilldown('Stroke Fast Track (Yes)', `สัดส่วน ${pct(ftYesList.length, total)}% ของผู้ป่วยที่นับ KPI`, ftYesList)
         );
-        topCardsEl.querySelector('[data-v1-card="onset3"]')?.addEventListener('click', () =>
-          openDrilldown('Onset < 3 ชั่วโมง', `สัดส่วน ${pct(onset3List.length, Math.max(1, total - referList.length))}% ของผู้ป่วยในพื้นที่`, onset3List)
+        topCardsEl.querySelector('[data-v1-card="o2h"]')?.addEventListener('click', () =>
+          openDrilldown('Onset to Hospital (O2H Median)', `ค่ามัธยฐาน ${o2hMedianText} จากผู้ป่วยที่บันทึกเวลา ${onsetToDoorList.length} ราย`, onsetToDoorList)
         );
         topCardsEl.querySelector('[data-v1-card="d2r"]')?.addEventListener('click', () =>
           openDrilldown('Door-to-Refer (Median)', `ค่ามัธยฐาน ${d2rMedianText} จากผู้ป่วยที่บันทึกเวลา ${doorReferList.length} ราย`, doorReferList)
@@ -4937,6 +4947,7 @@ function doPost(e) {
 
       // Fast Track details (V1)
       renderBarList('kpi-ft-detail-list', [
+        { label: 'Onset < 3 hr (<180 นาที)', list: onset3List, color: 'bg-cyan-600' },
         { label: 'Fast track (Yes)', list: ftYesList, color: 'bg-emerald-600' },
         { label: 'Fast track (non)', list: countBy(r => r.fastTrack === 'non'), color: 'bg-amber-500' },
         { label: 'non: time', list: countBy(r => r.nonReason === 'time'), color: 'bg-orange-500' },
@@ -5130,9 +5141,9 @@ function doPost(e) {
             <div class="text-[10px] text-slate-600">${walkInList.length} จาก ${total} ราย</div>
           </div>
           <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-center">
-            <div class="text-[11px] font-bold text-sky-800">มาถึงภายใน 3 ชั่วโมง</div>
-            <div class="text-base font-extrabold text-sky-700">${pct(onset3List.length, Math.max(1, total - referList.length))}%</div>
-            <div class="text-[10px] text-sky-600">${onset3List.length} จาก ${Math.max(0, total - referList.length)} ราย</div>
+            <div class="text-[11px] font-bold text-sky-800">O2H(Median)</div>
+            <div class="text-base font-extrabold text-sky-700">${o2hMedianText}</div>
+            <div class="text-[10px] text-sky-600">${onsetToDoorList.length} จาก ${Math.max(0, total - referList.length)} ราย</div>
           </div>
           <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-center">
             <div class="text-[11px] font-bold text-indigo-800">เข้า Stroke Fast Track</div>
